@@ -6,8 +6,8 @@
 //!
 //! Brings the [`php`], [`str`], [`number`] and [`carbon`] modules and [`PhpNumber`] into scope.
 
-pub use crate::{PhpNumber, carbon, str};
 #[cfg(feature = "number")]
 pub use crate::number;
 #[cfg(feature = "php")]
 pub use crate::php;
+pub use crate::{PhpNumber, carbon, str};
