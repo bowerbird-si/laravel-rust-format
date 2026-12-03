@@ -1,5 +1,3 @@
-#![cfg(feature = "str-case")]
-
 mod common;
 
 use common::{Runtime, V, run_group, unknown};

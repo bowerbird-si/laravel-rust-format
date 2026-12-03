@@ -24,8 +24,8 @@ use generated::{
 /// Returns the English plural as in Laravel's `Str::plural($value, $count)`.
 ///
 /// PHP leaves the argument as supplied when the absolute count truncates to 1, including
-/// `-1` and `1.5`. For a PHP array or countable argument, pass its length. Support for
-/// `prependCount` will come separately with `Number::format`.
+/// `-1` and `1.5`. For a PHP array or countable argument, pass its length. For Laravel's
+/// `prependCount` (`3 cities`), use [`plural_with_count`].
 ///
 /// Laravel for Rust's own `Str::plural` uses the `pluralizer` crate. The two inflectors
 /// differ in their treatment of words such as `money`, `data`, `media`, and `octopus`
@@ -47,6 +47,23 @@ pub fn plural(value: &str, count: impl Into<PhpNumber>) -> String {
     }
 
     inflect(value, PLURAL_UNINFLECTED, IRREGULAR_PLURALS, PLURAL_RULES)
+}
+
+/// The count and its plural, as in Laravel's `Str::plural($value, $count, prependCount: true)`.
+///
+/// The count is formatted with [`crate::number::format`] (`Number::format`, English), so
+/// thousands get separators and fractions keep up to three digits.
+///
+/// ```
+/// use laravel_rust_format_core::str::plural_with_count;
+///
+/// assert_eq!(plural_with_count("city", 3), "3 cities");
+/// assert_eq!(plural_with_count("city", 1), "1 city");
+/// assert_eq!(plural_with_count("source", 1234), "1,234 sources");
+/// ```
+pub fn plural_with_count(value: &str, count: impl Into<PhpNumber>) -> String {
+    let count = count.into();
+    format!("{} {}", crate::number::format(count), plural(value, count))
 }
 
 /// Returns the English plural using the default count of 2, as in Laravel's `Str::plural($value)`.
