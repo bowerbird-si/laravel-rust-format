@@ -1,0 +1,38 @@
+<ul>
+  <li>{{ 1234.5|number_format(decimals=2, dec_point=",", thousands_sep=narrow_space) }}</li>
+  <li>{{ 3.5|php_round }}</li>
+  <li>{{ " 1e20 "|php_echo }}</li>
+  <li>{{ "apple"|ucfirst }}</li>
+  <li>{{ "Apple"|php_lcfirst }}</li>
+  <li>{{ "red-apple"|php_ucwords("-") }}</li>
+  <li>{{ "ÉTÉ"|php_strtolower }}</li>
+  <li>{{ "été"|php_strtoupper }}</li>
+  <li>{{ "hello world"|str_limit(7, end=" <…>", preserve_words=true) }}</li>
+  <li>{{ "one two three"|str_words(words=2, end="!") }}</li>
+  <li>{{ "Für Café @ Home"|str_slug(separator="_", language="de") }}</li>
+  <li>{{ "Für Café"|str_ascii(language="de") }}</li>
+  <li>{{ "éTé à PARIS"|str_title }}</li>
+  <li>{{ "first_name"|str_headline }}</li>
+  <li>{{ "été"|str_ucfirst }}</li>
+  <li>{{ "Été"|str_lcfirst }}</li>
+  <li>{{ "été"|str_upper }}</li>
+  <li>{{ "ÉTÉ"|str_lower }}</li>
+  <li>{{ "city"|str_plural(count="1234", prepend_count=true) }}</li>
+  <li>{{ "children"|str_singular }}</li>
+  <li>{{ plural(word="octopus", count=2) }}</li>
+  <li>{{ 1200.5|number_format_intl(precision=3, max_precision=2) }}</li>
+  <li>{{ 1536|number_file_size(precision=1) }}</li>
+  <li>{{ 2.5|number_percentage(1) }}</li>
+  <li>{{ -1234.5|number_currency(code="CHF", precision=1) }}</li>
+  <li>{{ 999.5|number_abbreviate }}</li>
+  <li>{{ 1500|number_for_humans(precision=1) }}</li>
+  <li>{{ 21|number_ordinal }}</li>
+  <li>{{ zoned|carbon_format(format="Y-m-d H:i T e") }}</li>
+  <li>{{ offset|carbon_iso8601 }}</li>
+  <li>{{ timestamp|carbon_iso_string }}</li>
+  <li>{{ civil_date|carbon_date_string }}</li>
+  <li>{{ zoned|diff_for_humans(other=other, parts=2, join=true) }}</li>
+  <li>{{ markup|str_upper }}</li>
+  <li>{{ missing|number_format }}</li>
+  <li>{{ none|carbon_format }}</li>
+</ul>
