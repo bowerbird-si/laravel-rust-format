@@ -23,7 +23,9 @@
 
 pub mod carbon;
 mod error;
+#[cfg(feature = "number")]
 pub mod number;
+#[cfg(feature = "php")]
 pub mod php;
 pub mod prelude;
 pub mod str;
