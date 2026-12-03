@@ -1,0 +1,56 @@
+laravel-rust-format
+Copyright (c) 2026 Rutger De Maeyer. MIT License (see LICENSE).
+
+This software reproduces the output of, and includes code ported from or data generated from,
+the following projects. Their licence notices follow.
+
+--------------------------------------------------------------------------------
+Laravel (laravel/framework, illuminate/support): Str, Number, Pluralizer
+https://github.com/laravel/framework
+Copyright (c) Taylor Otwell
+MIT License
+
+--------------------------------------------------------------------------------
+Carbon (nesbot/carbon): format(), diffForHumans() and its English language strings
+https://github.com/briannesbitt/Carbon
+Copyright (C) Brian Nesbitt
+English strings (src/Carbon/Lang/en.php) by Milos Sakovic, Paul and Pete Scopes (pdscopes)
+MIT License
+
+--------------------------------------------------------------------------------
+Doctrine Inflector (doctrine/inflector): English pluralization rules
+https://github.com/doctrine/inflector
+Copyright (c) 2006-2015 Doctrine Project
+MIT License
+
+--------------------------------------------------------------------------------
+Portable ASCII (voku/portable-ascii): transliteration tables used by Str::ascii and Str::slug
+https://github.com/voku/portable-ascii
+Copyright (C) 2019 Lars Moelleken
+MIT License
+
+--------------------------------------------------------------------------------
+The MIT License text that applies to each of the above:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+Unicode data (display width and case tables) and ICU/CLDR data (currency tables) are generated
+from data files under the Unicode License v3: https://www.unicode.org/license.txt
+Copyright (c) 1991-2026 Unicode, Inc.
+
+"Laravel" is a trademark of Laravel Holdings Inc. This is a community package; it is not
+affiliated with or endorsed by Laravel or by the Carbon project.
