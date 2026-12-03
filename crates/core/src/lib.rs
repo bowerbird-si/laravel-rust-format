@@ -20,6 +20,7 @@
 //! | [`prelude`] | Everything above, for `use laravel_rust_format_core::prelude::*;` |
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
+#![warn(missing_docs)]
 
 pub mod carbon;
 mod error;
