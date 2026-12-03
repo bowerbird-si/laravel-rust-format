@@ -1,0 +1,51 @@
+# Contributing
+
+Start with a PHP case that shows the behavior you want to preserve. Keep the case, generated fixture, Rust change and documentation together in the pull request.
+
+## Add a conformance case
+
+1. Find the group under [`conformance/cases/`](conformance/cases/). Add a case with a unique `id`, a registered `fn` and an `args` list. Set `now` for clock-dependent cases. Use the existing case generator if it owns the part of the file you are changing.
+2. Use tagged values for behavior JSON cannot encode directly, such as a specific float bit pattern, signed zero, or a date with its zone. See [Conformance](conformance/README.md#the-value-format).
+3. Regenerate the group with PHP. Review changes in [`conformance/expected/`](conformance/expected/) and keep the generated version headers.
+
+For example, run the following from the repository root for the PHP core group. The generator uses `php8.4` and `php8.5` from `PATH` when available. Composer installs the locked PHP packages if needed. The PHP builds need the extensions used by the group, including mbstring and intl for the full suite.
+
+```sh
+conformance/generate.sh php
+nice -n 10 cargo test -p laravel-rust-format-core --test conformance_php
+```
+
+Omit the group name to regenerate all groups on the installed local runtimes. `RUNTIMES=icu72 conformance/generate.sh` selects the pinned PHP 8.4 / ICU 72 image and requires Docker. That fixture set is pending. Never edit expected output by hand. Refresh the count tables in the [README](README.md#php-is-the-oracle) and [parity guide](docs/parity.md#reference-versions-and-counts) with `python3 docs/tools/stats.py` if coverage changes.
+
+## Add a helper
+
+- Add the PHP dispatch in `conformance/php/functions/<group>.php` and the Rust dispatch in `crates/core/tests/conformance_<group>.rs`. Include default arguments, boundaries and any meaningful distinction between integers and floats.
+- Put the helper in the Rust module that mirrors PHP. Use snake case, keep PHP’s defaults in the short API, and use an explicit option or builder for additional arguments. The core takes its comparison time from the caller.
+- Add rustdoc with the PHP equivalent and an executable example. Update the matching guide and [migration lookup](docs/migrating-from-php.md). For a template feature, cover a real MiniJinja render, including byte-sensitive whitespace or escaping where relevant.
+
+## Regenerate tables
+
+From the repository root, use the generator for the data you changed.
+
+| Data | Generator command | Inputs |
+| --- | --- | --- |
+| Unicode case, uppercase category and width | `python3 conformance/tools/unicode_tables.py` | Pinned, checksum-verified Unicode data. Use `--data-dir` to read versioned data from disk. |
+| English inflection | `python3 conformance/tools/inflector.py` | Installed Composer sources, PHP 8.4 and the pinned word list. |
+| Portable ASCII | `python3 conformance/tools/portable_ascii.py` | Installed Portable ASCII sources read through PHP 8.4. |
+| English currency | `php8.4 conformance/tools/number_currency_data.php` | PHP intl in the target ICU runtime. The optional output directory should already contain the other ICU tables when adding a version. |
+
+The inflection and Portable ASCII generators also regenerate case inputs. After changing any generated inputs, regenerate their expected fixtures. Keep the table provenance header and upstream notices.
+
+## Licence
+
+Implement from observable behavior. Do not translate php-src or ICU C++ into Rust. MIT-licensed Laravel, Carbon, Doctrine Inflector and Portable ASCII sources may be ported with attribution. Keep source, version and licence in generated headers and preserve notices in [NOTICE](NOTICE).
+
+## Open a pull request
+
+Work on a branch and open a pull request against `main`. Describe the PHP behavior, the runtime used to measure it and any differences that remain. Include the relevant fixtures and tests. Run the workspace checks before requesting review.
+
+```sh
+nice -n 10 cargo fmt --all -- --check
+nice -n 10 cargo clippy --all-targets -- -D warnings
+nice -n 10 cargo test
+```

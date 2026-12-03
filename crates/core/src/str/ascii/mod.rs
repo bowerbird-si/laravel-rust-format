@@ -220,7 +220,7 @@ fn fallback_character(character: char) -> Option<&'static str> {
 /// use laravel_rust_format_core::str::slug;
 ///
 /// assert_eq!(slug("Café Mañana & Co."), "cafe-manana-co");
-/// assert_eq!(slug("info@nomad"), "info-at-nomad");
+/// assert_eq!(slug("info@example"), "info-at-example");
 /// assert_eq!(slug("北京"), "");
 /// ```
 pub fn slug(title: &str) -> String {
@@ -336,7 +336,7 @@ impl<'a> Slug<'a> {
     /// ```
     /// use laravel_rust_format_core::str::Slug;
     ///
-    /// assert_eq!(Slug::new().separator("::").apply("--Straße :: Nomad--"), "strasse::nomad");
+    /// assert_eq!(Slug::new().separator("::").apply("--Straße :: Office--"), "strasse::office");
     /// ```
     pub fn apply(&self, title: &str) -> String {
         let title = match self.language {
