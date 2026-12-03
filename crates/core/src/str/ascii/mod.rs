@@ -354,7 +354,7 @@ impl<'a> Slug<'a> {
         }
 
         let is_separator = |character| separator.contains(character) || in_ranges(character, tables::WHITESPACE);
-        let mut title = lower_for_slug(&title);
+        let mut title = super::lower(&title);
         title.retain(|character| is_separator(character) || in_ranges(character, tables::LETTERS_AND_NUMBERS));
         let title = replace_runs(&title, is_separator, separator);
         trim_separator(&title, separator)
@@ -372,11 +372,6 @@ impl Default for Slug<'_> {
     fn default() -> Self {
         Self::new()
     }
-}
-
-// TODO(integrate): use super::lower
-fn lower_for_slug(title: &str) -> String {
-    title.to_lowercase()
 }
 
 fn in_ranges(character: char, ranges: &[(u32, u32)]) -> bool {

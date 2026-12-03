@@ -1,4 +1,3 @@
-#![cfg(feature = "str-ascii")]
 //! Laravel's ASCII conversion and slugs against PHP-generated fixtures.
 
 mod common;

@@ -1,11 +1,10 @@
-#![cfg(feature = "str-plural")]
 //! Laravel English inflection against PHP-generated fixtures.
 
 mod common;
 
 use common::{V, run_group, unknown};
 use laravel_rust_format_core::PhpNumber;
-use laravel_rust_format_core::str::{plural, plural_pascal, plural_studly, pluralize, singular};
+use laravel_rust_format_core::str::{plural, plural_pascal, plural_studly, plural_with_count, pluralize, singular};
 
 // Laravel calls count() on arrays and Countable objects. The Rust API takes the resulting length.
 fn count(value: &V) -> PhpNumber {
@@ -26,6 +25,7 @@ fn str_plural_matches_php() {
             "singular" => singular(value),
             "plural_studly" => plural_studly(value, count(case.arg(1))),
             "plural_pascal" => plural_pascal(value, count(case.arg(1))),
+            "plural_prepend" => plural_with_count(value, count(case.arg(1))),
             _ => return unknown(case),
         };
         // mbstring's case data are part of the PHP runtime, independent of ICU.
