@@ -1,0 +1,5178 @@
+{
+  "cases": [
+    {
+      "id": "ascii-empty",
+      "fn": "ascii",
+      "args": [
+        ""
+      ]
+    },
+    {
+      "id": "ascii-default-latin",
+      "fn": "ascii",
+      "args": [
+        "Ünïcödé Straße"
+      ]
+    },
+    {
+      "id": "ascii-default-mixed",
+      "fn": "ascii",
+      "args": [
+        "Привет мир 你好"
+      ]
+    },
+    {
+      "id": "ascii-german",
+      "fn": "ascii",
+      "args": [
+        "Ärger",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-german-normalized",
+      "fn": "ascii",
+      "args": [
+        "Ärger",
+        "DE-DE"
+      ]
+    },
+    {
+      "id": "ascii-german-prefix-variant",
+      "fn": "ascii",
+      "args": [
+        "Ärger 你好",
+        "de_DEfoo"
+      ]
+    },
+    {
+      "id": "ascii-german-double-normalization",
+      "fn": "ascii",
+      "args": [
+        "Ärger 你好",
+        "DE_DE_DE"
+      ]
+    },
+    {
+      "id": "ascii-regional-german",
+      "fn": "ascii",
+      "args": [
+        "Ärger",
+        "de-CH"
+      ]
+    },
+    {
+      "id": "ascii-unknown-english-region",
+      "fn": "ascii",
+      "args": [
+        "Ärger 你好",
+        "en_US"
+      ]
+    },
+    {
+      "id": "ascii-empty-language",
+      "fn": "ascii",
+      "args": [
+        "你好",
+        ""
+      ]
+    },
+    {
+      "id": "ascii-zero-language",
+      "fn": "ascii",
+      "args": [
+        "你好",
+        "0"
+      ]
+    },
+    {
+      "id": "ascii-controls",
+      "fn": "ascii",
+      "args": [
+        "a\u0000\r\nb\r\t\nc\u000b\f\u0010\u0013!"
+      ]
+    },
+    {
+      "id": "ascii-unknown-crlf-around-unmapped",
+      "fn": "ascii",
+      "args": [
+        "a\r😀\nb",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-unknown-short-ascii-controls",
+      "fn": "ascii",
+      "args": [
+        "a\u0010\u0000\u0013b",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-unknown-long-ascii-controls",
+      "fn": "ascii",
+      "args": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u0010\u0000\u0013b",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-unknown-controls",
+      "fn": "ascii",
+      "args": [
+        "a‪\u0010你好\u0013⁩\n😀b",
+        "xx"
+      ]
+    },
+    {
+      "id": "ascii-english-controls",
+      "fn": "ascii",
+      "args": [
+        "a‪\u0010你好\u0013⁩\n😀b",
+        "en"
+      ]
+    },
+    {
+      "id": "ascii-spaces-and-punctuation",
+      "fn": "ascii",
+      "args": [
+        "a  ​ ᠎b—“hi”…"
+      ]
+    },
+    {
+      "id": "ascii-extras-disabled",
+      "fn": "ascii",
+      "args": [
+        "& @ € £ © ™ 🦊"
+      ]
+    },
+    {
+      "id": "ascii-single-combining-mark",
+      "fn": "ascii",
+      "args": [
+        "J́"
+      ]
+    },
+    {
+      "id": "ascii-full-short-map",
+      "fn": "ascii",
+      "args": [
+        "J́ Φ"
+      ]
+    },
+    {
+      "id": "ascii-croatian-short-mixed-key",
+      "fn": "ascii",
+      "args": [
+        "Dž dž",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-croatian-long-mixed-key",
+      "fn": "ascii",
+      "args": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxDž dž",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-threshold-64",
+      "fn": "ascii",
+      "args": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxJ́"
+      ]
+    },
+    {
+      "id": "ascii-threshold-65",
+      "fn": "ascii",
+      "args": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxJ́"
+      ]
+    },
+    {
+      "id": "ascii-cjk-known-language",
+      "fn": "ascii",
+      "args": [
+        "北京・你好 東京 한글",
+        "en"
+      ]
+    },
+    {
+      "id": "ascii-cjk-unknown-language",
+      "fn": "ascii",
+      "args": [
+        "北京・你好 東京 한글",
+        "zh"
+      ]
+    },
+    {
+      "id": "ascii-emoji",
+      "fn": "ascii",
+      "args": [
+        "👩‍💻🏳️‍🌈👨🏽‍🤝‍👨🏻🧑🏻‍🚀"
+      ]
+    },
+    {
+      "id": "slug-empty",
+      "fn": "slug",
+      "args": [
+        ""
+      ]
+    },
+    {
+      "id": "slug-accented",
+      "fn": "slug",
+      "args": [
+        "Café Mañana & Co."
+      ]
+    },
+    {
+      "id": "slug-portuguese",
+      "fn": "slug",
+      "args": [
+        "São Tomé and Príncipe"
+      ]
+    },
+    {
+      "id": "slug-at-sign",
+      "fn": "slug",
+      "args": [
+        "info@nomad"
+      ]
+    },
+    {
+      "id": "slug-cjk",
+      "fn": "slug",
+      "args": [
+        "北京"
+      ]
+    },
+    {
+      "id": "slug-tromso",
+      "fn": "slug",
+      "args": [
+        "Tromsø"
+      ]
+    },
+    {
+      "id": "slug-eszett",
+      "fn": "slug",
+      "args": [
+        "Straße"
+      ]
+    },
+    {
+      "id": "slug-flips",
+      "fn": "slug",
+      "args": [
+        "__One___Two---Three__"
+      ]
+    },
+    {
+      "id": "slug-many-spaces",
+      "fn": "slug",
+      "args": [
+        " \r\n One\t\tTwo\r Three　Four   "
+      ]
+    },
+    {
+      "id": "slug-emoji-and-punctuation",
+      "fn": "slug",
+      "args": [
+        "🏴‍☠️  no—stop! again…"
+      ]
+    },
+    {
+      "id": "slug-keeps-unicode",
+      "fn": "slug",
+      "args": [
+        " CAFÉ 北京 АБВ Ça ١٠٠ ① Ⅸ ͅ ",
+        "-",
+        null
+      ]
+    },
+    {
+      "id": "slug-unicode-whitespace",
+      "fn": "slug",
+      "args": [
+        "AB C​D᠎E F\u000bG\fH",
+        "-",
+        null
+      ]
+    },
+    {
+      "id": "slug-unicode-letter-number",
+      "fn": "slug",
+      "args": [
+        "AͅBⒶCⅠⅣ ᛮ 𒐕 ٢ ² 㐀",
+        "-",
+        null
+      ]
+    },
+    {
+      "id": "slug-contextual-greek-sigma",
+      "fn": "slug",
+      "args": [
+        "ΟΣ ΟΣΑ AΣᴬ AΣͅA",
+        "-",
+        null
+      ]
+    },
+    {
+      "id": "slug-case-expansion",
+      "fn": "slug",
+      "args": [
+        "İΣ K Ї ǅ ẞ 𐐀",
+        "-",
+        null
+      ]
+    },
+    {
+      "id": "slug-skips-falsey-empty-language",
+      "fn": "slug",
+      "args": [
+        " CAFÉ 北京 ",
+        "-",
+        ""
+      ]
+    },
+    {
+      "id": "slug-skips-falsey-zero-language",
+      "fn": "slug",
+      "args": [
+        " CAFÉ 北京 ",
+        "-",
+        "0"
+      ]
+    },
+    {
+      "id": "slug-german",
+      "fn": "slug",
+      "args": [
+        "Ärger @ Köln",
+        "-",
+        "DE"
+      ]
+    },
+    {
+      "id": "slug-unknown-language",
+      "fn": "slug",
+      "args": [
+        "你好",
+        "-",
+        "zh"
+      ]
+    },
+    {
+      "id": "slug-underscore",
+      "fn": "slug",
+      "args": [
+        "__ One---Two _ Three--__",
+        "_"
+      ]
+    },
+    {
+      "id": "slug-multi-dash",
+      "fn": "slug",
+      "args": [
+        "---One-----Two__Three @ Four---",
+        "--"
+      ]
+    },
+    {
+      "id": "slug-punctuation-separator",
+      "fn": "slug",
+      "args": [
+        "  --A :: B:::C -- ",
+        "::"
+      ]
+    },
+    {
+      "id": "slug-regex-punctuation",
+      "fn": "slug",
+      "args": [
+        " +A(b)c ** D- E-- ",
+        "()+*?!"
+      ]
+    },
+    {
+      "id": "slug-no-separator",
+      "fn": "slug",
+      "args": [
+        "  Two--Names_ @ Café ",
+        ""
+      ]
+    },
+    {
+      "id": "slug-letter-separator",
+      "fn": "slug",
+      "args": [
+        "  Apple-__ Café @ Kit!",
+        "ab",
+        null
+      ]
+    },
+    {
+      "id": "slug-upper-separator",
+      "fn": "slug",
+      "args": [
+        "  Apple-__ Café @ Kit!",
+        "A",
+        null
+      ]
+    },
+    {
+      "id": "slug-trim-range",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "a..z",
+        null
+      ]
+    },
+    {
+      "id": "slug-emoji-separator",
+      "fn": "slug",
+      "args": [
+        " One-__ Café @ Kit ",
+        "💙",
+        null
+      ]
+    },
+    {
+      "id": "slug-accented-separator",
+      "fn": "slug",
+      "args": [
+        " One-__ Café @ Kit ",
+        "é",
+        null
+      ]
+    },
+    {
+      "id": "slug-null-separator",
+      "fn": "slug",
+      "args": [
+        "A - B @ C ",
+        "\u0000"
+      ]
+    },
+    {
+      "id": "slug-dictionary-empty",
+      "fn": "slug",
+      "args": [
+        "Tea & @ Coffee",
+        "-",
+        "en",
+        []
+      ]
+    },
+    {
+      "id": "slug-dictionary-replaces-default",
+      "fn": "slug",
+      "args": [
+        "Tea & @ Coffee",
+        "-",
+        "en",
+        [
+          [
+            "&",
+            "and"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-mixed-case",
+      "fn": "slug",
+      "args": [
+        "PH Ph Ph PH",
+        "-",
+        "en",
+        [
+          [
+            "PH",
+            "Phone"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-order",
+      "fn": "slug",
+      "args": [
+        "aB | A",
+        "_",
+        "en",
+        [
+          [
+            "a",
+            "C"
+          ],
+          [
+            "C",
+            "AND"
+          ],
+          [
+            "A",
+            "A"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-duplicate",
+      "fn": "slug",
+      "args": [
+        "@ & @",
+        "-",
+        "en",
+        [
+          [
+            "@",
+            "one"
+          ],
+          [
+            "&",
+            "and"
+          ],
+          [
+            "@",
+            "two"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-ascii-first",
+      "fn": "slug",
+      "args": [
+        "Straße Straßen",
+        "-",
+        "en",
+        [
+          [
+            "Straße",
+            "street"
+          ],
+          [
+            "Strasse",
+            "road"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-unicode-injection",
+      "fn": "slug",
+      "args": [
+        "& @",
+        "-",
+        "en",
+        [
+          [
+            "&",
+            "CAFÉ"
+          ],
+          [
+            "@",
+            "北京"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-empty-key",
+      "fn": "slug",
+      "args": [
+        "x y",
+        "-",
+        "en",
+        [
+          [
+            "",
+            "zero"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-empty-value",
+      "fn": "slug",
+      "args": [
+        "x@y",
+        "-",
+        "en",
+        [
+          [
+            "@",
+            ""
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-dictionary-numeric-key",
+      "fn": "slug",
+      "args": [
+        "A12 123",
+        "-",
+        "en",
+        [
+          [
+            "12",
+            "twelve"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-0",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "$0",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-1",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "$1",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-2",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "${0}",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-3",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "\\0",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-4",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "\\1",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-5",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "\\",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-6",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "\\$",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-7",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "\\\\",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-8",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "x$1y",
+        null
+      ]
+    },
+    {
+      "id": "slug-preg-replacement-9",
+      "fn": "slug",
+      "args": [
+        "Apple-__ Café @ Kit!",
+        "$000",
+        null
+      ]
+    },
+    {
+      "id": "ascii-language-space",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        " "
+      ]
+    },
+    {
+      "id": "ascii-map-space-0",
+      "fn": "ascii",
+      "args": [
+        "    ﾠ          ",
+        " "
+      ]
+    },
+    {
+      "id": "ascii-map-space-1",
+      "fn": "ascii",
+      "args": [
+        "    　       ​  ",
+        " "
+      ]
+    },
+    {
+      "id": "ascii-map-space-2",
+      "fn": "ascii",
+      "args": [
+        "      　 ﾠ      ",
+        " "
+      ]
+    },
+    {
+      "id": "ascii-map-space-3",
+      "fn": "ascii",
+      "args": [
+        "              ﾠ",
+        " "
+      ]
+    },
+    {
+      "id": "slug-map-space",
+      "fn": "slug",
+      "args": [
+        "  @ 　 @   @   @   @   @   @   @ ​ @  ",
+        "_",
+        " "
+      ]
+    },
+    {
+      "id": "ascii-language-am",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "am"
+      ]
+    },
+    {
+      "id": "ascii-language-ar",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ar"
+      ]
+    },
+    {
+      "id": "ascii-map-ar-0",
+      "fn": "ascii",
+      "args": [
+        "ع ٤ ز أ آ ث و م",
+        "ar"
+      ]
+    },
+    {
+      "id": "ascii-map-ar-1",
+      "fn": "ascii",
+      "args": [
+        "ز ث ذ ك غ ق ؤ ب",
+        "ar"
+      ]
+    },
+    {
+      "id": "ascii-map-ar-2",
+      "fn": "ascii",
+      "args": [
+        "إ ك ز ت ي ظ ن ط",
+        "ar"
+      ]
+    },
+    {
+      "id": "ascii-map-ar-3",
+      "fn": "ascii",
+      "args": [
+        "و ؤ ٨ ذ ٤ ج ٩ س",
+        "ar"
+      ]
+    },
+    {
+      "id": "slug-map-ar",
+      "fn": "slug",
+      "args": [
+        "آ @ ء @ أ @ ص @ ٨ @ د @ ٣ @ ل @ س @ ق",
+        "_",
+        "ar"
+      ]
+    },
+    {
+      "id": "ascii-language-az",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "az"
+      ]
+    },
+    {
+      "id": "ascii-map-az-0",
+      "fn": "ascii",
+      "args": [
+        "ə Ğ İ ğ Ü Ə Ç ı",
+        "az"
+      ]
+    },
+    {
+      "id": "ascii-map-az-1",
+      "fn": "ascii",
+      "args": [
+        "Ğ İ Ə ü Ş Ö ğ ö",
+        "az"
+      ]
+    },
+    {
+      "id": "ascii-map-az-2",
+      "fn": "ascii",
+      "args": [
+        "Ş ğ Ç Ğ ü ş ı ə",
+        "az"
+      ]
+    },
+    {
+      "id": "ascii-map-az-3",
+      "fn": "ascii",
+      "args": [
+        "ü Ə ğ Ş ö İ Ö Ü",
+        "az"
+      ]
+    },
+    {
+      "id": "slug-map-az",
+      "fn": "slug",
+      "args": [
+        "ş @ Ç @ ü @ ğ @ Ə @ Ğ @ Ü @ ı @ Ö @ ə",
+        "_",
+        "az"
+      ]
+    },
+    {
+      "id": "ascii-language-be",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "be"
+      ]
+    },
+    {
+      "id": "ascii-language-bg",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "bg"
+      ]
+    },
+    {
+      "id": "ascii-map-bg-0",
+      "fn": "ascii",
+      "args": [
+        "м щ ь г Ж ж у л",
+        "bg"
+      ]
+    },
+    {
+      "id": "ascii-map-bg-1",
+      "fn": "ascii",
+      "args": [
+        "Ъ ц Р с в р ш Ж",
+        "bg"
+      ]
+    },
+    {
+      "id": "ascii-map-bg-2",
+      "fn": "ascii",
+      "args": [
+        "Й л И р н й Ц М",
+        "bg"
+      ]
+    },
+    {
+      "id": "ascii-map-bg-3",
+      "fn": "ascii",
+      "args": [
+        "х б Е ф у Ч Н О",
+        "bg"
+      ]
+    },
+    {
+      "id": "slug-map-bg",
+      "fn": "slug",
+      "args": [
+        "и @ ь @ Н @ У @ ъ @ б @ Ч @ Ъ @ ш @ м",
+        "_",
+        "bg"
+      ]
+    },
+    {
+      "id": "ascii-language-bn",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "bn"
+      ]
+    },
+    {
+      "id": "ascii-map-bn-0",
+      "fn": "ascii",
+      "args": [
+        "ঙ্ক ক্ক স্ফ ট্ম ্ব ঙ্গৌ স্ন দ্গ",
+        "bn"
+      ]
+    },
+    {
+      "id": "ascii-map-bn-1",
+      "fn": "ascii",
+      "args": [
+        "ঙ্খ হ্ণ শ ন্ত লফ ন্ধ ণ্ড ে",
+        "bn"
+      ]
+    },
+    {
+      "id": "ascii-map-bn-2",
+      "fn": "ascii",
+      "args": [
+        "রর‍্য মপ্ল ম্ভ দ্দ ছ হ্ন ট ঙ্ক্ষ",
+        "bn"
+      ]
+    },
+    {
+      "id": "ascii-map-bn-3",
+      "fn": "ascii",
+      "args": [
+        "দ্ম ণ্ঢ ণ্ঠ ম ড় ঞ ধ ী",
+        "bn"
+      ]
+    },
+    {
+      "id": "slug-map-bn",
+      "fn": "slug",
+      "args": [
+        "ক্ক @ ন্ধ @ ৪ @ ও @ ম @ য @ অ @ ব্ল @ প্প @ স্ত",
+        "_",
+        "bn"
+      ]
+    },
+    {
+      "id": "ascii-language-cs",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "cs"
+      ]
+    },
+    {
+      "id": "ascii-map-cs-0",
+      "fn": "ascii",
+      "args": [
+        "Ď ú č Ů Ť Ě Ó É",
+        "cs"
+      ]
+    },
+    {
+      "id": "ascii-map-cs-1",
+      "fn": "ascii",
+      "args": [
+        "Ú é ť Ž Í Ř ý á",
+        "cs"
+      ]
+    },
+    {
+      "id": "ascii-map-cs-2",
+      "fn": "ascii",
+      "args": [
+        "Ů ť ď ó ú Ú Ň Ď",
+        "cs"
+      ]
+    },
+    {
+      "id": "ascii-map-cs-3",
+      "fn": "ascii",
+      "args": [
+        "Ž Š ů Í é ň ř Ó",
+        "cs"
+      ]
+    },
+    {
+      "id": "slug-map-cs",
+      "fn": "slug",
+      "args": [
+        "ř @ ž @ Á @ Ú @ č @ š @ ó @ Š @ í @ ý",
+        "_",
+        "cs"
+      ]
+    },
+    {
+      "id": "ascii-language-currency_short",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "currency_short"
+      ]
+    },
+    {
+      "id": "ascii-map-currency_short-0",
+      "fn": "ascii",
+      "args": [
+        "₮ ₢ ฿ ₸ रू ரூ 円 ₨",
+        "currency_short"
+      ]
+    },
+    {
+      "id": "ascii-map-currency_short-1",
+      "fn": "ascii",
+      "args": [
+        "₸ ₪ ₥ ₴ ௹ ₾ 円 ₼",
+        "currency_short"
+      ]
+    },
+    {
+      "id": "ascii-map-currency_short-2",
+      "fn": "ascii",
+      "args": [
+        "₡ ௹ ₵ 元 ₺ ֏ ৳ ₥",
+        "currency_short"
+      ]
+    },
+    {
+      "id": "ascii-map-currency_short-3",
+      "fn": "ascii",
+      "args": [
+        "₵ ₣ ₠ ₯ ₽ ₾ ௹ ₭",
+        "currency_short"
+      ]
+    },
+    {
+      "id": "slug-map-currency_short",
+      "fn": "slug",
+      "args": [
+        "₪ @ ₭ @ ₤ @ ¤ @ ৳ @ 元 @ ¥ @ ¢ @ ₯ @ ₠",
+        "_",
+        "currency_short"
+      ]
+    },
+    {
+      "id": "ascii-language-da",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "da"
+      ]
+    },
+    {
+      "id": "ascii-map-da-0",
+      "fn": "ascii",
+      "args": [
+        "Å é ø Æ å æ Ø É",
+        "da"
+      ]
+    },
+    {
+      "id": "ascii-map-da-1",
+      "fn": "ascii",
+      "args": [
+        "ø Å é Æ æ Ø å É",
+        "da"
+      ]
+    },
+    {
+      "id": "ascii-map-da-2",
+      "fn": "ascii",
+      "args": [
+        "Æ é Å æ Ø É å ø",
+        "da"
+      ]
+    },
+    {
+      "id": "ascii-map-da-3",
+      "fn": "ascii",
+      "args": [
+        "ø Ø å æ é Æ Å É",
+        "da"
+      ]
+    },
+    {
+      "id": "slug-map-da",
+      "fn": "slug",
+      "args": [
+        "Æ @ å @ ø @ Å @ æ @ é @ Ø @ É",
+        "_",
+        "da"
+      ]
+    },
+    {
+      "id": "ascii-language-de",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-map-de-0",
+      "fn": "ascii",
+      "args": [
+        "ẞ Ä ß ö Ö Ü ü ä",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-map-de-1",
+      "fn": "ascii",
+      "args": [
+        "Ö ö ß ẞ Ü ä Ä ü",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-map-de-2",
+      "fn": "ascii",
+      "args": [
+        "Ü ö ä ü ẞ Ä ß Ö",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-map-de-3",
+      "fn": "ascii",
+      "args": [
+        "ö ẞ Ö Ü ß ü ä Ä",
+        "de"
+      ]
+    },
+    {
+      "id": "slug-map-de",
+      "fn": "slug",
+      "args": [
+        "Ü @ ä @ Ä @ ẞ @ ü @ Ö @ ß @ ö",
+        "_",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-language-de_at",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "de_at"
+      ]
+    },
+    {
+      "id": "ascii-map-de_at-0",
+      "fn": "ascii",
+      "args": [
+        "ß ü Ü ö ẞ ä Ö Ä",
+        "de_at"
+      ]
+    },
+    {
+      "id": "ascii-map-de_at-1",
+      "fn": "ascii",
+      "args": [
+        "ß Ö ö ẞ Ä ä Ü ü",
+        "de_at"
+      ]
+    },
+    {
+      "id": "ascii-map-de_at-2",
+      "fn": "ascii",
+      "args": [
+        "Ü ß ẞ ü ä ö Ä Ö",
+        "de_at"
+      ]
+    },
+    {
+      "id": "ascii-map-de_at-3",
+      "fn": "ascii",
+      "args": [
+        "ß ü Ä ẞ Ö ö Ü ä",
+        "de_at"
+      ]
+    },
+    {
+      "id": "slug-map-de_at",
+      "fn": "slug",
+      "args": [
+        "Ä @ ẞ @ Ü @ ü @ ä @ ß @ Ö @ ö",
+        "_",
+        "de_at"
+      ]
+    },
+    {
+      "id": "ascii-language-de_ch",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-de_ch-0",
+      "fn": "ascii",
+      "args": [
+        "ö ä Ö Ü ß Ä ẞ ü",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-de_ch-1",
+      "fn": "ascii",
+      "args": [
+        "ẞ Ö Ä ö ß ä ü Ü",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-de_ch-2",
+      "fn": "ascii",
+      "args": [
+        "ü ẞ ß ö Ä ä Ö Ü",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-de_ch-3",
+      "fn": "ascii",
+      "args": [
+        "ö ä ẞ Ü ü ß Ä Ö",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "slug-map-de_ch",
+      "fn": "slug",
+      "args": [
+        "ß @ ö @ Ü @ Ä @ ü @ Ö @ ẞ @ ä",
+        "_",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "ascii-language-el",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "el"
+      ]
+    },
+    {
+      "id": "ascii-map-el-0",
+      "fn": "ascii",
+      "args": [
+        "αυ Σ ει Ού οι Υί Γ οί",
+        "el"
+      ]
+    },
+    {
+      "id": "ascii-map-el-1",
+      "fn": "ascii",
+      "args": [
+        "Β υι ευ ΕΙ γ ΥΊ Π η",
+        "el"
+      ]
+    },
+    {
+      "id": "ascii-map-el-2",
+      "fn": "ascii",
+      "args": [
+        "ϋ Υ Υι Ϊ υ ϐ ΟΊ Ό",
+        "el"
+      ]
+    },
+    {
+      "id": "ascii-map-el-3",
+      "fn": "ascii",
+      "args": [
+        "Ω ΕΙ Ή Ο Ϋ ΟΥ Έ κ",
+        "el"
+      ]
+    },
+    {
+      "id": "slug-map-el",
+      "fn": "slug",
+      "args": [
+        "ΥΊ @ ΥΙ @ θ @ ς @ ΑΥ @ Ου @ ή @ ΐ @ ϋ @ Μ",
+        "_",
+        "el"
+      ]
+    },
+    {
+      "id": "ascii-language-el__greeklish",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "ascii-map-el__greeklish-0",
+      "fn": "ascii",
+      "args": [
+        "ο αυ υι ει οι Οι Ξ ω",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "ascii-map-el__greeklish-1",
+      "fn": "ascii",
+      "args": [
+        "Γ Κ ϐ Εύ σ ά ϒ ζ",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "ascii-map-el__greeklish-2",
+      "fn": "ascii",
+      "args": [
+        "οι Τ Ή Αύ Θ Μ Έ ρ",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "ascii-map-el__greeklish-3",
+      "fn": "ascii",
+      "args": [
+        "ΕΊ Μ Γ ο ΰ Ώ ού ΕΙ",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "slug-map-el__greeklish",
+      "fn": "slug",
+      "args": [
+        "εύ @ ΕΥ @ β @ ου @ γ @ ν @ τ @ δ @ Ν @ Ώ",
+        "_",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "ascii-language-en",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "en"
+      ]
+    },
+    {
+      "id": "ascii-language-eo",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "eo"
+      ]
+    },
+    {
+      "id": "ascii-map-eo-0",
+      "fn": "ascii",
+      "args": [
+        "ŝ ĥ Ĝ ĝ Ŭ ĵ Ĉ Ŝ",
+        "eo"
+      ]
+    },
+    {
+      "id": "ascii-map-eo-1",
+      "fn": "ascii",
+      "args": [
+        "Ĉ ŭ Ĵ Ŝ ĉ Ĝ ŝ Ĥ",
+        "eo"
+      ]
+    },
+    {
+      "id": "ascii-map-eo-2",
+      "fn": "ascii",
+      "args": [
+        "ĵ ŝ ŭ ĉ ĝ Ĉ Ŭ ĥ",
+        "eo"
+      ]
+    },
+    {
+      "id": "ascii-map-eo-3",
+      "fn": "ascii",
+      "args": [
+        "ĵ Ŭ Ŝ ĉ ŭ Ĝ ŝ ĝ",
+        "eo"
+      ]
+    },
+    {
+      "id": "slug-map-eo",
+      "fn": "slug",
+      "args": [
+        "Ĝ @ ĉ @ Ŭ @ Ŝ @ ĝ @ ŭ @ Ĥ @ Ĉ @ ĵ @ ŝ",
+        "_",
+        "eo"
+      ]
+    },
+    {
+      "id": "ascii-language-et",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "et"
+      ]
+    },
+    {
+      "id": "ascii-map-et-0",
+      "fn": "ascii",
+      "args": [
+        "š Ü ž Ž ü ä Š Õ",
+        "et"
+      ]
+    },
+    {
+      "id": "ascii-map-et-1",
+      "fn": "ascii",
+      "args": [
+        "Ž Š õ Ü ö Õ ž Ö",
+        "et"
+      ]
+    },
+    {
+      "id": "ascii-map-et-2",
+      "fn": "ascii",
+      "args": [
+        "ä õ Ü Ž š ö Õ ž",
+        "et"
+      ]
+    },
+    {
+      "id": "ascii-map-et-3",
+      "fn": "ascii",
+      "args": [
+        "ä Ü Ž Ä õ ž ü Õ",
+        "et"
+      ]
+    },
+    {
+      "id": "slug-map-et",
+      "fn": "slug",
+      "args": [
+        "Õ @ õ @ ö @ Ü @ Ö @ Ž @ ž @ ä @ Ä @ š",
+        "_",
+        "et"
+      ]
+    },
+    {
+      "id": "ascii-language-fa",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "fa"
+      ]
+    },
+    {
+      "id": "ascii-map-fa-0",
+      "fn": "ascii",
+      "args": [
+        "١ ا ی ژ س گ ٣ ش",
+        "fa"
+      ]
+    },
+    {
+      "id": "ascii-map-fa-1",
+      "fn": "ascii",
+      "args": [
+        "ک چ آ ظ ت ن ١ گ",
+        "fa"
+      ]
+    },
+    {
+      "id": "ascii-map-fa-2",
+      "fn": "ascii",
+      "args": [
+        "ف ٥ گ ٦ ١ پ ژ خ",
+        "fa"
+      ]
+    },
+    {
+      "id": "ascii-map-fa-3",
+      "fn": "ascii",
+      "args": [
+        "٩ ق ذ ص ط ١ ٠ ٤",
+        "fa"
+      ]
+    },
+    {
+      "id": "slug-map-fa",
+      "fn": "slug",
+      "args": [
+        "٥ @ ل @ ٠ @ ح @ س @ ت @ ر @ چ @ ه @ ن",
+        "_",
+        "fa"
+      ]
+    },
+    {
+      "id": "ascii-language-fi",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "fi"
+      ]
+    },
+    {
+      "id": "ascii-map-fi-0",
+      "fn": "ascii",
+      "args": [
+        "Ö ä ö Ä",
+        "fi"
+      ]
+    },
+    {
+      "id": "ascii-map-fi-1",
+      "fn": "ascii",
+      "args": [
+        "Ä ö Ö ä",
+        "fi"
+      ]
+    },
+    {
+      "id": "ascii-map-fi-2",
+      "fn": "ascii",
+      "args": [
+        "ä Ö Ä ö",
+        "fi"
+      ]
+    },
+    {
+      "id": "ascii-map-fi-3",
+      "fn": "ascii",
+      "args": [
+        "ö Ä Ö ä",
+        "fi"
+      ]
+    },
+    {
+      "id": "slug-map-fi",
+      "fn": "slug",
+      "args": [
+        "ö @ ä @ Ö @ Ä",
+        "_",
+        "fi"
+      ]
+    },
+    {
+      "id": "ascii-language-fr",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "fr"
+      ]
+    },
+    {
+      "id": "ascii-map-fr-0",
+      "fn": "ascii",
+      "args": [
+        "é û Æ ê ç Œ Ü ù",
+        "fr"
+      ]
+    },
+    {
+      "id": "ascii-map-fr-1",
+      "fn": "ascii",
+      "args": [
+        "À Î È ë Œ ü Ù æ",
+        "fr"
+      ]
+    },
+    {
+      "id": "ascii-map-fr-2",
+      "fn": "ascii",
+      "args": [
+        "Ÿ ï É â Ù Ë é Œ",
+        "fr"
+      ]
+    },
+    {
+      "id": "ascii-map-fr-3",
+      "fn": "ascii",
+      "args": [
+        "ç ä ü ê É Ÿ ù œ",
+        "fr"
+      ]
+    },
+    {
+      "id": "slug-map-fr",
+      "fn": "slug",
+      "args": [
+        "Æ @ Ê @ û @ ê @ ï @ Â @ É @ À @ Ö @ ö",
+        "_",
+        "fr"
+      ]
+    },
+    {
+      "id": "ascii-language-fr_at",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_at-0",
+      "fn": "ascii",
+      "args": [
+        "Ö Ä è Â Ù Û œ â",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_at-1",
+      "fn": "ascii",
+      "args": [
+        "û ê Â ë Æ Ü ö À",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_at-2",
+      "fn": "ascii",
+      "args": [
+        "ë æ Æ Â Ç Û ô Ö",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_at-3",
+      "fn": "ascii",
+      "args": [
+        "Ô à ç Ç î ï æ Â",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "slug-map-fr_at",
+      "fn": "slug",
+      "args": [
+        "Ê @ ê @ Ÿ @ ù @ Â @ Î @ è @ È @ Ä @ é",
+        "_",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "ascii-language-fr_ch",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_ch-0",
+      "fn": "ascii",
+      "args": [
+        "Ö Æ À æ à œ Ù â",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_ch-1",
+      "fn": "ascii",
+      "args": [
+        "è ù ß Â à Ù ç È",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_ch-2",
+      "fn": "ascii",
+      "args": [
+        "Ÿ Ç Â ô Ê Û Ù Æ",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "ascii-map-fr_ch-3",
+      "fn": "ascii",
+      "args": [
+        "ë é Â ÿ ç Œ ö î",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "slug-map-fr_ch",
+      "fn": "slug",
+      "args": [
+        "ü @ Ê @ Î @ ô @ Â @ ä @ ù @ â @ ë @ Æ",
+        "_",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "ascii-language-hi",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "hi"
+      ]
+    },
+    {
+      "id": "ascii-map-hi-0",
+      "fn": "ascii",
+      "args": [
+        "ट ऋ ऩ ड़ ङ ध न ऐ",
+        "hi"
+      ]
+    },
+    {
+      "id": "ascii-map-hi-1",
+      "fn": "ascii",
+      "args": [
+        "ढ़ झ स अ ठ ड ॠ ऐ",
+        "hi"
+      ]
+    },
+    {
+      "id": "ascii-map-hi-2",
+      "fn": "ascii",
+      "args": [
+        "श प ड ॠ घ ऎ ऐ म",
+        "hi"
+      ]
+    },
+    {
+      "id": "ascii-map-hi-3",
+      "fn": "ascii",
+      "args": [
+        "घ ठ औ ट प ग ल अ",
+        "hi"
+      ]
+    },
+    {
+      "id": "slug-map-hi",
+      "fn": "slug",
+      "args": [
+        "र @ ऱ @ ढ @ प @ ऌ @ क @ फ @ ऐ @ ध @ द",
+        "_",
+        "hi"
+      ]
+    },
+    {
+      "id": "ascii-language-hr",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-map-hr-0",
+      "fn": "ascii",
+      "args": [
+        "Ž ǌ Š ć ǲ Ć ĳ Đ",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-map-hr-1",
+      "fn": "ascii",
+      "args": [
+        "ĳ ǈ Ǳ DŽ Ǌ ž ǳ Č",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-map-hr-2",
+      "fn": "ascii",
+      "args": [
+        "ĳ ǌ Ž Š č ǳ ǋ Dž",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-map-hr-3",
+      "fn": "ascii",
+      "args": [
+        "Š Ć ǋ DŽ š dž ǈ Č",
+        "hr"
+      ]
+    },
+    {
+      "id": "slug-map-hr",
+      "fn": "slug",
+      "args": [
+        "č @ ǲ @ Š @ ĳ @ Ž @ Ǌ @ Đ @ Ć @ ž @ đ",
+        "_",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-language-hu",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "hu"
+      ]
+    },
+    {
+      "id": "ascii-map-hu-0",
+      "fn": "ascii",
+      "args": [
+        "á Ē ú ő í ē Ő Ö",
+        "hu"
+      ]
+    },
+    {
+      "id": "ascii-map-hu-1",
+      "fn": "ascii",
+      "args": [
+        "í Í Ó Ö ő á Ü É",
+        "hu"
+      ]
+    },
+    {
+      "id": "ascii-map-hu-2",
+      "fn": "ascii",
+      "args": [
+        "Ó é Ű ő Ö Ē ú Ü",
+        "hu"
+      ]
+    },
+    {
+      "id": "ascii-map-hu-3",
+      "fn": "ascii",
+      "args": [
+        "Ő ú ē Ó Ö Ü Í Á",
+        "hu"
+      ]
+    },
+    {
+      "id": "slug-map-hu",
+      "fn": "slug",
+      "args": [
+        "ő @ Í @ á @ ē @ Ü @ ö @ ó @ Ő @ í @ é",
+        "_",
+        "hu"
+      ]
+    },
+    {
+      "id": "ascii-language-hy",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "hy"
+      ]
+    },
+    {
+      "id": "ascii-map-hy-0",
+      "fn": "ascii",
+      "args": [
+        "Զ ջ ո Խ օ Ջ ղ չ",
+        "hy"
+      ]
+    },
+    {
+      "id": "ascii-map-hy-1",
+      "fn": "ascii",
+      "args": [
+        "Թ Ք Ձ Ժ Խ Ց Ֆ ը",
+        "hy"
+      ]
+    },
+    {
+      "id": "ascii-map-hy-2",
+      "fn": "ascii",
+      "args": [
+        "Չ Պ ռ Ծ ա Կ փ Ք",
+        "hy"
+      ]
+    },
+    {
+      "id": "ascii-map-hy-3",
+      "fn": "ascii",
+      "args": [
+        "և Պ ե Յ Չ Ջ դ Ձ",
+        "hy"
+      ]
+    },
+    {
+      "id": "slug-map-hy",
+      "fn": "slug",
+      "args": [
+        "է @ Հ @ Ե @ ս @ Ղ @ ն @ տ @ ձ @ Վ @ ը",
+        "_",
+        "hy"
+      ]
+    },
+    {
+      "id": "ascii-language-it",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "it"
+      ]
+    },
+    {
+      "id": "ascii-map-it-0",
+      "fn": "ascii",
+      "args": [
+        "Ò à É Ù Ì ì è È",
+        "it"
+      ]
+    },
+    {
+      "id": "ascii-map-it-1",
+      "fn": "ascii",
+      "args": [
+        "ì ò Ù Ò À È ù Ì",
+        "it"
+      ]
+    },
+    {
+      "id": "ascii-map-it-2",
+      "fn": "ascii",
+      "args": [
+        "ì ò Ò ù Ì À È è",
+        "it"
+      ]
+    },
+    {
+      "id": "ascii-map-it-3",
+      "fn": "ascii",
+      "args": [
+        "È è Ì ì à ù É ò",
+        "it"
+      ]
+    },
+    {
+      "id": "slug-map-it",
+      "fn": "slug",
+      "args": [
+        "È @ è @ À @ Ò @ é @ Ì @ Ù @ ò @ à @ É",
+        "_",
+        "it"
+      ]
+    },
+    {
+      "id": "ascii-language-ja",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ja"
+      ]
+    },
+    {
+      "id": "ascii-language-ka",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ka"
+      ]
+    },
+    {
+      "id": "ascii-map-ka-0",
+      "fn": "ascii",
+      "args": [
+        "დ ჭ ყ ჯ ც ვ წ შ",
+        "ka"
+      ]
+    },
+    {
+      "id": "ascii-map-ka-1",
+      "fn": "ascii",
+      "args": [
+        "ს ო ზ ვ დ უ ღ ე",
+        "ka"
+      ]
+    },
+    {
+      "id": "ascii-map-ka-2",
+      "fn": "ascii",
+      "args": [
+        "ც რ თ ტ შ ჯ ზ ხ",
+        "ka"
+      ]
+    },
+    {
+      "id": "ascii-map-ka-3",
+      "fn": "ascii",
+      "args": [
+        "ე კ ჯ ც ღ ტ ბ ვ",
+        "ka"
+      ]
+    },
+    {
+      "id": "slug-map-ka",
+      "fn": "slug",
+      "args": [
+        "ა @ ბ @ ღ @ დ @ ე @ ნ @ ი @ ზ @ ხ @ თ",
+        "_",
+        "ka"
+      ]
+    },
+    {
+      "id": "ascii-language-kk",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "kk"
+      ]
+    },
+    {
+      "id": "ascii-map-kk-0",
+      "fn": "ascii",
+      "args": [
+        "Ү Һ Қ қ Ө һ Ғ Ұ",
+        "kk"
+      ]
+    },
+    {
+      "id": "ascii-map-kk-1",
+      "fn": "ascii",
+      "args": [
+        "Ү Ө ұ қ ә Ұ Ғ Һ",
+        "kk"
+      ]
+    },
+    {
+      "id": "ascii-map-kk-2",
+      "fn": "ascii",
+      "args": [
+        "қ Ұ Ө Ә һ Ң ң Һ",
+        "kk"
+      ]
+    },
+    {
+      "id": "ascii-map-kk-3",
+      "fn": "ascii",
+      "args": [
+        "Ұ ү ө қ Ү Ғ ң һ",
+        "kk"
+      ]
+    },
+    {
+      "id": "slug-map-kk",
+      "fn": "slug",
+      "args": [
+        "Ү @ Ғ @ ұ @ Ә @ ү @ қ @ Ө @ Ң @ Ұ @ Қ",
+        "_",
+        "kk"
+      ]
+    },
+    {
+      "id": "ascii-language-ko",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ko"
+      ]
+    },
+    {
+      "id": "ascii-language-ky",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ky"
+      ]
+    },
+    {
+      "id": "ascii-language-latin",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "latin"
+      ]
+    },
+    {
+      "id": "ascii-map-latin-0",
+      "fn": "ascii",
+      "args": [
+        "œ Ẅ ου j ⁷ ⁵ š C̣",
+        "latin"
+      ]
+    },
+    {
+      "id": "ascii-map-latin-1",
+      "fn": "ascii",
+      "args": [
+        "₉ Ṣ Ŏ L̨ Ѡ ŵ Ċ Ē",
+        "latin"
+      ]
+    },
+    {
+      "id": "ascii-map-latin-2",
+      "fn": "ascii",
+      "args": [
+        "T̂ ṇ ⁹ ñ S̈ č ѕ n̈",
+        "latin"
+      ]
+    },
+    {
+      "id": "ascii-map-latin-3",
+      "fn": "ascii",
+      "args": [
+        "J́́ ṅ ⁵ c̄ J̄ ē ő á",
+        "latin"
+      ]
+    },
+    {
+      "id": "slug-map-latin",
+      "fn": "slug",
+      "args": [
+        "Ý @ Ÿ @ ει @ Ƶ @ Ѭ @ Ű @ ௮ @ ø @ s̃ @ Ꜳ",
+        "_",
+        "latin"
+      ]
+    },
+    {
+      "id": "ascii-language-lt",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "lt"
+      ]
+    },
+    {
+      "id": "ascii-map-lt-0",
+      "fn": "ascii",
+      "args": [
+        "Š č Ę ž į ą ė Ą",
+        "lt"
+      ]
+    },
+    {
+      "id": "ascii-map-lt-1",
+      "fn": "ascii",
+      "args": [
+        "Ų Ą Š ę Č ž Ū Į",
+        "lt"
+      ]
+    },
+    {
+      "id": "ascii-map-lt-2",
+      "fn": "ascii",
+      "args": [
+        "ę Č ą Ą Ę Ų į Ž",
+        "lt"
+      ]
+    },
+    {
+      "id": "ascii-map-lt-3",
+      "fn": "ascii",
+      "args": [
+        "Ą Č ū Ū Š Ė į Į",
+        "lt"
+      ]
+    },
+    {
+      "id": "slug-map-lt",
+      "fn": "slug",
+      "args": [
+        "ū @ ą @ Ū @ Ą @ ę @ ž @ Ę @ Ž @ Į @ ų",
+        "_",
+        "lt"
+      ]
+    },
+    {
+      "id": "ascii-language-lv",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "lv"
+      ]
+    },
+    {
+      "id": "ascii-map-lv-0",
+      "fn": "ascii",
+      "args": [
+        "š ņ ī č Ņ Č ķ Ā",
+        "lv"
+      ]
+    },
+    {
+      "id": "ascii-map-lv-1",
+      "fn": "ascii",
+      "args": [
+        "Ī ē ū Ē ņ š Ņ ķ",
+        "lv"
+      ]
+    },
+    {
+      "id": "ascii-map-lv-2",
+      "fn": "ascii",
+      "args": [
+        "Ķ ģ ī ņ č ļ ā ū",
+        "lv"
+      ]
+    },
+    {
+      "id": "ascii-map-lv-3",
+      "fn": "ascii",
+      "args": [
+        "š Ņ Ī Š ņ Ā ū ļ",
+        "lv"
+      ]
+    },
+    {
+      "id": "slug-map-lv",
+      "fn": "slug",
+      "args": [
+        "Č @ ž @ Š @ ņ @ ļ @ ū @ Ū @ Ā @ š @ Ē",
+        "_",
+        "lv"
+      ]
+    },
+    {
+      "id": "ascii-language-mk",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "mk"
+      ]
+    },
+    {
+      "id": "ascii-map-mk-0",
+      "fn": "ascii",
+      "args": [
+        "ј г Љ Е Г Ѓ Ќ У",
+        "mk"
+      ]
+    },
+    {
+      "id": "ascii-map-mk-1",
+      "fn": "ascii",
+      "args": [
+        "Ж ц У Г а Љ Р П",
+        "mk"
+      ]
+    },
+    {
+      "id": "ascii-map-mk-2",
+      "fn": "ascii",
+      "args": [
+        "ѓ ш х г И П е Л",
+        "mk"
+      ]
+    },
+    {
+      "id": "ascii-map-mk-3",
+      "fn": "ascii",
+      "args": [
+        "Г Џ џ ц ч Д Б К",
+        "mk"
+      ]
+    },
+    {
+      "id": "slug-map-mk",
+      "fn": "slug",
+      "args": [
+        "О @ р @ к @ о @ г @ б @ њ @ Ќ @ ш @ В",
+        "_",
+        "mk"
+      ]
+    },
+    {
+      "id": "ascii-language-mn",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "mn"
+      ]
+    },
+    {
+      "id": "ascii-language-msword",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "msword"
+      ]
+    },
+    {
+      "id": "ascii-map-msword-0",
+      "fn": "ascii",
+      "args": [
+        "” ’ — » – › … ‟",
+        "msword"
+      ]
+    },
+    {
+      "id": "ascii-map-msword-1",
+      "fn": "ascii",
+      "args": [
+        "» › ‘ « „ – ” ‛",
+        "msword"
+      ]
+    },
+    {
+      "id": "ascii-map-msword-2",
+      "fn": "ascii",
+      "args": [
+        "» ‘ … ‹ ‚ “ ’ ”",
+        "msword"
+      ]
+    },
+    {
+      "id": "ascii-map-msword-3",
+      "fn": "ascii",
+      "args": [
+        "’ – — ‘ ‛ ‟ ” »",
+        "msword"
+      ]
+    },
+    {
+      "id": "slug-map-msword",
+      "fn": "slug",
+      "args": [
+        "– @ — @ ‹ @ ‛ @ „ @ ’ @ ‟ @ ‘ @ › @ …",
+        "_",
+        "msword"
+      ]
+    },
+    {
+      "id": "ascii-language-my",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "my"
+      ]
+    },
+    {
+      "id": "ascii-map-my-0",
+      "fn": "ascii",
+      "args": [
+        "ဠ ဟ စျ ျ ဪ ဤ ထ ုပ်",
+        "my"
+      ]
+    },
+    {
+      "id": "ascii-map-my-1",
+      "fn": "ascii",
+      "args": [
+        "ည မ် ၁ ေတ် ူ ဤ က် ဌ",
+        "my"
+      ]
+    },
+    {
+      "id": "ascii-map-my-2",
+      "fn": "ascii",
+      "args": [
+        "ဇ ယ ပ ဆ သြော ျွ ဃ ၄",
+        "my"
+      ]
+    },
+    {
+      "id": "ascii-map-my-3",
+      "fn": "ascii",
+      "args": [
+        "၅ တ ဍ ဓ ိမ် ဗ း ွန်",
+        "my"
+      ]
+    },
+    {
+      "id": "slug-map-my",
+      "fn": "slug",
+      "args": [
+        "ရ @ ၉ @ တ @ ဏ @ ဋ @ ျွ @ ဣ @ ဉ် @ င @ ုံ",
+        "_",
+        "my"
+      ]
+    },
+    {
+      "id": "ascii-language-nl",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "nl"
+      ]
+    },
+    {
+      "id": "ascii-map-nl-0",
+      "fn": "ascii",
+      "args": [
+        "ì ý ú Ò ê û Â Ë",
+        "nl"
+      ]
+    },
+    {
+      "id": "ascii-map-nl-1",
+      "fn": "ascii",
+      "args": [
+        "ê û ú Ï Ê è à ó",
+        "nl"
+      ]
+    },
+    {
+      "id": "ascii-map-nl-2",
+      "fn": "ascii",
+      "args": [
+        "â û Ò Â é î à ü",
+        "nl"
+      ]
+    },
+    {
+      "id": "ascii-map-nl-3",
+      "fn": "ascii",
+      "args": [
+        "É ù è È Ë Ï Ö ô",
+        "nl"
+      ]
+    },
+    {
+      "id": "slug-map-nl",
+      "fn": "slug",
+      "args": [
+        "Ú @ ö @ È @ ó @ Ò @ î @ À @ ú @ ü @ ì",
+        "_",
+        "nl"
+      ]
+    },
+    {
+      "id": "ascii-language-no",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "no"
+      ]
+    },
+    {
+      "id": "ascii-map-no-0",
+      "fn": "ascii",
+      "args": [
+        "Æ æ ø Å å Ø",
+        "no"
+      ]
+    },
+    {
+      "id": "ascii-map-no-1",
+      "fn": "ascii",
+      "args": [
+        "Å æ Æ å ø Ø",
+        "no"
+      ]
+    },
+    {
+      "id": "ascii-map-no-2",
+      "fn": "ascii",
+      "args": [
+        "Å æ Æ ø å Ø",
+        "no"
+      ]
+    },
+    {
+      "id": "ascii-map-no-3",
+      "fn": "ascii",
+      "args": [
+        "ø Å Ø Æ å æ",
+        "no"
+      ]
+    },
+    {
+      "id": "slug-map-no",
+      "fn": "slug",
+      "args": [
+        "Å @ Ø @ æ @ å @ ø @ Æ",
+        "_",
+        "no"
+      ]
+    },
+    {
+      "id": "ascii-language-or",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "or"
+      ]
+    },
+    {
+      "id": "ascii-language-pl",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "pl"
+      ]
+    },
+    {
+      "id": "ascii-map-pl-0",
+      "fn": "ascii",
+      "args": [
+        "Ń Ą ń Ę ę ć Ł ś",
+        "pl"
+      ]
+    },
+    {
+      "id": "ascii-map-pl-1",
+      "fn": "ascii",
+      "args": [
+        "Ó Ź ń Ą ż Ż ć Ć",
+        "pl"
+      ]
+    },
+    {
+      "id": "ascii-map-pl-2",
+      "fn": "ascii",
+      "args": [
+        "ś Ę ń ą ż Ó Ś ę",
+        "pl"
+      ]
+    },
+    {
+      "id": "ascii-map-pl-3",
+      "fn": "ascii",
+      "args": [
+        "Ż Ó Ć ż ę ć ń ź",
+        "pl"
+      ]
+    },
+    {
+      "id": "slug-map-pl",
+      "fn": "slug",
+      "args": [
+        "ą @ ó @ Ś @ Ż @ Ń @ Ą @ ś @ ć @ Ó @ Ł",
+        "_",
+        "pl"
+      ]
+    },
+    {
+      "id": "ascii-language-ps",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ps"
+      ]
+    },
+    {
+      "id": "ascii-language-pt",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "pt"
+      ]
+    },
+    {
+      "id": "ascii-map-pt-0",
+      "fn": "ascii",
+      "args": [
+        "Û ã Á Ñ ĳ Õ ù œ",
+        "pt"
+      ]
+    },
+    {
+      "id": "ascii-map-pt-1",
+      "fn": "ascii",
+      "args": [
+        "Ù ǜ Ò Æ ó Ǔ â ŗ",
+        "pt"
+      ]
+    },
+    {
+      "id": "ascii-map-pt-2",
+      "fn": "ascii",
+      "args": [
+        "Ô ĕ È Ŝ ŷ Ė Ü ǽ",
+        "pt"
+      ]
+    },
+    {
+      "id": "ascii-map-pt-3",
+      "fn": "ascii",
+      "args": [
+        "æ Ǚ ľ à ŷ í Ă Í",
+        "pt"
+      ]
+    },
+    {
+      "id": "slug-map-pt",
+      "fn": "slug",
+      "args": [
+        "Ê @ ǚ @ å @ Ț @ ſ @ ț @ ō @ Å @ Ǻ @ ŧ",
+        "_",
+        "pt"
+      ]
+    },
+    {
+      "id": "ascii-language-ro",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ro"
+      ]
+    },
+    {
+      "id": "ascii-map-ro-0",
+      "fn": "ascii",
+      "args": [
+        "Î ţ Ț Ă Ţ ă â ț",
+        "ro"
+      ]
+    },
+    {
+      "id": "ascii-map-ro-1",
+      "fn": "ascii",
+      "args": [
+        "Ț Ă ă ș Ţ Ș â î",
+        "ro"
+      ]
+    },
+    {
+      "id": "ascii-map-ro-2",
+      "fn": "ascii",
+      "args": [
+        "Â Ş Ș Ă ă Ț î ş",
+        "ro"
+      ]
+    },
+    {
+      "id": "ascii-map-ro-3",
+      "fn": "ascii",
+      "args": [
+        "Ț ș Ș ţ ş Â â ț",
+        "ro"
+      ]
+    },
+    {
+      "id": "slug-map-ro",
+      "fn": "slug",
+      "args": [
+        "ţ @ Ţ @ ș @ Ş @ î @ â @ ă @ Â @ Ă @ Î",
+        "_",
+        "ro"
+      ]
+    },
+    {
+      "id": "ascii-language-ru",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ru"
+      ]
+    },
+    {
+      "id": "ascii-map-ru-0",
+      "fn": "ascii",
+      "args": [
+        "д Ф Я х Е О Й й",
+        "ru"
+      ]
+    },
+    {
+      "id": "ascii-map-ru-1",
+      "fn": "ascii",
+      "args": [
+        "п ц а д ш ё в у",
+        "ru"
+      ]
+    },
+    {
+      "id": "ascii-map-ru-2",
+      "fn": "ascii",
+      "args": [
+        "Ъ д Ц В Л о ж Ь",
+        "ru"
+      ]
+    },
+    {
+      "id": "ascii-map-ru-3",
+      "fn": "ascii",
+      "args": [
+        "ю б ъ о г В Ч Я",
+        "ru"
+      ]
+    },
+    {
+      "id": "slug-map-ru",
+      "fn": "slug",
+      "args": [
+        "Ъ @ А @ Д @ З @ Щ @ Ь @ Ё @ Й @ Ы @ О",
+        "_",
+        "ru"
+      ]
+    },
+    {
+      "id": "ascii-language-ru__gost_2000_b",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__gost_2000_b-0",
+      "fn": "ascii",
+      "args": [
+        "Ѫ В й л Г ъ П ѕ",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__gost_2000_b-1",
+      "fn": "ascii",
+      "args": [
+        "М ѕ ю Ъ ѩ ц у ꙋ",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__gost_2000_b-2",
+      "fn": "ascii",
+      "args": [
+        "Ё ч Ѫ ж ш ѱ л М",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__gost_2000_b-3",
+      "fn": "ascii",
+      "args": [
+        "Б Ꙋ Ю ц Е г Т Э",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "slug-map-ru__gost_2000_b",
+      "fn": "slug",
+      "args": [
+        "Ъ @ Ѣ @ Ѡ @ И @ ꙋ @ Б @ і @ Ꙋ @ ш @ Ч",
+        "_",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "ascii-language-ru__passport_2013",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__passport_2013-0",
+      "fn": "ascii",
+      "args": [
+        "Ѭ д є Ѣ Ѯ ф П Х",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__passport_2013-1",
+      "fn": "ascii",
+      "args": [
+        "Х щ Е ѱ Т Ж т Й",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__passport_2013-2",
+      "fn": "ascii",
+      "args": [
+        "д г Е Ѕ ѯ б ѳ О",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "ascii-map-ru__passport_2013-3",
+      "fn": "ascii",
+      "args": [
+        "І Ж ѩ Н я М ф ѥ",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "slug-map-ru__passport_2013",
+      "fn": "slug",
+      "args": [
+        "п @ щ @ м @ и @ ѳ @ Ѯ @ П @ ф @ і @ ѩ",
+        "_",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "ascii-language-sk",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "sk"
+      ]
+    },
+    {
+      "id": "ascii-map-sk-0",
+      "fn": "ascii",
+      "args": [
+        "ý ň á š ĺ Ú Ľ č",
+        "sk"
+      ]
+    },
+    {
+      "id": "ascii-map-sk-1",
+      "fn": "ascii",
+      "args": [
+        "Ť ó Ŕ č Ý Č Ó Š",
+        "sk"
+      ]
+    },
+    {
+      "id": "ascii-map-sk-2",
+      "fn": "ascii",
+      "args": [
+        "ď Ť Á Ď ú Ĺ ó ô",
+        "sk"
+      ]
+    },
+    {
+      "id": "ascii-map-sk-3",
+      "fn": "ascii",
+      "args": [
+        "Ú Ý ä Ž ú é Ľ č",
+        "sk"
+      ]
+    },
+    {
+      "id": "slug-map-sk",
+      "fn": "slug",
+      "args": [
+        "Ó @ ň @ Ľ @ Ň @ ť @ Ž @ ô @ Ú @ Í @ á",
+        "_",
+        "sk"
+      ]
+    },
+    {
+      "id": "ascii-language-sr",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "sr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr-0",
+      "fn": "ascii",
+      "args": [
+        "л И č Ž Љ Ж У ф",
+        "sr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr-1",
+      "fn": "ascii",
+      "args": [
+        "ј Ж Н о т Ć Е ч",
+        "sr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr-2",
+      "fn": "ascii",
+      "args": [
+        "В Ć с ж а ј ђ К",
+        "sr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr-3",
+      "fn": "ascii",
+      "args": [
+        "ž е И у л љ ц Š",
+        "sr"
+      ]
+    },
+    {
+      "id": "slug-map-sr",
+      "fn": "slug",
+      "args": [
+        "Đ @ М @ Ж @ ц @ У @ о @ ш @ Џ @ Ž @ Ć",
+        "_",
+        "sr"
+      ]
+    },
+    {
+      "id": "ascii-language-sr__cyr",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__cyr-0",
+      "fn": "ascii",
+      "args": [
+        "љ З ј Т Л Г к и",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__cyr-1",
+      "fn": "ascii",
+      "args": [
+        "Х Г џ С Т в ш Ш",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__cyr-2",
+      "fn": "ascii",
+      "args": [
+        "С К т А ћ Љ у с",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__cyr-3",
+      "fn": "ascii",
+      "args": [
+        "Љ П К Е е Ћ М н",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "slug-map-sr__cyr",
+      "fn": "slug",
+      "args": [
+        "Б @ Ф @ п @ ш @ Х @ Ћ @ С @ в @ Е @ џ",
+        "_",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "ascii-language-sr__lat",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__lat-0",
+      "fn": "ascii",
+      "args": [
+        "Ć ć ž Ž Č đ Đ Š",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__lat-1",
+      "fn": "ascii",
+      "args": [
+        "ž Č č ć Ć đ š Ž",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__lat-2",
+      "fn": "ascii",
+      "args": [
+        "đ Ć ć Č Š ž Đ š",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "ascii-map-sr__lat-3",
+      "fn": "ascii",
+      "args": [
+        "Đ Ć č đ Ž ć Š š",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "slug-map-sr__lat",
+      "fn": "slug",
+      "args": [
+        "Đ @ ć @ č @ Š @ ž @ š @ đ @ Č @ Ž @ Ć",
+        "_",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "ascii-language-sv",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "sv"
+      ]
+    },
+    {
+      "id": "ascii-map-sv-0",
+      "fn": "ascii",
+      "args": [
+        "Å Ö å ö ä Ä",
+        "sv"
+      ]
+    },
+    {
+      "id": "ascii-map-sv-1",
+      "fn": "ascii",
+      "args": [
+        "ö Ä Ö Å å ä",
+        "sv"
+      ]
+    },
+    {
+      "id": "ascii-map-sv-2",
+      "fn": "ascii",
+      "args": [
+        "Ö ö å Ä ä Å",
+        "sv"
+      ]
+    },
+    {
+      "id": "ascii-map-sv-3",
+      "fn": "ascii",
+      "args": [
+        "å Å Ä ö Ö ä",
+        "sv"
+      ]
+    },
+    {
+      "id": "slug-map-sv",
+      "fn": "slug",
+      "args": [
+        "ä @ Ö @ å @ ö @ Ä @ Å",
+        "_",
+        "sv"
+      ]
+    },
+    {
+      "id": "ascii-language-th",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "th"
+      ]
+    },
+    {
+      "id": "ascii-language-tk",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "tk"
+      ]
+    },
+    {
+      "id": "ascii-map-tk-0",
+      "fn": "ascii",
+      "args": [
+        "ş Ü ö Ö Ş ň ü ç",
+        "tk"
+      ]
+    },
+    {
+      "id": "ascii-map-tk-1",
+      "fn": "ascii",
+      "args": [
+        "ž ň Ü ý Ž ü Ç ç",
+        "tk"
+      ]
+    },
+    {
+      "id": "ascii-map-tk-2",
+      "fn": "ascii",
+      "args": [
+        "Ä ý ç ň Ç ä Ş ž",
+        "tk"
+      ]
+    },
+    {
+      "id": "ascii-map-tk-3",
+      "fn": "ascii",
+      "args": [
+        "ç ü Ö Ü ý ş Ş Ä",
+        "tk"
+      ]
+    },
+    {
+      "id": "slug-map-tk",
+      "fn": "slug",
+      "args": [
+        "ö @ Ä @ Ü @ ň @ Ň @ ä @ Ý @ ç @ Ş @ Ç",
+        "_",
+        "tk"
+      ]
+    },
+    {
+      "id": "ascii-language-tr",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "tr"
+      ]
+    },
+    {
+      "id": "ascii-map-tr-0",
+      "fn": "ascii",
+      "args": [
+        "ğ ň ı Ö Ž Ň Ç Ý",
+        "tr"
+      ]
+    },
+    {
+      "id": "ascii-map-tr-1",
+      "fn": "ascii",
+      "args": [
+        "Ö ý Ž Ý ğ ö Ş ä",
+        "tr"
+      ]
+    },
+    {
+      "id": "ascii-map-tr-2",
+      "fn": "ascii",
+      "args": [
+        "Ü ı ž ş ü ğ Ş Ö",
+        "tr"
+      ]
+    },
+    {
+      "id": "ascii-map-tr-3",
+      "fn": "ascii",
+      "args": [
+        "Ş ö ğ ä İ Ç Ä Ž",
+        "tr"
+      ]
+    },
+    {
+      "id": "slug-map-tr",
+      "fn": "slug",
+      "args": [
+        "Ä @ ü @ ı @ Ş @ ň @ Ç @ ý @ ş @ ö @ Ž",
+        "_",
+        "tr"
+      ]
+    },
+    {
+      "id": "ascii-language-uk",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "uk"
+      ]
+    },
+    {
+      "id": "ascii-map-uk-0",
+      "fn": "ascii",
+      "args": [
+        "И ш х й Ц Ї Ч ц",
+        "uk"
+      ]
+    },
+    {
+      "id": "ascii-map-uk-1",
+      "fn": "ascii",
+      "args": [
+        "ц і Ч х Ш ї Є ґ",
+        "uk"
+      ]
+    },
+    {
+      "id": "ascii-map-uk-2",
+      "fn": "ascii",
+      "args": [
+        "Ш ґ и ш й І Ґ х",
+        "uk"
+      ]
+    },
+    {
+      "id": "ascii-map-uk-3",
+      "fn": "ascii",
+      "args": [
+        "г щ Ї Ш Г ґ Є Ґ",
+        "uk"
+      ]
+    },
+    {
+      "id": "slug-map-uk",
+      "fn": "slug",
+      "args": [
+        "Є @ И @ ц @ Х @ щ @ Ї @ Ц @ и @ ї @ Ч",
+        "_",
+        "uk"
+      ]
+    },
+    {
+      "id": "ascii-language-uz",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "uz"
+      ]
+    },
+    {
+      "id": "ascii-language-vi",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "vi"
+      ]
+    },
+    {
+      "id": "ascii-map-vi-0",
+      "fn": "ascii",
+      "args": [
+        "Ử Ỏ È Ề Ọ Ó Ẻ Ù",
+        "vi"
+      ]
+    },
+    {
+      "id": "ascii-map-vi-1",
+      "fn": "ascii",
+      "args": [
+        "Ả ồ ầ Ỗ Ê ậ Ờ ă",
+        "vi"
+      ]
+    },
+    {
+      "id": "ascii-map-vi-2",
+      "fn": "ascii",
+      "args": [
+        "ẻ Ỷ ỡ ứ ặ Ẩ Ạ Ũ",
+        "vi"
+      ]
+    },
+    {
+      "id": "ascii-map-vi-3",
+      "fn": "ascii",
+      "args": [
+        "Õ Ĩ Â ơ ợ Ô Ò Ự",
+        "vi"
+      ]
+    },
+    {
+      "id": "slug-map-vi",
+      "fn": "slug",
+      "args": [
+        "Ẫ @ Ừ @ Í @ ố @ Ủ @ ă @ ì @ Ổ @ ẻ @ ậ",
+        "_",
+        "vi"
+      ]
+    },
+    {
+      "id": "ascii-language-zh",
+      "fn": "ascii",
+      "args": [
+        "Ärger, Café, Привет, 你好 — @ €",
+        "zh"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-ar",
+      "fn": "ascii",
+      "args": [
+        "& ♥ ∑ + = % ∞ ∆",
+        "ar"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-az",
+      "fn": "ascii",
+      "args": [
+        "∆ ♥ ∑ = + % ∞ &",
+        "az"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-bg",
+      "fn": "ascii",
+      "args": [
+        "& ♥ + = ∆ ∑ % ∞",
+        "bg"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-bn",
+      "fn": "ascii",
+      "args": [
+        "∞ & = % ∆ ♥ ∑ +",
+        "bn"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-cs",
+      "fn": "ascii",
+      "args": [
+        "% & ♥ + ∆ ∞ = ∑",
+        "cs"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-currency",
+      "fn": "ascii",
+      "args": [
+        "₤ ﷼‎ ؋ रू ℳ ₣ ₴ ૱",
+        "currency"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-da",
+      "fn": "ascii",
+      "args": [
+        "♥ & ∞ ∆ ∑ + = %",
+        "da"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-de",
+      "fn": "ascii",
+      "args": [
+        "+ ∑ ∞ % ∆ & ♥ =",
+        "de"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-de_at",
+      "fn": "ascii",
+      "args": [
+        "∞ % = ∆ & ∑ + ♥",
+        "de_at"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-de_ch",
+      "fn": "ascii",
+      "args": [
+        "∆ & = ∑ + ♥ ∞ %",
+        "de_ch"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-el",
+      "fn": "ascii",
+      "args": [
+        "+ & % = ∆ ∑ ∞ ♥",
+        "el"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-el__greeklish",
+      "fn": "ascii",
+      "args": [
+        "% ∑ = ♥ & ∞ + ∆",
+        "el__greeklish"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-en",
+      "fn": "ascii",
+      "args": [
+        "♥ % + ∞ & = ∆ ∑",
+        "en"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-eo",
+      "fn": "ascii",
+      "args": [
+        "+ ∆ & = ∑ ♥ % ∞",
+        "eo"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-et",
+      "fn": "ascii",
+      "args": [
+        "∑ ∆ % ♥ + = ∞ &",
+        "et"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-fa",
+      "fn": "ascii",
+      "args": [
+        "% & ∑ ∞ ∆ = + ♥",
+        "fa"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-fi",
+      "fn": "ascii",
+      "args": [
+        "% & ∑ = + ♥ ∞ ∆",
+        "fi"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-fr",
+      "fn": "ascii",
+      "args": [
+        "♥ ∑ & = ∆ + % ∞",
+        "fr"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-fr_at",
+      "fn": "ascii",
+      "args": [
+        "= % & ∆ ∞ + ♥ ∑",
+        "fr_at"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-fr_ch",
+      "fn": "ascii",
+      "args": [
+        "+ ∞ ∑ = ♥ ∆ & %",
+        "fr_ch"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-hi",
+      "fn": "ascii",
+      "args": [
+        "∆ & = % ♥ + ∞ ∑",
+        "hi"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-hr",
+      "fn": "ascii",
+      "args": [
+        "% ∞ + & = ♥ ∆ ∑",
+        "hr"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-hu",
+      "fn": "ascii",
+      "args": [
+        "% + ♥ ∑ & ∞ = ∆",
+        "hu"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-hy",
+      "fn": "ascii",
+      "args": [
+        "∑ = ♥ + ∆ ∞ % &",
+        "hy"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-it",
+      "fn": "ascii",
+      "args": [
+        "= & ∑ + ∆ % ∞ ♥",
+        "it"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-ka",
+      "fn": "ascii",
+      "args": [
+        "∑ % ∞ = ∆ ♥ & +",
+        "ka"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-kk",
+      "fn": "ascii",
+      "args": [
+        "= ∆ + ∑ ∞ ♥ % &",
+        "kk"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-latin_symbols",
+      "fn": "ascii",
+      "args": [
+        "＿ ‴ ∑ 《 ﹑ ￤ ﹪ ‚",
+        "latin_symbols"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-lt",
+      "fn": "ascii",
+      "args": [
+        "♥ ∞ & ∑ = % ∆ +",
+        "lt"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-lv",
+      "fn": "ascii",
+      "args": [
+        "+ & % ♥ ∆ = ∞ ∑",
+        "lv"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-mk",
+      "fn": "ascii",
+      "args": [
+        "∑ % ∆ ∞ ♥ + & =",
+        "mk"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-my",
+      "fn": "ascii",
+      "args": [
+        "+ = ∞ % ∑ ∆ & ♥",
+        "my"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-nl",
+      "fn": "ascii",
+      "args": [
+        "& ∆ ♥ = ∑ + ∞ %",
+        "nl"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-no",
+      "fn": "ascii",
+      "args": [
+        "∞ ∑ ∆ = + % & ♥",
+        "no"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-pl",
+      "fn": "ascii",
+      "args": [
+        "% ∑ ♥ = + ∆ & ∞",
+        "pl"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-pt",
+      "fn": "ascii",
+      "args": [
+        "+ ∑ ∞ = & ♥ ∆ %",
+        "pt"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-ro",
+      "fn": "ascii",
+      "args": [
+        "∑ & ∆ ♥ + % ∞ =",
+        "ro"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-ru",
+      "fn": "ascii",
+      "args": [
+        "& ♥ ∆ = + ∑ % ∞",
+        "ru"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-ru__gost_2000_b",
+      "fn": "ascii",
+      "args": [
+        "& ∑ ∆ ∞ = + % ♥",
+        "ru__gost_2000_b"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-ru__passport_2013",
+      "fn": "ascii",
+      "args": [
+        "& ∑ + ∆ ♥ % ∞ =",
+        "ru__passport_2013"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-sk",
+      "fn": "ascii",
+      "args": [
+        "= ∑ & % ♥ ∆ + ∞",
+        "sk"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-sr",
+      "fn": "ascii",
+      "args": [
+        "& ∑ = ∞ ∆ ♥ % +",
+        "sr"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-sr__cyr",
+      "fn": "ascii",
+      "args": [
+        "& ∆ ∞ = ♥ ∑ + %",
+        "sr__cyr"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-sr__lat",
+      "fn": "ascii",
+      "args": [
+        "∑ ∞ % = ♥ + ∆ &",
+        "sr__lat"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-sv",
+      "fn": "ascii",
+      "args": [
+        "% & ♥ ∆ = ∞ ∑ +",
+        "sv"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-temperature",
+      "fn": "ascii",
+      "args": [
+        "°Re °De °Ro °N °F °R °C",
+        "temperature"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-tk",
+      "fn": "ascii",
+      "args": [
+        "∑ ∆ = & + ♥ % ∞",
+        "tk"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-tr",
+      "fn": "ascii",
+      "args": [
+        "∑ ∆ = ♥ + % ∞ &",
+        "tr"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-uk",
+      "fn": "ascii",
+      "args": [
+        "∑ ∞ + = % ♥ & ∆",
+        "uk"
+      ]
+    },
+    {
+      "id": "ascii-extras-off-vi",
+      "fn": "ascii",
+      "args": [
+        "∆ = ♥ ∑ & + % ∞",
+        "vi"
+      ]
+    },
+    {
+      "id": "ascii-bank-000",
+      "fn": "ascii",
+      "args": [
+        "µáéÝÊ¸±å°öê",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-001",
+      "fn": "ascii",
+      "args": [
+        "ĕƊąǳūŮƇĎǑƽďĆ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-002",
+      "fn": "ascii",
+      "args": [
+        "˓ɿ˒ʑɖ˄ʳʿʲɷɘʁ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-003",
+      "fn": "ascii",
+      "args": [
+        "ΪΈζρͦϢͧ;ϗΎΣί",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-004",
+      "fn": "ascii",
+      "args": [
+        "ӰѶӣіЍҌоҀӪзаӳ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-005",
+      "fn": "ascii",
+      "args": [
+        "Դ׃ח־דףեטי׆աւ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-006",
+      "fn": "ascii",
+      "args": [
+        "ډڸدشڳۃڅہ٩ڶٷأ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-007",
+      "fn": "ascii",
+      "args": [
+        "܅ޣބޫޖ݆ܧ܂ܦܪܨ݅",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-009",
+      "fn": "ascii",
+      "args": [
+        "ল়ৡीৄझ২खृ४ःॠ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-00a",
+      "fn": "ascii",
+      "args": [
+        "ੱਾૄપચઔ૫ૂભੇઑ੧",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-00b",
+      "fn": "ascii",
+      "args": [
+        "வஎஆଖପୌண௧ଌெହଟ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-00c",
+      "fn": "ascii",
+      "args": [
+        "టಈఞಞఙౠగౌైಷరಬ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-00d",
+      "fn": "ascii",
+      "args": [
+        "തംනිසය෴ඣഴෘඐඳ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-00e",
+      "fn": "ascii",
+      "args": [
+        "ຯ໓ศฏฬະๅุຝໝຖ໕",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-00f",
+      "fn": "ascii",
+      "args": [
+        "ཐ༭ཀ༪ྯདླྀཪྖ༐࿁༏",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-010",
+      "fn": "ascii",
+      "args": [
+        "ငჃႠოႩდႤქႰ၄ရშ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-011",
+      "fn": "ascii",
+      "args": [
+        "ᇴ햬ᆓᆗᇉᅉᇃᅺᇍᆏᅿ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-012",
+      "fn": "ascii",
+      "args": [
+        "ኰሃቺኝዑኙሼትልሧሴኡ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-013",
+      "fn": "ascii",
+      "args": [
+        "Ꮵ፴Ꮇጶ፷ᏄᎨፂፏᎭ፯Ꮀ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-014",
+      "fn": "ascii",
+      "args": [
+        "ᑔᒯᒅᐥᓷᓑᒁᒐᑚᑛᒲᒜ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-015",
+      "fn": "ascii",
+      "args": [
+        "ᗰᔊᖖᖹᕖᔢᗫᗺᖅᗇᔞᗛ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-016",
+      "fn": "ascii",
+      "args": [
+        "ᛟᙡᚅᙶᚰᘬᚖᚫᙜᘷᘠᘮ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-017",
+      "fn": "ascii",
+      "args": [
+        "ួឮៅញឩ១ថេឪ៖៥ទ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-018",
+      "fn": "ascii",
+      "args": [
+        "ᢌᢙᡨᢇᡌᡞᢚᢖᢃᠮᡆᡗ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-01d",
+      "fn": "ascii",
+      "args": [
+        "ᴆᴿᵝᵞᵟᶀᵧᴢᵥᵉᴝᵰ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-01e",
+      "fn": "ascii",
+      "args": [
+        "ỽḯḆṴẻṢỮửừỡṍẞ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-01f",
+      "fn": "ascii",
+      "args": [
+        "ᾲ῟ᾏύἮἙῺῶ᾿ὤῐῨ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-020",
+      "fn": "ascii",
+      "args": [
+        "₌₾₀ ‼₍‗‑₂₇⁍″",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-021",
+      "fn": "ascii",
+      "args": [
+        "⇚ⅯⅫℍℓ↸№ℬ⅗↹⇈↮",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-022",
+      "fn": "ascii",
+      "args": [
+        "∼∶∕≥∖≧∗−≦∣≤",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-023",
+      "fn": "ascii",
+      "args": [
+        "〉〈⌃",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-024",
+      "fn": "ascii",
+      "args": [
+        "⒂⑴①⒲⓴⒎⑦⑳⑥Ⓚⓠⓑ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-025",
+      "fn": "ascii",
+      "args": [
+        "╮╄╣┪▲◈╭┿┩◳◧╏",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-026",
+      "fn": "ascii",
+      "args": [
+        "♯",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-027",
+      "fn": "ascii",
+      "args": [
+        "⟩❘⟨❢⟦✱",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-028",
+      "fn": "ascii",
+      "args": [
+        "⢑⣼⡪⡩⢐⢈⡯⢽⢸⣳⠾⢘",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-029",
+      "fn": "ascii",
+      "args": [
+        "⦃⦄",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-02a",
+      "fn": "ascii",
+      "args": [
+        "⩶⩴⩵",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-02c",
+      "fn": "ascii",
+      "args": [
+        "ⱥⱨⱪⱧⱬⱯⱣⱮⱠⱡⱤⱫ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-02e",
+      "fn": "ascii",
+      "args": [
+        "⸵ⸯ⹁⸋⸌⸳⹃⸦⸽⸍⸝⸟",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-02f",
+      "fn": "ascii",
+      "args": [
+        "",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-030",
+      "fn": "ascii",
+      "args": [
+        "ゾゔソラヶ〰おめゐせネぱ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-031",
+      "fn": "ascii",
+      "args": [
+        "ㄩㄇㄖㆅㅩㆉㄆㆥㆪㄺㄲㆂ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-032",
+      "fn": "ascii",
+      "args": [
+        "㋔㋉㋌㈤㊀㉸㋑㋳㉞㊶㊪㉜",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-033",
+      "fn": "ascii",
+      "args": [
+        "㌈㍵㍝㍣㎒㎝㌔㌣㎌㍴㍶㌎",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-04d",
+      "fn": "ascii",
+      "args": [
+        "",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-04e",
+      "fn": "ascii",
+      "args": [
+        "以仢仵亽乡仑与丠丅乕乣仍",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-04f",
+      "fn": "ascii",
+      "args": [
+        "伸伷來伶侹俒俍伩信伃侎伂",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-050",
+      "fn": "ascii",
+      "args": [
+        "傎倷僰偔僞偆倱僖傥傝傊傆",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-051",
+      "fn": "ascii",
+      "args": [
+        "冷允儮凞兘儷凈儃兛冶兮冣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-052",
+      "fn": "ascii",
+      "args": [
+        "勮剸劌勔刕剮刦動剆勣勸剝",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-053",
+      "fn": "ascii",
+      "args": [
+        "厼匉华匣叱匈卒厽句厪卍去",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-054",
+      "fn": "ascii",
+      "args": [
+        "呅呩哹呪咄哒吡吿哸咆咨呷",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-055",
+      "fn": "ascii",
+      "args": [
+        "嗉啁唠唯啱嗯啨啣嗋售喻啫",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-056",
+      "fn": "ascii",
+      "args": [
+        "囱嘲嘊嘺国噤嘔嚶嚿嘂囀嚫",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-057",
+      "fn": "ascii",
+      "args": [
+        "垭垌埚圞坡坯坷垹坓垶坄埼",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-058",
+      "fn": "ascii",
+      "args": [
+        "墿堂堁塟堪墸壯墙堞壗墥堥",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-059",
+      "fn": "ascii",
+      "args": [
+        "夽姒夕妛夲夹姬央姭夿姗妽",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-05a",
+      "fn": "ascii",
+      "args": [
+        "婽婍婥娞娖媻媗婋娫嫻嫘嫳",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-05b",
+      "fn": "ascii",
+      "args": [
+        "孊寨実孅孽宸宯宛寚寐孫宜",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-05c",
+      "fn": "ascii",
+      "args": [
+        "屄峝岴屸岈岆峪峃峞尜峨尠",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-05d",
+      "fn": "ascii",
+      "args": [
+        "嵡差巴巋嵺崛巳巛嶤嵹崱嶨",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-05e",
+      "fn": "ascii",
+      "args": [
+        "庌庲幠幒廉帚廠庋廰幐平庠",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-05f",
+      "fn": "ascii",
+      "args": [
+        "忞徛忻弨彉影忱徜弌弎彰彃",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-060",
+      "fn": "ascii",
+      "args": [
+        "怿怮怤惡惥悐恭惎恈恇惺惚",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-061",
+      "fn": "ascii",
+      "args": [
+        "懒愪憲懅憏愗憹憪慡懪憒慮",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-062",
+      "fn": "ascii",
+      "args": [
+        "扐拸扨扞拗扯抌抒扳抦戌戯",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-063",
+      "fn": "ascii",
+      "args": [
+        "掹捗挅揋掾掂挑揳挦揟挻振",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-064",
+      "fn": "ascii",
+      "args": [
+        "搴擯擳擧擸摁撇擽摺擂摫摲",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-065",
+      "fn": "ascii",
+      "args": [
+        "攢敛放旋救攋旡旰斚斛改斟",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-066",
+      "fn": "ascii",
+      "args": [
+        "暎明暒曉暫昁曯昮晧暸曠曫",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-067",
+      "fn": "ascii",
+      "args": [
+        "杓柾枢李柳服柕枰杰朣柢杹",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-068",
+      "fn": "ascii",
+      "args": [
+        "栞棽栠桽梪桙栽桭桦梇梦梂",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-069",
+      "fn": "ascii",
+      "args": [
+        "楮椒楞榙構榸楨椻椫榩榨楒",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-06a",
+      "fn": "ascii",
+      "args": [
+        "檈橳橗檅櫡檚檪檞檹櫧櫄檎",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-06b",
+      "fn": "ascii",
+      "args": [
+        "欪欙毉欻殆欀殃殷殴歄欽欨",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-06c",
+      "fn": "ascii",
+      "args": [
+        "氮汅泏氾泌氰池沪沂氉沱泩",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-06d",
+      "fn": "ascii",
+      "args": [
+        "洇润混涉洖淵浨淋涿浟洑浖",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-06e",
+      "fn": "ascii",
+      "args": [
+        "滿渳湠渹滱溫溑溓溚湥溧渍",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-06f",
+      "fn": "ascii",
+      "args": [
+        "漝漅潙濆濡漒漜漠潚澜濒澆",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-070",
+      "fn": "ascii",
+      "args": [
+        "烊瀳瀸炒烛灦烺灕瀛瀞炅炊",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-071",
+      "fn": "ascii",
+      "args": [
+        "熪焇焸熂燈燑焷燀熅燔煋燰",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-072",
+      "fn": "ascii",
+      "args": [
+        "狩牎牙爡爝犆狾狗犤狡狳犇",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-073",
+      "fn": "ascii",
+      "args": [
+        "玖珆珈玤猝獽玛玍珽猫猈珮",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-074",
+      "fn": "ascii",
+      "args": [
+        "璈瑒琾璱瑭琚瓫璾琄瓞瑳琌",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-075",
+      "fn": "ascii",
+      "args": [
+        "痃畁畺畅甎疋疌甈畍疽甥畐",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-076",
+      "fn": "ascii",
+      "args": [
+        "監瘘癘瘶瘵瘭瘍盚皹發盥盰",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-077",
+      "fn": "ascii",
+      "args": [
+        "矋瞾睓眔睯瞒瞗矄矂睜眗睺",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-078",
+      "fn": "ascii",
+      "args": [
+        "確磄砎硩础硪碯砾碕碞研碫",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-079",
+      "fn": "ascii",
+      "args": [
+        "祋秓礿禆礁礭祁礴禈礥秅禐",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-07a",
+      "fn": "ascii",
+      "args": [
+        "稖竪竞稈竰竅穢窣稱窍稇窜",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-07b",
+      "fn": "ascii",
+      "args": [
+        "篏篒算箃篡笕筢筽签笡篷箦",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-07c",
+      "fn": "ascii",
+      "args": [
+        "糰糾糷簰簑籉籃簨簼籢簖精",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-07d",
+      "fn": "ascii",
+      "args": [
+        "絀紂絘絳綼絹緭絾紑純綐綇",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-07e",
+      "fn": "ascii",
+      "args": [
+        "纽绢縮绊纸综纠绡络纵纞繣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-07f",
+      "fn": "ascii",
+      "args": [
+        "羝翰罟翳羜羿缃翂羀罉罅翬",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-080",
+      "fn": "ascii",
+      "args": [
+        "聾聎聃考耢聉耣老聆耑聙胲",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-081",
+      "fn": "ascii",
+      "args": [
+        "膴脠脘脄臔腚脸臡膒脱腃臵",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-082",
+      "fn": "ascii",
+      "args": [
+        "苾苹芼苎苰艓苖舦芵艆舕苄",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-083",
+      "fn": "ascii",
+      "args": [
+        "荐荠茣茊莼荔莿茽菍荒荞荴",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-084",
+      "fn": "ascii",
+      "args": [
+        "萘蒓蒀萀蓜蓶葇蒗葶葾葧蓋",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-085",
+      "fn": "ascii",
+      "args": [
+        "薯蕲蕛薸蕰薈藄蔢藷蕼蔟蔻",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-086",
+      "fn": "ascii",
+      "args": [
+        "蚷蘀蘝處蚦蛸蚧蘳虞蚏虶蛕",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-087",
+      "fn": "ascii",
+      "args": [
+        "蜧螰蟌螀蝟螂螴螻蜌蟣蜅蟪",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-088",
+      "fn": "ascii",
+      "args": [
+        "裄裲袚蠧袒補衡蠓袍衛蠏袝",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-089",
+      "fn": "ascii",
+      "args": [
+        "襂覸襽襱襁覧覉襀覓襎覍觰",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-08a",
+      "fn": "ascii",
+      "args": [
+        "診諁詹詛諃設誔誱詪計誘詓",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-08b",
+      "fn": "ascii",
+      "args": [
+        "讱譴讹诪诰讇讼讷譩謺讖譚",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-08c",
+      "fn": "ascii",
+      "args": [
+        "賣賍谒豌貨谪貭貱豿賛谟貚",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-08d",
+      "fn": "ascii",
+      "args": [
+        "贳赴赀赇趃趩趛趒跠趴跿赵",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-08e",
+      "fn": "ascii",
+      "args": [
+        "蹿蹨踭躷軒踝蹍蹔蹳軉躘軝",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-08f",
+      "fn": "ascii",
+      "args": [
+        "辆迚轛辵达轶迃辘迸辽轣辑",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-090",
+      "fn": "ascii",
+      "args": [
+        "邥郁邿逢邡邈透遰遍遅郾遙",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-091",
+      "fn": "ascii",
+      "args": [
+        "醊醽酏鄄酶酾醁鄠釺醪酺醆",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-092",
+      "fn": "ascii",
+      "args": [
+        "銱鋐鋯銁鋮鈌鋅銤鋨鉨銀鉠",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-093",
+      "fn": "ascii",
+      "args": [
+        "鎳錨鏔鍐鎨鍳鏆鏫鏋鍌鏞鏬",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-094",
+      "fn": "ascii",
+      "args": [
+        "鑚鐦鐩鐺钅鐕鐸鐝鑄鐠铁铌",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-095",
+      "fn": "ascii",
+      "args": [
+        "锯镎镳閍闙镁闔間镺锧镨闡",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-096",
+      "fn": "ascii",
+      "args": [
+        "雒離阡雊雖陋隔隓陯阽隦隽",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-097",
+      "fn": "ascii",
+      "args": [
+        "霃韖鞵鞒霛鞴韥韰鞛靾霘靼",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-098",
+      "fn": "ascii",
+      "args": [
+        "顡顄颹颈風顽颉頑飗颜頮題",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-099",
+      "fn": "ascii",
+      "args": [
+        "駌駷餥駤駽餒駡馷駘餩餛餈",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-09a",
+      "fn": "ascii",
+      "args": [
+        "騤騢騠骫髃骨骻骪髫髨验驳",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-09b",
+      "fn": "ascii",
+      "args": [
+        "鮁鮛鮓鮝鬌魙魋鯔鯥鬕鮧鬦",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-09c",
+      "fn": "ascii",
+      "args": [
+        "鳳鰜鳃鱼鱹鰳鰉鳬鲺鱠鰖鰟",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-09d",
+      "fn": "ascii",
+      "args": [
+        "鵐鶖鷊鵹鶉鶚鴣鴍鵷鶆鴙鵏",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-09e",
+      "fn": "ascii",
+      "args": [
+        "麐鸔鸏鹝麲鹜鹅麘麳鸍黓鹞",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-09f",
+      "fn": "ascii",
+      "args": [
+        "鼗鼣齂龋鼆齉鼏齢鼬齬齼齷",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0a0",
+      "fn": "ascii",
+      "args": [
+        "ꀙꃟꂠꀕꂛꁦꂬꃩꂢꁽꁘꀲ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0a1",
+      "fn": "ascii",
+      "args": [
+        "ꇗꆕꆷꇞꇳꇙꆘꄙꄶꇴꅗꅲ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0a2",
+      "fn": "ascii",
+      "args": [
+        "ꈰꈏꋏꉰꋫꈓꉙꉅꈛꋥꋬꋶ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0a3",
+      "fn": "ascii",
+      "args": [
+        "ꎨꍠꏏꎏꌕꏟꌔꍝꌿꍻꎅꌟ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0a4",
+      "fn": "ascii",
+      "args": [
+        "ꐖꑌꐊ꓃꒯ꑇ꒸ꒆ꒷꒖ꒉꑂ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ac",
+      "fn": "ascii",
+      "args": [
+        "겻겒공걔것겺걿겫갟갯겖걡",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ad",
+      "fn": "ascii",
+      "args": [
+        "귅굴굷굺궽궩귀광괯굦굹귕",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ae",
+      "fn": "ascii",
+      "args": [
+        "껹깁꺇깊껧꺳긜꺝긳꺨꺻껽",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0af",
+      "fn": "ascii",
+      "args": [
+        "꿀꾨꼹꾱꼧꾜꼅꾥꽦꾁꿾꿏",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b0",
+      "fn": "ascii",
+      "args": [
+        "냎냋낡냶뀙납끲냌끐낗낝낯",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b1",
+      "fn": "ascii",
+      "args": [
+        "넟넎녵뇻놳녜놤농넓놟녱놴",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b2",
+      "fn": "ascii",
+      "args": [
+        "눻뉿닓뉢달늼늓눎닛늯늠닿",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b3",
+      "fn": "ascii",
+      "args": [
+        "돗댫뎌돻뎩덥댮뎙덲뎣돆돒",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b4",
+      "fn": "ascii",
+      "args": [
+        "듛둈됴든둜뒃됩뒔둭됸듗듍",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b5",
+      "fn": "ascii",
+      "args": [
+        "뗸뗇딖땹뗋땇떷떉떤뗍뗈땍",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b6",
+      "fn": "ascii",
+      "args": [
+        "뙪똦뛹뛁뛣뛏똼뚪뛦뚍똜뚜",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b7",
+      "fn": "ascii",
+      "args": [
+        "뜟랟럲뜭랸랦띿럷뜗뜦띋럞",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b8",
+      "fn": "ascii",
+      "args": [
+        "렴룕룲롈롞뢺룎롦뢁렷뢄루",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0b9",
+      "fn": "ascii",
+      "args": [
+        "뤊릃릴륏맖맧릸맆뤾릦맠릋",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ba",
+      "fn": "ascii",
+      "args": [
+        "멗몍몭몜멀멣뫖몂뫉먙몠먩",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0bb",
+      "fn": "ascii",
+      "args": [
+        "뭷믩믵뭳뭕뮷믟뮩뭤믝뮭뭴",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0bc",
+      "fn": "ascii",
+      "args": [
+        "밗뱕볊볬벚벯뱏벂뱘뱫뱂벑",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0bd",
+      "fn": "ascii",
+      "args": [
+        "봜봷봃뵀봗붛봟뷁봩뵻붞붱",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0be",
+      "fn": "ascii",
+      "args": [
+        "뺟빗뻵빪뻑뺨뻽븟빞빵뻾뻟",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0bf",
+      "fn": "ascii",
+      "args": [
+        "뽬뿞뽸뾖뾍뿖뼕뼛뾩뼟뼦뾣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c0",
+      "fn": "ascii",
+      "args": [
+        "삟샍쁧쀠삚쀙삼삀쁹쁬삹쁟",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c1",
+      "fn": "ascii",
+      "args": [
+        "쇷쇁쇹솯섿셬솒손섲쇙쇭섕",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c2",
+      "fn": "ascii",
+      "args": [
+        "숦싐슉쉣싳싪싢싸슴싥쉡싂",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c3",
+      "fn": "ascii",
+      "args": [
+        "쎣썩쌅쏲썎쏘쏅썰쌰쎠쏹썡",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c4",
+      "fn": "ascii",
+      "args": [
+        "쓑쑈쑄쓻쐁쑳쓆쑬쓄쒕쑞쑱",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c5",
+      "fn": "ascii",
+      "args": [
+        "앢얄앥앲얆에엙엥안앣엤씲",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c6",
+      "fn": "ascii",
+      "args": [
+        "왱욦웫웏웓옎왶원웙욭욿옸",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c7",
+      "fn": "ascii",
+      "args": [
+        "윣쟅쟸쟿윊읅읨잰쟎윳은잤",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c8",
+      "fn": "ascii",
+      "args": [
+        "좌졜좐죇좀좰좧젧죢젫좣죣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0c9",
+      "fn": "ascii",
+      "args": [
+        "즡즈쥵즟쥧줓짬쥀쥺줞짭줴",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ca",
+      "fn": "ascii",
+      "args": [
+        "쩷쩛쪖쨯쩬쩼쪋쫳쩶쫯쫿쨀",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0cb",
+      "fn": "ascii",
+      "args": [
+        "쭪쬅쬔쬑쭚쯜쬝쬃쬀쮱쮆쭂",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0cc",
+      "fn": "ascii",
+      "args": [
+        "쳶첸찃첌챽첊첽찤천쳬첉첂",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0cd",
+      "fn": "ascii",
+      "args": [
+        "촥춅춛췩촯충촸촇쵑촚촭췭",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ce",
+      "fn": "ascii",
+      "args": [
+        "캸츷칃츑츉츒츜캘츇캊컁캑",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0cf",
+      "fn": "ascii",
+      "args": [
+        "쾲쿵콕쿧쿆켱켏켁켶코쾛콆",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d0",
+      "fn": "ascii",
+      "args": [
+        "킨큥탠탧큓킟킐탗퀴탟큍퀀",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d1",
+      "fn": "ascii",
+      "args": [
+        "톈퇸톆톨턊퇩텒톶톱텀턇퇓",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d2",
+      "fn": "ascii",
+      "args": [
+        "틧튧툏툼퉗튒툣퉇툑틬튭틣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d3",
+      "fn": "ascii",
+      "args": [
+        "폅폄퍩퍖폥펱폈팬펛폵퍹팣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d4",
+      "fn": "ascii",
+      "args": [
+        "퐋풂퓋풳풷푍푠퐑퐥푥표풗",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d5",
+      "fn": "ascii",
+      "args": [
+        "할헻픊햓픋핣픔핯헄햧햌핞",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d6",
+      "fn": "ascii",
+      "args": [
+        "횬혿혂환횒훃혩횭홹혼훼홴",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0d7",
+      "fn": "ascii",
+      "args": [
+        "힗흗흌휘힆흻흓힄흆휆힞흊",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0f9",
+      "fn": "ascii",
+      "args": [
+        "塞僚秊戮璘北菱隣黎梨樂鹿",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0fa",
+      "fn": "ascii",
+      "args": [
+        "廓凞精逸拓行輻切洞神塚福",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0fb",
+      "fn": "ascii",
+      "args": [
+        "כּףּﬨﬀשּﬆתּﬖﬃפּכֿשּׁ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0fc",
+      "fn": "ascii",
+      "args": [
+        "",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0fd",
+      "fn": "ascii",
+      "args": [
+        "ﷱ﷽﷼ﷴﷶﷷﷺﷻﷹﷰﷵﷳ",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0fe",
+      "fn": "ascii",
+      "args": [
+        "︲︣﹜﹒︹︱﹡﹂︿︼﹕﹣",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-0ff",
+      "fn": "ascii",
+      "args": [
+        "ﾪ１ｳﾫｅￃｔﾙￎｓｚ＄",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-1d4",
+      "fn": "ascii",
+      "args": [
+        "𝒯𝓦𝑕𝓃𝒑𝓏𝐴𝐓𝐙𝐲𝓢𝔂",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-1d5",
+      "fn": "ascii",
+      "args": [
+        "𝗒𝘂𝗅𝔀𝖗𝖧𝗗𝗰𝗜𝕯𝔛𝕔",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-1d6",
+      "fn": "ascii",
+      "args": [
+        "𝛀𝘏𝘄𝛐𝚫𝘰𝙥𝙵𝙾𝘃𝛋𝚖",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-1d7",
+      "fn": "ascii",
+      "args": [
+        "𝟜𝟔𝟻𝟯𝟑𝟤𝟽𝟾𝟞𝟙𝟧𝟎",
+        "zz"
+      ]
+    },
+    {
+      "id": "ascii-bank-1f1",
+      "fn": "ascii",
+      "args": [
+        "🇼🄾🄱🄼🅂🅺🄜🅳🄝🇰🄊🅷",
+        "zz"
+      ]
+    }
+  ]
+}
