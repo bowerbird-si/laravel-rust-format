@@ -4,8 +4,10 @@
 
 mod diff;
 mod format;
+mod input;
 
 #[allow(unused_imports)] // remove once the module has items
 pub use diff::*;
 #[allow(unused_imports)] // remove once the module has items
 pub use format::*;
+pub use input::CarbonInput;
