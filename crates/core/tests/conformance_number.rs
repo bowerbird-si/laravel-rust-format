@@ -1,5 +1,3 @@
-#![cfg(feature = "number")]
-
 mod common;
 
 use common::{Case, V, run_group, unknown};

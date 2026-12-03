@@ -312,6 +312,13 @@ def generate_cases(irregular, uninflected, uncountable):
             for name in ("two", "one", "one-point-five", "one-entry-list"):
                 add(f"{function}:{word}:{name}", function, word, counts[name])
 
+    for word in ("city", "source", "person", "CITY"):
+        for name, count in counts.items():
+            add(f"plural_prepend:{word}:{name}", "plural_prepend", word, count)
+    for name, count in {"thousands": 1234, "million": 1000000, "fraction": 2.5, "long-fraction": 1.23456,
+                        "negative-thousands": -4321}.items():
+        add(f"plural_prepend:city:{name}", "plural_prepend", "city", count)
+
     rows = ",\n".join("    " + json.dumps(case, ensure_ascii=False) for case in cases)
     (ROOT / "conformance/cases/str_plural.json").write_text('{"cases": [\n' + rows + "\n]}\n")
 

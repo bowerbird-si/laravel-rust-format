@@ -14,7 +14,7 @@
 //! | Module | Ports |
 //! | --- | --- |
 //! | [`php`] | PHP core functions: `number_format`, `round`, `ucfirst`, `strtolower`, `strtoupper`, echo of numbers |
-//! | [`str`] | `Illuminate\Support\Str` |
+//! | [`str`](mod@str) | `Illuminate\Support\Str` |
 //! | [`number`] | `Illuminate\Support\Number` (English) |
 //! | [`carbon`] | Carbon's `format()`, `toIso8601String()`, `diffForHumans()` and friends |
 //! | [`prelude`] | Everything above, for `use laravel_rust_format_core::prelude::*;` |
@@ -24,9 +24,7 @@
 
 pub mod carbon;
 mod error;
-#[cfg(feature = "number")]
 pub mod number;
-#[cfg(feature = "php")]
 pub mod php;
 pub mod prelude;
 pub mod str;

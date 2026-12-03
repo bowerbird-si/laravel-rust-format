@@ -1,4 +1,3 @@
-#![cfg(feature = "carbon-format")]
 //! Carbon date formatting against PHP-generated fixtures.
 
 mod common;
