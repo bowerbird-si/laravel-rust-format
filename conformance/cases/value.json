@@ -1,0 +1,24 @@
+{
+    "description": "PhpNumber::from_numeric_str follows PHP's numeric-string rules.",
+    "cases": [
+        { "id": "int", "fn": "numeric", "args": ["42"] },
+        { "id": "negative-int", "fn": "numeric", "args": ["-42"] },
+        { "id": "plus-int", "fn": "numeric", "args": ["+7"] },
+        { "id": "big-int-stays-int", "fn": "numeric", "args": ["9007199254740993"] },
+        { "id": "int-overflow-becomes-float", "fn": "numeric", "args": ["9223372036854775808"] },
+        { "id": "fraction", "fn": "numeric", "args": ["1.005"] },
+        { "id": "fraction-big", "fn": "numeric", "args": ["9007199254740993.0"] },
+        { "id": "leading-dot", "fn": "numeric", "args": [".5"] },
+        { "id": "trailing-dot", "fn": "numeric", "args": ["5."] },
+        { "id": "exponent", "fn": "numeric", "args": ["1.5e3"] },
+        { "id": "exponent-upper-signed", "fn": "numeric", "args": ["2E-2"] },
+        { "id": "surrounding-whitespace", "fn": "numeric", "args": [" \t12\n"] },
+        { "id": "not-numeric-suffix", "fn": "numeric", "args": ["12abc"] },
+        { "id": "not-numeric-empty", "fn": "numeric", "args": [""] },
+        { "id": "not-numeric-dot", "fn": "numeric", "args": ["."] },
+        { "id": "not-numeric-hex", "fn": "numeric", "args": ["0x1A"] },
+        { "id": "not-numeric-exponent-only", "fn": "numeric", "args": ["1e"] },
+        { "id": "negative-zero-float", "fn": "numeric", "args": ["-0.0"] },
+        { "id": "negative-zero-int", "fn": "numeric", "args": ["-0"] }
+    ]
+}
