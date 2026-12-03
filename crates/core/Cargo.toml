@@ -12,6 +12,18 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+# Development gates: one per module, so modules being written in parallel don't break each
+# other's builds. All on by default; collapsed before the first release.
+default = ["php", "str-case", "str-ascii", "str-plural", "number", "carbon-format", "carbon-diff"]
+php = []
+str-case = []
+str-ascii = []
+str-plural = []
+number = []
+carbon-format = []
+carbon-diff = []
+
 [dependencies]
 jiff = { workspace = true }
 
