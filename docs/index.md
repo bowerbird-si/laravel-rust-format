@@ -1,0 +1,18 @@
+# laravel-rust-format guide
+
+Use the core in any Rust project. Use the adapter when you want the same formatting in a Laravel for Rust app or its MiniJinja views.
+
+| If you want to… | Read |
+| --- | --- |
+| Install a crate and format your first values | [Getting started](getting-started.md) |
+| Port PHP rounding, numeric output or ASCII case | [PHP functions](php-functions.md) |
+| Keep existing slugs, truncated text and inflection | [Strings](strings.md) |
+| Format English amounts, units and ranges | [Numbers](numbers.md) |
+| Keep PHP date patterns and Carbon relative times | [Dates](dates.md) |
+| Look up a template filter or function | [MiniJinja templates](templates.md) |
+| Register the provider or freeze the app clock | [Laravel integration](laravel-integration.md) |
+| Find the Rust and MiniJinja equivalents of a PHP call | [Migrating from PHP](migrating-from-php.md) |
+| Check runtime differences and fixture coverage | [Parity](parity.md) |
+| Get a quick answer | [FAQ](faq.md) |
+
+See [Contributing](../CONTRIBUTING.md) to add a fixture or a helper.

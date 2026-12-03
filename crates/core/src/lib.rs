@@ -32,3 +32,7 @@ mod value;
 
 pub use error::{Error, ErrorKind, Result};
 pub use value::PhpNumber;
+
+#[cfg(doctest)]
+#[doc = include_str!("../../../README.md")]
+pub struct ReadmeDoctests;

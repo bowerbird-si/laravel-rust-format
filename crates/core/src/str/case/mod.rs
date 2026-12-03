@@ -210,7 +210,7 @@ pub(super) fn regex_space(character: char) -> bool {
 /// ~~~
 /// use laravel_rust_format_core::str::headline;
 /// assert_eq!(headline("EU-blue card"), "Eu Blue Card");
-/// assert_eq!(headline("digitalNomadVisa"), "Digital Nomad Visa");
+/// assert_eq!(headline("emailNotificationSent"), "Email Notification Sent");
 /// assert_eq!(headline("laravel_p_h_p_framework"), "Laravel P H P Framework");
 /// ~~~
 pub fn headline(value: &str) -> String {
