@@ -1,0 +1,203 @@
+{
+    "generated_by": {
+        "runtime": "php8.4-icu76",
+        "php": "8.4.27",
+        "icu": "76.1",
+        "icu_data": "76.1",
+        "tzdata": "0.system",
+        "packages": {
+            "illuminate/support": "v13.39.0",
+            "nesbot/carbon": "3.15.1",
+            "doctrine/inflector": "2.1.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "unicode": "16.0.0"
+    },
+    "group": "value",
+    "cases": [
+        {
+            "id": "int",
+            "fn": "numeric",
+            "args": [
+                "42"
+            ],
+            "out": 42
+        },
+        {
+            "id": "negative-int",
+            "fn": "numeric",
+            "args": [
+                "-42"
+            ],
+            "out": -42
+        },
+        {
+            "id": "plus-int",
+            "fn": "numeric",
+            "args": [
+                "+7"
+            ],
+            "out": 7
+        },
+        {
+            "id": "big-int-stays-int",
+            "fn": "numeric",
+            "args": [
+                "9007199254740993"
+            ],
+            "out": 9007199254740993
+        },
+        {
+            "id": "int-overflow-becomes-float",
+            "fn": "numeric",
+            "args": [
+                "9223372036854775808"
+            ],
+            "out": {
+                "t": "float",
+                "v": "9.223372036854776E+18",
+                "bits": "43e0000000000000"
+            }
+        },
+        {
+            "id": "fraction",
+            "fn": "numeric",
+            "args": [
+                "1.005"
+            ],
+            "out": {
+                "t": "float",
+                "v": "1.005",
+                "bits": "3ff0147ae147ae14"
+            }
+        },
+        {
+            "id": "fraction-big",
+            "fn": "numeric",
+            "args": [
+                "9007199254740993.0"
+            ],
+            "out": {
+                "t": "float",
+                "v": "9007199254740992.0",
+                "bits": "4340000000000000"
+            }
+        },
+        {
+            "id": "leading-dot",
+            "fn": "numeric",
+            "args": [
+                ".5"
+            ],
+            "out": {
+                "t": "float",
+                "v": "0.5",
+                "bits": "3fe0000000000000"
+            }
+        },
+        {
+            "id": "trailing-dot",
+            "fn": "numeric",
+            "args": [
+                "5."
+            ],
+            "out": {
+                "t": "float",
+                "v": "5.0",
+                "bits": "4014000000000000"
+            }
+        },
+        {
+            "id": "exponent",
+            "fn": "numeric",
+            "args": [
+                "1.5e3"
+            ],
+            "out": {
+                "t": "float",
+                "v": "1500.0",
+                "bits": "4097700000000000"
+            }
+        },
+        {
+            "id": "exponent-upper-signed",
+            "fn": "numeric",
+            "args": [
+                "2E-2"
+            ],
+            "out": {
+                "t": "float",
+                "v": "0.02",
+                "bits": "3f947ae147ae147b"
+            }
+        },
+        {
+            "id": "surrounding-whitespace",
+            "fn": "numeric",
+            "args": [
+                " \t12\n"
+            ],
+            "out": 12
+        },
+        {
+            "id": "not-numeric-suffix",
+            "fn": "numeric",
+            "args": [
+                "12abc"
+            ],
+            "out": null
+        },
+        {
+            "id": "not-numeric-empty",
+            "fn": "numeric",
+            "args": [
+                ""
+            ],
+            "out": null
+        },
+        {
+            "id": "not-numeric-dot",
+            "fn": "numeric",
+            "args": [
+                "."
+            ],
+            "out": null
+        },
+        {
+            "id": "not-numeric-hex",
+            "fn": "numeric",
+            "args": [
+                "0x1A"
+            ],
+            "out": null
+        },
+        {
+            "id": "not-numeric-exponent-only",
+            "fn": "numeric",
+            "args": [
+                "1e"
+            ],
+            "out": null
+        },
+        {
+            "id": "negative-zero-float",
+            "fn": "numeric",
+            "args": [
+                "-0.0"
+            ],
+            "out": {
+                "t": "float",
+                "v": "-0.0",
+                "bits": "8000000000000000"
+            }
+        },
+        {
+            "id": "negative-zero-int",
+            "fn": "numeric",
+            "args": [
+                "-0"
+            ],
+            "out": 0
+        }
+    ]
+}

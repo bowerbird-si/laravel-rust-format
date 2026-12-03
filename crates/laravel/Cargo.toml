@@ -1,0 +1,30 @@
+[package]
+name = "laravel-rust-format"
+description = "Laravel's Str, Number and Carbon formatting for Laravel for Rust, matching PHP output exactly: number_format, Str::limit, Str::slug, Str::plural, diffForHumans, as Rust functions and MiniJinja filters."
+keywords = ["laravel", "carbon", "number-format", "slug", "minijinja"]
+categories = ["text-processing", "date-and-time", "value-formatting", "template-engine", "web-programming"]
+readme = "README.md"
+include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[features]
+default = ["minijinja"]
+## Registers the template filters and functions in the framework's MiniJinja engine.
+minijinja = ["laravel-rust/minijinja"]
+
+[dependencies]
+laravel-rust-format-core = { workspace = true }
+laravel-rust = { version = "0.1.6", default-features = false }
+jiff = { workspace = true }
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.6", default-features = false, features = ["minijinja"] }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
