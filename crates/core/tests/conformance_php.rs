@@ -1,4 +1,3 @@
-#![cfg(feature = "php")]
 //! PHP core formatting and ASCII case conversion against the PHP fixtures.
 
 mod common;
