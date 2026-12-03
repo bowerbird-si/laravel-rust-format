@@ -1,0 +1,19 @@
+{
+    "name": "bowerbird-si/laravel-rust-format-conformance",
+    "description": "Generates the expected outputs for laravel-rust-format from PHP itself.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "illuminate/support": "13.39.0",
+        "nesbot/carbon": "3.15.1",
+        "doctrine/inflector": "2.1.1",
+        "voku/portable-ascii": "2.1.1"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform-check": false
+    }
+}
