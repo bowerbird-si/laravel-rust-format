@@ -12,8 +12,12 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+serde_json = ["dep:serde_json"]
+
 [dependencies]
 jiff = { workspace = true }
+serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde = { workspace = true }

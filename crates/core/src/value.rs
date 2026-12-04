@@ -46,57 +46,52 @@ impl PhpNumber {
     /// numeric (a fraction, an exponent, or an integer too large for `i64`) becomes
     /// [`PhpNumber::Float`]. Returns `None` for strings PHP does not consider numeric.
     pub fn from_numeric_str(input: &str) -> Option<Self> {
-        let trimmed = input.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'));
-        if trimmed.is_empty() {
+        let trimmed = input.trim_matches(php_numeric_whitespace);
+        let prefix = numeric_prefix(trimmed)?;
+        if prefix.len() != trimmed.len() {
             return None;
         }
-        let bytes = trimmed.as_bytes();
-        let mut index = 0;
-        if matches!(bytes[0], b'+' | b'-') {
-            index += 1;
-        }
-        let integer_start = index;
-        while index < bytes.len() && bytes[index].is_ascii_digit() {
-            index += 1;
-        }
-        let integer_digits = index - integer_start;
-        let mut fraction_digits = 0;
-        let mut is_float = false;
-        if index < bytes.len() && bytes[index] == b'.' {
-            is_float = true;
-            index += 1;
-            let fraction_start = index;
-            while index < bytes.len() && bytes[index].is_ascii_digit() {
-                index += 1;
-            }
-            fraction_digits = index - fraction_start;
-        }
-        if integer_digits == 0 && fraction_digits == 0 {
-            return None;
-        }
-        if index < bytes.len() && matches!(bytes[index], b'e' | b'E') {
-            let mut exponent = index + 1;
-            if exponent < bytes.len() && matches!(bytes[exponent], b'+' | b'-') {
-                exponent += 1;
-            }
-            let exponent_start = exponent;
-            while exponent < bytes.len() && bytes[exponent].is_ascii_digit() {
-                exponent += 1;
-            }
-            if exponent == exponent_start {
-                return None;
-            }
-            is_float = true;
-            index = exponent;
-        }
-        if index != bytes.len() {
-            return None;
-        }
-        if !is_float && let Ok(value) = trimmed.parse::<i64>() {
+        if !prefix.contains(['.', 'e', 'E'])
+            && let Ok(value) = prefix.parse::<i64>()
+        {
             return Some(Self::Int(value));
         }
-        trimmed.parse::<f64>().ok().map(Self::Float)
+        prefix.parse::<f64>().ok().map(Self::Float)
     }
+}
+
+pub(crate) fn php_numeric_whitespace(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
+}
+
+/// The longest PHP decimal numeric prefix, excluding leading whitespace and an incomplete exponent.
+pub(crate) fn numeric_prefix(input: &str) -> Option<&str> {
+    let input = input.trim_start_matches(php_numeric_whitespace);
+    let bytes = input.as_bytes();
+    let mut index = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let integer_end = scan_digits(bytes, index);
+    let mut has_digits = index != integer_end;
+    index = integer_end;
+    if bytes.get(index) == Some(&b'.') {
+        let start = index + 1;
+        index = scan_digits(bytes, start);
+        has_digits |= index != start;
+    }
+    if !has_digits {
+        return None;
+    }
+    if matches!(bytes.get(index), Some(b'e' | b'E')) {
+        let start = index + 1 + usize::from(matches!(bytes.get(index + 1), Some(b'+' | b'-')));
+        let end = scan_digits(bytes, start);
+        if end != start {
+            index = end;
+        }
+    }
+    Some(&input[..index])
+}
+
+fn scan_digits(bytes: &[u8], start: usize) -> usize {
+    start + bytes[start..].iter().take_while(|byte| byte.is_ascii_digit()).count()
 }
 
 impl fmt::Display for PhpNumber {

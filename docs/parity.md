@@ -5,8 +5,8 @@ The oracle is the output of PHP running pinned upstream packages. The target is 
 ## How conformance works
 
 1. [Case files](../conformance/cases/) specify calls, exact inputs and, for relative dates, a fixed clock where needed.
-2. The [PHP generator](../conformance/php/generate.php) dispatches to PHP or the pinned Composer packages and captures the results. It fixes the default time zone to UTC and sets `precision=14`. Tagged values preserve types, exact float bits and exceptions that plain JSON cannot express.
-3. The [Rust tests](../crates/core/tests/) load each available fixture for their group, call the Rust implementation and compare values. String comparisons preserve every byte, including non-breaking spaces and NUL. The harness also checks distinctions such as signed zero, integer versus float and array order. It treats all NaNs as equal and compares exception classes.
+2. The [PHP generator](../conformance/php/generate.php) dispatches to PHP or the pinned Composer packages and captures the results. It fixes the default time zone to UTC and sets `precision=14` and `serialize_precision=-1`. Tagged values preserve types, exact float bits and exceptions that plain JSON cannot express.
+3. The [Rust tests](../crates/core/tests/) load each available fixture for their group, call the Rust implementation and compare values. String comparisons preserve every byte, including non-breaking spaces and NUL. The harness also checks distinctions such as signed zero, integer versus float and array key types and order. It treats all NaNs as equal and compares exception classes.
 4. The adapter’s [render fixture](../conformance/render/) checks the registered filters and globals in real MiniJinja markup, including whitespace and HTML escaping. The HTML check uses the core output with MiniJinja’s escaping rules.
 
 ## Reference versions and counts
@@ -29,11 +29,14 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `carbon_format` | 593 | 593 | 593 |
 | `number` | 1108 | 1108 | 1108 |
 | `php` | 1157 | 1157 | 1157 |
+| `php_json` | 852 | 852 | 852 |
+| `php_sprintf` | 1708 | 1708 | 1708 |
+| `php_values` | 1869 | 1869 | 1869 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 9510 | 9510 | 9510 |
+| **Total** | 13939 | 13939 | 13939 |
 
 ## Strings
 
@@ -47,8 +50,14 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 - The English helpers cover the formatting and range APIs listed in [Numbers](numbers.md). Other locales, spellout, parsing with ICU, mutable locale and currency globals, and additional PHP `round` modes are outside the current scope.
 - Currency uses captured ICU data: ICU 72.1 by default (production), ICU 76.1 through `IcuData::Icu76`. `IcuData::from_major` reports which tables are available. Installing ICU locally does not change the Rust table used. On the checked-in cases, ICU 72.1 and 76.1 print identical `Number` output.
 - **PCRE2.** The production image's PHP bundles an older PCRE2 than Debian's PHP packages. Six `headline`/`ucsplit` cases with Unicode 16 letters differ between `php8.4-icu72` and the Debian runtimes; the core follows production.
-- Numeric `echo` follows PHP’s default `precision=14`. Non-numeric PHP casts and arbitrary CLI or app-level `precision` settings are outside this helper’s scope.
+- Float text from `echo` and `strval` uses PHP’s default `precision=14`. JSON uses shortest round-tripping decimal output at `serialize_precision=-1`.
 - `Number::pairs` returns an error when the floating-point step cannot advance. Iterating such a range in PHP could fail to terminate.
+
+## PHP values and formatting
+
+- **PHP 8.5 precision syntax.** A bare dot in a floating-point `sprintf` directive, such as `%.f` or `%.g`, uses the default precision in PHP 8.4 and zero in PHP 8.5. The public Rust API follows 8.4. The 8.5 conformance cases with a bare dot compare against explicit zero precision in Rust. Write `.0` to request that spelling on either runtime.
+- **Locale and bytes.** `sprintf` uses the C locale. PHP string precision, field width and character conversion count bytes. Use `sprintf_bytes` when the result can include invalid UTF-8. Input strings and keys in the shared value model are UTF-8.
+- **JSON and arrays.** The same ordered array may encode as a list or object depending on its keys. JSON returns an error on nonfinite floats and at depth above 512. The supported JSON flags and cast rules are listed in the [PHP functions guide](php-functions.md).
 
 ## Dates
 

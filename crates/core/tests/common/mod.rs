@@ -9,7 +9,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use laravel_rust_format_core::PhpNumber;
+use laravel_rust_format_core::{PhpNumber, php::PhpKey};
 use serde_json::Value as Json;
 
 /// A decoded value from the tagged JSON format (see `conformance/php/lib/tagged.php`).
@@ -21,7 +21,7 @@ pub enum V {
     Float(f64),
     Str(String),
     List(Vec<V>),
-    Map(Vec<(String, V)>),
+    Map(Vec<(PhpKey, V)>),
     /// RFC 9557 text, for example `2026-12-03T14:30:00.000000+01:00[Europe/Amsterdam]`.
     Date(String),
     /// PHP threw an exception of this class.
@@ -69,7 +69,11 @@ impl V {
                         .iter()
                         .map(|pair| {
                             let pair = pair.as_array().expect("pair");
-                            (pair[0].as_str().expect("key").to_string(), V::from_json(&pair[1]))
+                            let key = match &pair[0] {
+                                Json::String(key) => PhpKey::String(key.clone()),
+                                key => PhpKey::Int(key.as_i64().expect("integer or string key")),
+                            };
+                            (key, V::from_json(&pair[1]))
                         })
                         .collect(),
                 ),
@@ -134,16 +138,19 @@ impl V {
         }
     }
 
-    pub fn map(&self) -> &[(String, V)] {
+    pub fn map(&self) -> &[(PhpKey, V)] {
         match self {
             V::Map(pairs) => pairs,
             other => panic!("expected a map, got {other:?}"),
         }
     }
 
-    /// Looks up a key in a map argument.
+    /// Looks up a string key in a map argument.
     pub fn get(&self, key: &str) -> Option<&V> {
-        self.map().iter().find(|(k, _)| k == key).map(|(_, v)| v)
+        self.map()
+            .iter()
+            .find(|(k, _)| matches!(k, PhpKey::String(text) if text == key))
+            .map(|(_, v)| v)
     }
 
     /// A date argument as a Jiff `Zoned`.
@@ -360,3 +367,5 @@ pub fn run_group(group: &str, mut run: impl FnMut(&Case, Runtime) -> Outcome) {
 pub fn unknown(case: &Case) -> Outcome {
     Err(format!("no Rust mapping for {}", case.func))
 }
+
+pub mod php_values;

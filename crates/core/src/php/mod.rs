@@ -31,6 +31,17 @@
 //! assert_eq!(echo(0.1 + 0.2), "0.3");
 //! ```
 
+mod coerce;
+mod decimal;
+mod json;
+mod sprintf;
+mod value;
+
+pub use coerce::{boolval, floatval, intval, loose_eq, strval};
+pub use json::{JsonFlags, json_encode};
+pub use sprintf::{sprintf, sprintf_bytes};
+pub use value::{AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values};
+
 use crate::PhpNumber;
 
 /// PHP's `number_format($num, $decimals)` with a decimal point and comma grouping.
@@ -205,10 +216,12 @@ pub fn round(num: impl Into<PhpNumber>, precision: i32) -> f64 {
     if rounded.is_finite() { rounded } else { value }
 }
 
-/// PHP's `echo $num` and `(string) $num` with the default `precision=14`.
+/// PHP's `echo $value` with the default `precision=14`.
 ///
 /// Floats use up to 14 significant digits. Scientific notation uses an uppercase `E`, an
 /// explicit exponent sign, and at least one fractional digit. Integers print exactly.
+/// Null and false print as an empty string, true as `"1"`, and arrays as `"Array"`
+/// (PHP additionally emits a warning). Pass custom host values by reference.
 ///
 /// ```
 /// use laravel_rust_format_core::php::echo;
@@ -220,11 +233,18 @@ pub fn round(num: impl Into<PhpNumber>, precision: i32) -> f64 {
 /// assert_eq!(echo(1e-5), "1.0E-5");
 /// assert_eq!(echo(f64::NEG_INFINITY), "-INF");
 /// ```
-pub fn echo(num: impl Into<PhpNumber>) -> String {
-    let value = match num.into() {
-        PhpNumber::Int(value) => return value.to_string(),
-        PhpNumber::Float(value) => value,
-    };
+pub fn echo(value: impl AsPhpValue) -> String {
+    match value.kind() {
+        PhpKind::Null | PhpKind::Bool(false) => String::new(),
+        PhpKind::Bool(true) => "1".into(),
+        PhpKind::Int(value) => value.to_string(),
+        PhpKind::Float(value) => echo_float(value),
+        PhpKind::String(value) => value.into(),
+        PhpKind::Array(_) => "Array".into(),
+    }
+}
+
+fn echo_float(value: f64) -> String {
     if value.is_nan() {
         return "NAN".into();
     }
@@ -232,45 +252,7 @@ pub fn echo(num: impl Into<PhpNumber>) -> String {
         return if value.is_sign_negative() { "-INF" } else { "INF" }.into();
     }
 
-    let scientific = format!("{:.13e}", value.abs());
-    let (mantissa, exponent) = scientific.split_once('e').expect("scientific format");
-    let exponent: i32 = exponent.parse().expect("scientific exponent");
-    let (leading, fraction) = mantissa.split_once('.').expect("scientific mantissa");
-    let fraction = fraction.trim_end_matches('0');
-
-    let mut output = String::new();
-    if value.is_sign_negative() {
-        output.push('-');
-    }
-    match exponent {
-        0..=13 => {
-            output.push_str(leading);
-            let whole_digits = (exponent as usize).min(fraction.len());
-            output.push_str(&fraction[..whole_digits]);
-            output.extend(std::iter::repeat_n('0', exponent as usize - whole_digits));
-            if whole_digits < fraction.len() {
-                output.push('.');
-                output.push_str(&fraction[whole_digits..]);
-            }
-        }
-        -4..=-1 => {
-            output.push_str("0.");
-            output.extend(std::iter::repeat_n('0', (-exponent - 1) as usize));
-            output.push_str(leading);
-            output.push_str(fraction);
-        }
-        _ => {
-            output.push_str(leading);
-            output.push('.');
-            output.push_str(if fraction.is_empty() { "0" } else { fraction });
-            output.push('E');
-            if exponent >= 0 {
-                output.push('+');
-            }
-            output.push_str(&exponent.to_string());
-        }
-    }
-    output
+    decimal::general(value, Some(14), 'E')
 }
 
 /// PHP's `ucfirst($string)` uppercases an ASCII letter at the start of the string.
