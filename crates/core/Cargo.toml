@@ -13,7 +13,16 @@ repository.workspace = true
 authors.workspace = true
 
 [features]
+default = ["str-search", "str-transform", "str-pattern", "number-ext", "carbon-calendar", "carbon-locale", "php-strings"]
 serde_json = ["dep:serde_json"]
+# Development gates for modules being written in parallel (wave 2). Collapsed before release.
+str-search = []
+str-transform = []
+str-pattern = []
+number-ext = []
+carbon-calendar = []
+carbon-locale = []
+php-strings = []
 
 [dependencies]
 jiff = { workspace = true }
