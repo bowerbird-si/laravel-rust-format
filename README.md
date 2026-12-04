@@ -192,6 +192,8 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 | This crate’s `str` and `carbon` helpers | You need Laravel’s display width or transliteration, PHP patterns such as `Y-m-d`, `Carbon::parse` and `createFromFormat`, or Carbon wording such as `2 hours from now` in any of Carbon’s languages. The MiniJinja date filters are `carbon_format`, `carbon_parse` and `diff_for_humans`. |
 | This crate’s `js::from` and `php::json_encode_with` | A Blade template used `@js`, `Js::from` or `@json` with flags or a depth. The filters are `js_from` and `blade_json`. |
 | This crate’s `number::Locale` | You need Laravel’s `Number` output with a locale’s separators, including file sizes and abbreviations such as `1,25K`. |
+| This crate’s `str::of` | You port a `str($x)->…` chain: `Stringable` chains Laravel’s `Str` methods and borrows until a method must allocate. |
+| This crate’s `carbon::Interval`, `carbon::Period` and `php::strtotime` | You format a `CarbonInterval` or `CarbonPeriod`, or parse free-form dates such as `next friday` with an explicit clock. |
 
 ## Compatibility
 

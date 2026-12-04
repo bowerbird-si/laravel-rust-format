@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Laravel's fluent `Stringable` (`str::of`), PHP's `preg_split` (`php::preg_split`, `Pattern::split`) on the bounded PCRE2 policy, and `sscanf`-style `str::scan`.
+- Localized number parsing (`Number::parse`, `parseInt`, `parseFloat`), spellout and ordinals on `number::Locale`, from ICU's own rule-based number format rules. 43 locales are included by default and the `number-locale-all` feature adds the rest.
+- PHP 8.4 rounding modes (`php::round_with` with `RoundingMode`), Laravel's `Arr::join` and `Collection::join` (`arr` module), `printf`, `vprintf` and `fprintf` writing to a sink, and `php::json_encode_bytes`.
+- Carbon intervals and periods: `carbon::Interval` (`CarbonInterval` specs, cascade, totals, `format` and `forHumans`), `carbon::diff` returning an interval, `carbon::Period` with bounded iteration, `shift_timezone` and locale-aware week helpers.
+- `php::strtotime`, `php::date_create` and `carbon::modify`, sharing `carbon::parse`'s grammar, now extended to PHP's documented date formats, with an explicit clock.
+- MiniJinja filters: `arr_join`, `php_round(mode=)`, `str_split`, `str_scan`, `str_to_boolean`, `interval_for_humans`, `php_strtotime` and `carbon_modify`, and localized `number_spell` and `number_ordinal`.
+
 ## [0.1.0] - 2026-12-04
 
 First release. Requires `laravel-rust` 0.2 for the adapter; the core has no framework dependency. Minimum Rust 1.99.
