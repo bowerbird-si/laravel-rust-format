@@ -6961,6 +6961,294 @@
                 "d D j l N S w z W F m M n t L o X x Y y a A B g G h H i s u v e I O P p T Z c r U"
             ],
             "out": "18 Sun 18 Sunday 7 th 0 108 16 April 04 Apr 4 30 1 1920 +1920 1920 1920 20 am AM 413 3 3 03 03 25 16 811019 811 -05:30 0 -0530 -05:30 -05:30 GMT-0530 -19800 1920-04-18T03:25:16-05:30 Sun, 18 Apr 1920 03:25:16 -0530 -1568559884"
+        },
+        {
+            "id": "timestamp-min-format",
+            "fn": "format",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                },
+                "Y-m-d H:i:s.u W o U"
+            ],
+            "out": "-9999-01-02 01:59:59.000000 01 -9999 -377705023201"
+        },
+        {
+            "id": "timestamp-min-to_iso8601_string",
+            "fn": "to_iso8601_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "-9999-01-02T01:59:59+00:00"
+        },
+        {
+            "id": "timestamp-min-to_iso_string",
+            "fn": "to_iso_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "-009999-01-02T01:59:59.000000Z"
+        },
+        {
+            "id": "timestamp-min-to_date_string",
+            "fn": "to_date_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "-9999-01-02"
+        },
+        {
+            "id": "timestamp-min-to_time_string",
+            "fn": "to_time_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "01:59:59"
+        },
+        {
+            "id": "timestamp-min-to_date_time_string",
+            "fn": "to_date_time_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "-9999-01-02 01:59:59"
+        },
+        {
+            "id": "timestamp-min-to_atom_string",
+            "fn": "to_atom_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "-9999-01-02T01:59:59+00:00"
+        },
+        {
+            "id": "timestamp-min-to_rfc2822_string",
+            "fn": "to_rfc2822_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "Tue, 02 Jan -9999 01:59:59 +0000"
+        },
+        {
+            "id": "timestamp-min-to_formatted_date_string",
+            "fn": "to_formatted_date_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "Jan 2, -9999"
+        },
+        {
+            "id": "timestamp-min-to_day_date_time_string",
+            "fn": "to_day_date_time_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "Tue, Jan 2, -9999 1:59 AM"
+        },
+        {
+            "id": "timestamp-min-to_cookie_string",
+            "fn": "to_cookie_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "Tuesday, 02-Jan--9999 01:59:59 UTC"
+        },
+        {
+            "id": "timestamp-min-to_rss_string",
+            "fn": "to_rss_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "Tue, 02 Jan -9999 01:59:59 +0000"
+        },
+        {
+            "id": "timestamp-min-to_w3c_string",
+            "fn": "to_w3c_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "-009999-01-02T01:59:59.000000+00:00[UTC]"
+                }
+            ],
+            "out": "-9999-01-02T01:59:59+00:00"
+        },
+        {
+            "id": "timestamp-max-format",
+            "fn": "format",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                },
+                "Y-m-d H:i:s.u W o U"
+            ],
+            "out": "9999-12-30 22:00:00.999999 52 9999 253402207200"
+        },
+        {
+            "id": "timestamp-max-to_iso8601_string",
+            "fn": "to_iso8601_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "9999-12-30T22:00:00+00:00"
+        },
+        {
+            "id": "timestamp-max-to_iso_string",
+            "fn": "to_iso_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "9999-12-30T22:00:00.999999Z"
+        },
+        {
+            "id": "timestamp-max-to_date_string",
+            "fn": "to_date_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "9999-12-30"
+        },
+        {
+            "id": "timestamp-max-to_time_string",
+            "fn": "to_time_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "22:00:00"
+        },
+        {
+            "id": "timestamp-max-to_date_time_string",
+            "fn": "to_date_time_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "9999-12-30 22:00:00"
+        },
+        {
+            "id": "timestamp-max-to_atom_string",
+            "fn": "to_atom_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "9999-12-30T22:00:00+00:00"
+        },
+        {
+            "id": "timestamp-max-to_rfc2822_string",
+            "fn": "to_rfc2822_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "Thu, 30 Dec 9999 22:00:00 +0000"
+        },
+        {
+            "id": "timestamp-max-to_formatted_date_string",
+            "fn": "to_formatted_date_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "Dec 30, 9999"
+        },
+        {
+            "id": "timestamp-max-to_day_date_time_string",
+            "fn": "to_day_date_time_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "Thu, Dec 30, 9999 10:00 PM"
+        },
+        {
+            "id": "timestamp-max-to_cookie_string",
+            "fn": "to_cookie_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "Thursday, 30-Dec-9999 22:00:00 UTC"
+        },
+        {
+            "id": "timestamp-max-to_rss_string",
+            "fn": "to_rss_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "Thu, 30 Dec 9999 22:00:00 +0000"
+        },
+        {
+            "id": "timestamp-max-to_w3c_string",
+            "fn": "to_w3c_string",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "9999-12-30T22:00:00.999999+00:00[UTC]"
+                }
+            ],
+            "out": "9999-12-30T22:00:00+00:00"
         }
     ]
 }

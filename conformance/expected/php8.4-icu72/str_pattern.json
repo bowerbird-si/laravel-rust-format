@@ -19363,6 +19363,22 @@
             "out": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n</table>"
         },
         {
+            "id": "markdown-numeric-entity-e000",
+            "fn": "markdown",
+            "args": [
+                "&#57344;0&#57345;"
+            ],
+            "out": "<p>0</p>\n"
+        },
+        {
+            "id": "inline_markdown-numeric-entity-e000",
+            "fn": "inline_markdown",
+            "args": [
+                "&#57344;0&#57345;"
+            ],
+            "out": "0\n"
+        },
+        {
             "id": "markdown-html-allow",
             "fn": "markdown",
             "args": [
