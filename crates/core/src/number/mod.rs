@@ -20,8 +20,8 @@
 //! ## ICU data
 //!
 //! These formats use locale `en`. Currency takes an explicit [`IcuData`] selection through
-//! [`currency_with`]. The short form defaults to production's ICU **72** when its table
-//! is present, and currently uses ICU **76.1**. Tables capture the output of PHP's
+//! [`currency_with`]. The short form defaults to production's ICU **72.1**; ICU **76.1** is
+//! also available. Tables capture the output of PHP's
 //! `NumberFormatter`. Generate the table for another ICU major by running
 //! `conformance/tools/number_currency_data.php` with that runtime's PHP and intl extension.
 //! Supported majors are reported by [`IcuData::from_major`].

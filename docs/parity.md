@@ -15,25 +15,25 @@ The oracle is the output of PHP running pinned upstream packages. The target is 
 | --- | --- | --- | --- |
 | `php8.4-icu76` | 8.4.27 | 76.1 / 76.1 | Checked in |
 | `php8.5-icu76` | 8.5.12 | 76.1 / 76.1 | Checked in, with Unicode comparison adjustments below |
-| `php8.4-icu72` | 8.4 | 72 | Normative production reference. Fixture set and currency table pending. |
+| `php8.4-icu72` | 8.4.27 | 72.1 / 72.1 | Normative production reference, regenerated and checked in CI inside the pinned production image |
 
 The two checked-in sets use Debian PHP builds with system tzdata. Their headers record Illuminate Support 13.39.0, Carbon 3.15.1, Doctrine Inflector 2.1.1 and Portable ASCII 2.1.1. The headers’ `unicode` field comes from ICU’s `IntlChar`. mbstring and PCRE2 have their own Unicode data.
 
 Run `python3 docs/tools/stats.py` from the repository root to regenerate the counts.
 
-Counted from the checked-in fixtures on 2026-12-03 (UTC).
+Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
-| Group | `php8.4-icu76` | `php8.5-icu76` |
-| --- | ---: | ---: |
-| `carbon_diff` | 2293 | 2293 |
-| `carbon_format` | 593 | 593 |
-| `number` | 1108 | 1108 |
-| `php` | 1157 | 1157 |
-| `str_ascii` | 629 | 629 |
-| `str_case` | 1573 | 1573 |
-| `str_plural` | 2138 | 2138 |
-| `value` | 19 | 19 |
-| **Total** | 9510 | 9510 |
+| Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
+| --- | ---: | ---: | ---: |
+| `carbon_diff` | 2293 | 2293 | 2293 |
+| `carbon_format` | 593 | 593 | 593 |
+| `number` | 1108 | 1108 | 1108 |
+| `php` | 1157 | 1157 | 1157 |
+| `str_ascii` | 629 | 629 | 629 |
+| `str_case` | 1573 | 1573 | 1573 |
+| `str_plural` | 2138 | 2138 | 2138 |
+| `value` | 19 | 19 | 19 |
+| **Total** | 9510 | 9510 | 9510 |
 
 ## Strings
 
@@ -45,7 +45,8 @@ Counted from the checked-in fixtures on 2026-12-03 (UTC).
 ## Numbers
 
 - The English helpers cover the formatting and range APIs listed in [Numbers](numbers.md). Other locales, spellout, parsing with ICU, mutable locale and currency globals, and additional PHP `round` modes are outside the current scope.
-- Currency uses captured ICU 76.1 data. `IcuData::from_major` reports which tables are available. Installing ICU locally does not change the Rust table used. The pinned PHP 8.4 / ICU 72 fixture run is needed to verify that runtime.
+- Currency uses captured ICU data: ICU 72.1 by default (production), ICU 76.1 through `IcuData::Icu76`. `IcuData::from_major` reports which tables are available. Installing ICU locally does not change the Rust table used. On the checked-in cases, ICU 72.1 and 76.1 print identical `Number` output.
+- **PCRE2.** The production image's PHP bundles an older PCRE2 than Debian's PHP packages. Six `headline`/`ucsplit` cases with Unicode 16 letters differ between `php8.4-icu72` and the Debian runtimes; the core follows production.
 - Numeric `echo` follows PHP’s default `precision=14`. Non-numeric PHP casts and arbitrary CLI or app-level `precision` settings are outside this helper’s scope.
 - `Number::pairs` returns an error when the floating-point step cannot advance. Iterating such a range in PHP could fail to terminate.
 
