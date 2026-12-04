@@ -1,0 +1,21 @@
+<?php
+
+use Illuminate\Support\Number;
+
+return [
+    'spell' => static fn ($number, $after = null, $until = null, $locale = 'en') => Number::spell($number, $locale, $after, $until),
+    'spell_ordinal' => Number::spellOrdinal(...),
+    'ordinal' => Number::ordinal(...),
+    'parse' => Number::parse(...),
+    'parse_int' => Number::parseInt(...),
+    'parse_float' => Number::parseFloat(...),
+    'format' => Number::format(...),
+    'percentage' => Number::percentage(...),
+    'currency' => static fn ($number, $code, $locale, $precision = null, $default = 'USD') => Number::withLocale(
+        $locale,
+        static fn () => Number::withCurrency(
+            $default,
+            static fn () => [Number::defaultLocale(), Number::defaultCurrency(), Number::currency($number, $code, precision: $precision)],
+        ),
+    ),
+];
