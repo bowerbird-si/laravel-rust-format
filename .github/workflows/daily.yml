@@ -14,7 +14,7 @@ permissions:
 jobs:
   framework-head:
     name: adapter against laravel/rust-framework 0.x
-    runs-on: jog-4vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,11 +31,12 @@ jobs:
 
   upstream-php:
     name: fixtures against the newest Laravel 13 and Carbon 3
-    runs-on: jog-4vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     container:
       image: dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814
     steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: install-php-extensions intl @composer
       - name: Allow the newest 13.x / 3.x / 2.x releases
