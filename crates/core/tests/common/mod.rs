@@ -6,6 +6,7 @@
 
 #![allow(dead_code)]
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -282,23 +283,50 @@ pub fn expected_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/expected")
 }
 
-/// Loads every runtime's expected file for `group`.
+pub const RUNTIMES: [&str; 3] = ["php8.4-icu72", "php8.4-icu76", "php8.5-icu76"];
+
+fn read_fixture(file: &Path) -> Json {
+    let source = std::fs::read_to_string(file).unwrap_or_else(|error| {
+        panic!("{}: {error}. Run conformance/generate.sh <group> for local fixtures. Obtain php8.4-icu72 from the CI production-runtime artifact.", file.display())
+    });
+    serde_json::from_str(&source).unwrap_or_else(|error| panic!("{}: {error}", file.display()))
+}
+
+fn case_ids(json: &Json, file: &Path) -> BTreeSet<String> {
+    let mut ids = BTreeSet::new();
+    for case in json["cases"].as_array().expect("cases must be an array") {
+        let id = case["id"].as_str().expect("case id must be a string");
+        assert!(
+            ids.insert(id.to_owned()),
+            "{} contains duplicate case id {id}",
+            file.display()
+        );
+    }
+    ids
+}
+
+pub fn cases_root() -> PathBuf {
+    expected_root().with_file_name("cases")
+}
+
+/// Loads and validates every required runtime's expected file for `group`.
 pub fn load_group(group: &str) -> Vec<(String, Runtime, Vec<Case>)> {
+    let file = cases_root().join(format!("{group}.json"));
+    let required = case_ids(&read_fixture(&file), &file);
+    assert!(!required.is_empty(), "{} defines no cases", file.display());
     let mut sets = Vec::new();
-    let mut dirs: Vec<_> = std::fs::read_dir(expected_root())
-        .expect("conformance/expected exists")
-        .filter_map(|entry| entry.ok())
-        .filter(|entry| entry.path().is_dir())
-        .collect();
-    dirs.sort_by_key(|entry| entry.file_name());
-    for dir in dirs {
-        let name = dir.file_name().to_string_lossy().to_string();
-        let Some(runtime) = Runtime::parse(&name) else { continue };
-        let file = dir.path().join(format!("{group}.json"));
-        if !file.exists() {
-            continue;
-        }
-        let json: Json = serde_json::from_str(&std::fs::read_to_string(&file).expect("read")).expect("json");
+    for name in RUNTIMES {
+        let runtime = Runtime::parse(name).expect("configured runtime name");
+        let file = expected_root().join(name).join(format!("{group}.json"));
+        let json = read_fixture(&file);
+        let actual = case_ids(&json, &file);
+        assert!(
+            actual == required,
+            "{} has missing case IDs {:?} and extra case IDs {:?}. Regenerate with conformance/generate.sh {group}, or obtain php8.4-icu72 from the CI production-runtime artifact.",
+            file.display(),
+            required.difference(&actual).collect::<Vec<_>>(),
+            actual.difference(&required).collect::<Vec<_>>(),
+        );
         let cases = json["cases"]
             .as_array()
             .expect("cases")
@@ -314,12 +342,8 @@ pub fn load_group(group: &str) -> Vec<(String, Runtime, Vec<Case>)> {
                 out: V::from_json(&case["out"]),
             })
             .collect();
-        sets.push((name, runtime, cases));
+        sets.push((name.to_owned(), runtime, cases));
     }
-    assert!(
-        !sets.is_empty(),
-        "no expected files for group {group}; run conformance/generate.sh {group}"
-    );
     sets
 }
 

@@ -5,20 +5,28 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 /// An error from a formatting function.
 ///
-/// Where PHP throws (a `ValueError`, an `InvalidArgumentException`), the Rust function returns an
-/// `Err` with the matching [`ErrorKind`].
+/// The PHP value and string helpers preserve exception categories where their typed APIs
+/// can encounter the same failure.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
     kind: ErrorKind,
     message: String,
 }
 
-/// The kind of [`Error`], named after the PHP exception it stands for.
+/// The kind of [`Error`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ErrorKind {
-    /// PHP would throw a `ValueError` or an `InvalidArgumentException`.
+    /// An invalid argument or a PHP `ValueError` in the PHP value and string helpers.
     InvalidArgument,
+    /// PHP would throw a `TypeError`.
+    TypeError,
+    /// PHP would throw an `ArgumentCountError`.
+    ArgumentCountError,
+    /// PHP would throw a `JsonException`.
+    JsonException,
+    /// PHP would throw an `Error` when appending beyond its largest array index.
+    ArrayIndexOverflow,
     /// The input is valid in PHP but this crate does not support it (yet).
     Unsupported,
 }

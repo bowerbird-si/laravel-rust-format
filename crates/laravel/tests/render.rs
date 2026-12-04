@@ -30,8 +30,10 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
     let french_date = carbon::Locale::new("fr");
     let french_number = number::Locale::new("fr", number::IcuData::default()).unwrap();
     let core_output = [
-        php::number_format_with(1234.5, 2, ",", narrow_space),
-        php::echo(php::round(3.5, 0)),
+        php::number_format_with(1234.5, 2, ",", narrow_space).unwrap(),
+        "4.0".to_owned(),
+        "-0".to_owned(),
+        "1.0E+15".to_owned(),
         php::echo(PhpNumber::from_numeric_str(" 1e20 ").unwrap()),
         php::ucfirst("apple"),
         php::lcfirst("Apple"),
@@ -61,14 +63,15 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         number::abbreviate(999.5, 0),
         number::for_humans(1500, 1),
         number::ordinal(21),
-        carbon::format(&zoned, "Y-m-d H:i T e"),
-        carbon::to_iso8601_string(&offset),
-        carbon::to_iso_string(timestamp).unwrap(),
-        carbon::to_date_string(civil_date),
+        carbon::format(&zoned, "Y-m-d H:i T e").unwrap(),
+        carbon::to_iso8601_string(&offset).unwrap(),
+        carbon::to_iso_string(timestamp).unwrap().unwrap(),
+        carbon::to_date_string(civil_date).unwrap(),
         carbon::DiffForHumans::new()
             .parts(2)
             .join()
-            .apply(&zoned, carbon::Relative::To(&other)),
+            .apply(&zoned, carbon::Relative::To(&other))
+            .unwrap(),
         str::upper(markup),
         String::new(),
         String::new(),
@@ -114,10 +117,10 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
             .unwrap()
             .ordinal(21)
             .unwrap(),
-        carbon::iso_format_in(french_date, &zoned, "LLLL"),
-        carbon::translated_format_in(french_date, &zoned, "l j F"),
-        carbon::calendar_in(french_date, &zoned, &other),
-        carbon::diff_for_humans_in(french_date, &zoned, carbon::Relative::To(&other)),
+        carbon::iso_format_in(french_date, &zoned, "LLLL").unwrap(),
+        carbon::translated_format_in(french_date, &zoned, "l j F").unwrap(),
+        carbon::calendar_in(french_date, &zoned, &other).unwrap(),
+        carbon::diff_for_humans_in(french_date, &zoned, carbon::Relative::To(&other)).unwrap(),
         php::nl2br_with("<b>line</b>\nnext", false),
         String::from_utf8(php::str_pad_with("x", 4, "-", php::Pad::Both).unwrap()).unwrap(),
         String::from_utf8(php::wordwrap_with("one two", 4, " / ", false).unwrap()).unwrap(),
@@ -193,7 +196,7 @@ fn keeps_integer_and_float_inputs_distinct_and_coerces_php_numeric_strings() {
         assert_eq!(
             env.render_str("{{ input|number_format(2) }}", context! { input })
                 .unwrap(),
-            php::number_format(expected, 2)
+            php::number_format(expected, 2).unwrap()
         );
     }
 
@@ -203,7 +206,7 @@ fn keeps_integer_and_float_inputs_distinct_and_coerces_php_numeric_strings() {
             context! { min => i64::MIN, upper => -(i64::MIN as f64) }
         )
         .unwrap(),
-        "True|False|1.3"
+        "False|False|1.3"
     );
 }
 
@@ -218,7 +221,7 @@ fn preserves_the_zones_and_matches_timestamp_serialization() {
     let display = timestamp.in_tz("America/Los_Angeles").unwrap();
     assert_eq!(
         env.render_str(template, context! { input => timestamp }).unwrap(),
-        carbon::format(display, "Y-m-d H:i P e")
+        carbon::format(display, "Y-m-d H:i P e").unwrap()
     );
     for (input, zoned) in [
         (
@@ -233,7 +236,7 @@ fn preserves_the_zones_and_matches_timestamp_serialization() {
         let zoned: ZonedDateTime = zoned.parse().unwrap();
         assert_eq!(
             env.render_str(template, context! { input }).unwrap(),
-            carbon::format(zoned, "Y-m-d H:i P e"),
+            carbon::format(zoned, "Y-m-d H:i P e").unwrap(),
             "{input}"
         );
     }
@@ -254,7 +257,8 @@ fn accepts_carbon_keyword_options() {
                 .parts(3)
                 .join_with_last(" / ", " & ")
                 .absolute()
-                .apply(&then, relative()),
+                .apply(&then, relative())
+                .unwrap(),
         ),
         (
             "{{ then|diff_for_humans(now, parts=2, skip=['hour'], minimum_unit='minute', a_unit=true, round=true) }}",
@@ -264,7 +268,8 @@ fn accepts_carbon_keyword_options() {
                 .minimum_unit("minute")
                 .a_unit()
                 .round()
-                .apply(&then, relative()),
+                .apply(&then, relative())
+                .unwrap(),
         ),
         (
             "{{ then|diff_for_humans(now, options=16, ceil=true, floor=true, syntax='relative_to_now') }}",
@@ -273,7 +278,8 @@ fn accepts_carbon_keyword_options() {
                 .ceil()
                 .floor()
                 .syntax(carbon::DiffSyntax::RelativeToNow)
-                .apply(&then, relative()),
+                .apply(&then, relative())
+                .unwrap(),
         ),
     ];
     for (template, expected) in cases {
@@ -321,4 +327,15 @@ fn handles_absent_values_and_reports_invalid_operations() {
     }
     let unknown = env.render_str("{{ 1|number_format(unknown=3) }}", ()).unwrap_err();
     assert_eq!(unknown.kind(), ErrorKind::TooManyArguments);
+}
+
+#[test]
+fn rejects_extreme_template_padding_without_panicking() {
+    let env = environment(&FormattingConfig::default());
+    for name in ["str_pad_left", "str_pad_right", "str_pad_both", "php_str_pad"] {
+        let template = format!("{{{{ '猫'|{name}(length) }}}}");
+        let error = env.render_str(&template, context! { length => i64::MAX }).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidOperation);
+        assert!(error.to_string().contains("output too large"), "{error}");
+    }
 }

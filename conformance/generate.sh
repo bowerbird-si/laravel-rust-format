@@ -4,7 +4,7 @@
 #   conformance/generate.sh [group ...]            every local runtime (php8.4, php8.5 on PATH)
 #   RUNTIMES=icu72 conformance/generate.sh [group]  the production runtime, in its pinned image
 #
-# The normative runtime is Nomad Watch production: PHP 8.4 with ICU 72 (the
+# The normative reference runtime is PHP 8.4 with ICU 72 (the
 # dunglas/frankenphp Bookworm image below). Local Debian 13 PHP builds link ICU 76.
 set -euo pipefail
 cd "$(dirname "$0")/php"

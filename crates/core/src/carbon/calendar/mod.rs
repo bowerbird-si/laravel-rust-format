@@ -97,17 +97,17 @@ pub enum CalendarUnit {
 const MICROS_PER_SECOND: i64 = 1_000_000;
 const MICROS_PER_DAY: i64 = 86_400 * MICROS_PER_SECOND;
 
-fn date_input(input: impl CarbonInput) -> ZonedDateTime {
-    let zoned = input.to_zoned_datetime();
+fn date_input(input: impl CarbonInput) -> Result<ZonedDateTime> {
+    let zoned = input.to_zoned_datetime()?;
     let nanos = zoned.timestamp().as_nanosecond();
     if nanos % 1_000 == 0 {
-        return zoned;
+        return Ok(zoned);
     }
     // Floor on the timestamp scale, including dates before the epoch.
-    match Timestamp::from_nanosecond(nanos.div_euclid(1_000) * 1_000) {
+    Ok(match Timestamp::from_nanosecond(nanos.div_euclid(1_000) * 1_000) {
         Ok(timestamp) => timestamp.to_zoned_datetime(zoned.time_zone().clone()),
         Err(_) => zoned,
-    }
+    })
 }
 
 fn jiff_error(error: jiff::Error) -> Error {
@@ -169,7 +169,7 @@ fn normalize_date(year: i64, month: i64, day: i64) -> Result<Date> {
 /// assert_eq!(set_date(date(2024, 1, 1), 2024, 2, 30).unwrap().date(), date(2024, 3, 1));
 /// ```
 pub fn set_date(date: impl CarbonInput, year: i64, month: i64, day: i64) -> Result<ZonedDateTime> {
-    let date = date_input(date);
+    let date = date_input(date)?;
     resolve_wall(&date, on_date(normalize_date(year, month, day)?, date.time()))
 }
 
@@ -188,7 +188,7 @@ pub fn set_time(
     second: i64,
     microsecond: i64,
 ) -> Result<ZonedDateTime> {
-    let date = date_input(date);
+    let date = date_input(date)?;
     let micros = ((i128::from(hour) * 60 + i128::from(minute)) * 60 + i128::from(second))
         * i128::from(MICROS_PER_SECOND)
         + i128::from(microsecond);
@@ -207,7 +207,7 @@ pub fn set_time(
 /// assert_eq!(set_iso_date(date(2024, 6, 1), 2020, 53, 5).unwrap().date(), date(2021, 1, 1));
 /// ```
 pub fn set_iso_date(date: impl CarbonInput, year: i64, week: i64, day: i64) -> Result<ZonedDateTime> {
-    let date = date_input(date);
+    let date = date_input(date)?;
     let jan4 = normalize_date(year, 1, 4)?;
     let offset = (i128::from(week) - 1) * 7 + i128::from(day) - i128::from(jan4.weekday().to_monday_one_offset());
     let offset = i64::try_from(offset).map_err(|_| invalid_date())?;
@@ -220,10 +220,10 @@ pub fn set_iso_date(date: impl CarbonInput, year: i64, week: i64, day: i64) -> R
 /// use jiff::{civil::date, tz::TimeZone};
 /// use laravel_rust_format_core::carbon::set_timezone;
 /// let ny = TimeZone::get("America/New_York").unwrap();
-/// assert_eq!(set_timezone(date(2024, 1, 1), ny).date(), date(2023, 12, 31));
+/// assert_eq!(set_timezone(date(2024, 1, 1), ny).unwrap().date(), date(2023, 12, 31));
 /// ```
-pub fn set_timezone(date: impl CarbonInput, zone: TimeZone) -> ZonedDateTime {
-    date_input(date).with_time_zone(zone)
+pub fn set_timezone(date: impl CarbonInput, zone: TimeZone) -> Result<ZonedDateTime> {
+    Ok(date_input(date)?.with_time_zone(zone))
 }
 
 /// Carbon's `copy()`. Returns an owned Jiff value. Calendar functions leave their inputs unchanged.
@@ -232,8 +232,8 @@ pub fn set_timezone(date: impl CarbonInput, zone: TimeZone) -> ZonedDateTime {
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::copy;
 /// let input = date(2024, 1, 1);
-/// assert_eq!(copy(&input).date(), input);
+/// assert_eq!(copy(&input).unwrap().date(), input);
 /// ```
-pub fn copy(date: impl CarbonInput) -> ZonedDateTime {
+pub fn copy(date: impl CarbonInput) -> Result<ZonedDateTime> {
     date_input(date)
 }

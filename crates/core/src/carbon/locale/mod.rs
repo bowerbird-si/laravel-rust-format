@@ -20,7 +20,9 @@ mod data_all;
 use jiff::ZonedDateTime;
 
 use super::diff::Unit;
-use super::{CarbonInput, DiffForHumans, DiffSyntax, Relative, diff_for_humans, format};
+use super::format::format_zoned;
+use super::{CarbonInput, DiffForHumans, DiffSyntax, Relative, diff_for_humans};
+use crate::Result;
 
 /// An installed Carbon translation, equivalent to selecting `$date->locale($code)`.
 ///
@@ -382,9 +384,9 @@ fn ukrainian_genitive(text: &str) -> bool {
 /// ```
 /// use laravel_rust_format_core::carbon::iso_format;
 /// let date = jiff::civil::date(2024, 2, 29).at(14, 30, 0, 0);
-/// assert_eq!(iso_format(date, "dddd, MMMM Do [at] LT"), "Thursday, February 29th at 2:30 PM");
+/// assert_eq!(iso_format(date, "dddd, MMMM Do [at] LT").unwrap(), "Thursday, February 29th at 2:30 PM");
 /// ```
-pub fn iso_format(date: impl CarbonInput, pattern: &str) -> String {
+pub fn iso_format(date: impl CarbonInput, pattern: &str) -> Result<String> {
     iso_format_in(Locale::default(), date, pattern)
 }
 
@@ -395,10 +397,10 @@ pub fn iso_format(date: impl CarbonInput, pattern: &str) -> String {
 /// ```
 /// use laravel_rust_format_core::carbon::{Locale, iso_format_in};
 /// let date = jiff::civil::date(2024, 2, 29);
-/// assert_eq!(iso_format_in(Locale::new("pl"), date, "D MMMM YYYY"), "29 lutego 2024");
+/// assert_eq!(iso_format_in(Locale::new("pl"), date, "D MMMM YYYY").unwrap(), "29 lutego 2024");
 /// ```
-pub fn iso_format_in(locale: Locale, date: impl CarbonInput, pattern: &str) -> String {
-    render_iso(locale.data(), &date.to_zoned_datetime(), pattern, pattern)
+pub fn iso_format_in(locale: Locale, date: impl CarbonInput, pattern: &str) -> Result<String> {
+    Ok(render_iso(locale.data(), &date.to_zoned_datetime()?, pattern, pattern))
 }
 
 const MACROS: [&str; 10] = ["LT", "LTS", "L", "LL", "LLL", "LLLL", "l", "ll", "lll", "llll"];
@@ -513,7 +515,7 @@ fn render_token(locale: &LocaleData, date: &ZonedDateTime, token: &str, context:
         "Om" => alt(i32::from(date.minute())),
         "Os" => alt(i32::from(date.second())),
         "Y" => year.to_string(),
-        "YY" => format(date, "y"),
+        "YY" => format_zoned(date, "y"),
         "YYYY" | "YYYYY" => signed_pad(year, token.len()),
         "YYYYYY" => format!("{}{}", if year < 0 { "" } else { "+" }, signed_pad(year, 6)),
         "Q" => quarter.to_string(),
@@ -550,29 +552,29 @@ fn render_token(locale: &LocaleData, date: &ZonedDateTime, token: &str, context:
                 .1
                 .to_string()
         }
-        "H" => format(date, "G"),
-        "HH" => format(date, "H"),
-        "h" => format(date, "g"),
-        "hh" => format(date, "h"),
-        "hmm" => format(date, "gi"),
-        "hmmss" => format(date, "gis"),
-        "Hmm" => format(date, "Gi"),
-        "Hmmss" => format(date, "Gis"),
+        "H" => format_zoned(date, "G"),
+        "HH" => format_zoned(date, "H"),
+        "h" => format_zoned(date, "g"),
+        "hh" => format_zoned(date, "h"),
+        "hmm" => format_zoned(date, "gi"),
+        "hmmss" => format_zoned(date, "gis"),
+        "Hmm" => format_zoned(date, "Gi"),
+        "Hmmss" => format_zoned(date, "Gis"),
         "k" | "kk" => signed_pad(if hour == 0 { 24 } else { hour }, token.len()),
         "m" => date.minute().to_string(),
-        "mm" => format(date, "i"),
+        "mm" => format_zoned(date, "i"),
         "s" => date.second().to_string(),
-        "ss" => format(date, "s"),
-        "Z" => format(date, "P"),
-        "ZZ" => format(date, "O"),
-        "z" => format(date, "T"),
-        "zz" => format(date, "e"),
+        "ss" => format_zoned(date, "s"),
+        "Z" => format_zoned(date, "P"),
+        "ZZ" => format_zoned(date, "O"),
+        "z" => format_zoned(date, "T"),
+        "zz" => format_zoned(date, "e"),
         "x" => {
             let seconds = date.timestamp().as_second() - i64::from(date.timestamp().subsec_nanosecond() < 0);
             let micros = seconds as f64 * 1_000_000.0 + f64::from(date.subsec_nanosecond() / 1000);
             crate::php::echo(crate::php::round(micros / 1000.0, 0))
         }
-        "X" => format(date, "U"),
+        "X" => format_zoned(date, "U"),
         _ => match token.as_bytes()[0] {
             b'S' => format!("{:06}000", date.subsec_nanosecond() / 1000)[..token.len()].to_owned(),
             b'g' | b'G' => {
@@ -670,9 +672,9 @@ fn alternate_number(locale: &LocaleData, mut number: i32) -> String {
 /// ```
 /// use laravel_rust_format_core::carbon::translated_format;
 /// let date = jiff::civil::date(2024, 2, 29);
-/// assert_eq!(translated_format(date, "l, jS F Y"), "Thursday, 29th February 2024");
+/// assert_eq!(translated_format(date, "l, jS F Y").unwrap(), "Thursday, 29th February 2024");
 /// ```
-pub fn translated_format(date: impl CarbonInput, pattern: &str) -> String {
+pub fn translated_format(date: impl CarbonInput, pattern: &str) -> Result<String> {
     translated_format_in(Locale::default(), date, pattern)
 }
 
@@ -683,11 +685,11 @@ pub fn translated_format(date: impl CarbonInput, pattern: &str) -> String {
 ///
 /// ```
 /// use laravel_rust_format_core::carbon::{Locale, translated_format_in};
-/// assert_eq!(translated_format_in(Locale::new("ru"), jiff::civil::date(2024, 5, 1), "j F"),
+/// assert_eq!(translated_format_in(Locale::new("ru"), jiff::civil::date(2024, 5, 1), "j F").unwrap(),
 ///     "1 мая");
 /// ```
-pub fn translated_format_in(locale: Locale, date: impl CarbonInput, pattern: &str) -> String {
-    let date = date.to_zoned_datetime();
+pub fn translated_format_in(locale: Locale, date: impl CarbonInput, pattern: &str) -> Result<String> {
+    let date = date.to_zoned_datetime()?;
     let locale = locale.data();
     let mut iso = String::new();
     let mut context = String::new();
@@ -719,7 +721,7 @@ pub fn translated_format_in(locale: Locale, date: impl CarbonInput, pattern: &st
             _ => {
                 if let Some(replacement) = translated_context(letter) {
                     iso.push('[');
-                    iso.push_str(&format(&date, letter.encode_utf8(&mut [0; 4])));
+                    iso.push_str(&format_zoned(&date, letter.encode_utf8(&mut [0; 4])));
                     iso.push(']');
                     context.push_str(replacement);
                 } else {
@@ -736,7 +738,7 @@ pub fn translated_format_in(locale: Locale, date: impl CarbonInput, pattern: &st
         iso.push_str(translated);
         context.push_str(translated);
     }
-    render_iso(locale, &date, &iso, &context)
+    Ok(render_iso(locale, &date, &iso, &context))
 }
 
 fn translated_context(letter: char) -> Option<&'static str> {
@@ -768,9 +770,9 @@ fn translated_context(letter: char) -> Option<&'static str> {
 /// ```
 /// use laravel_rust_format_core::carbon::calendar;
 /// let day = jiff::civil::date(2024, 2, 29);
-/// assert_eq!(calendar(day.at(14, 30, 0, 0), day), "Today at 2:30 PM");
+/// assert_eq!(calendar(day.at(14, 30, 0, 0), day).unwrap(), "Today at 2:30 PM");
 /// ```
-pub fn calendar(date: impl CarbonInput, reference: impl CarbonInput) -> String {
+pub fn calendar(date: impl CarbonInput, reference: impl CarbonInput) -> Result<String> {
     calendar_in(Locale::default(), date, reference)
 }
 
@@ -780,12 +782,12 @@ pub fn calendar(date: impl CarbonInput, reference: impl CarbonInput) -> String {
 /// use laravel_rust_format_core::carbon::{Locale, calendar_in};
 /// let today = jiff::civil::date(2024, 2, 29);
 /// let tomorrow = jiff::civil::date(2024, 3, 1).at(14, 30, 0, 0);
-/// assert_eq!(calendar_in(Locale::new("fr"), tomorrow, today), "Demain à 14:30");
+/// assert_eq!(calendar_in(Locale::new("fr"), tomorrow, today).unwrap(), "Demain à 14:30");
 /// ```
-pub fn calendar_in(locale: Locale, date: impl CarbonInput, reference: impl CarbonInput) -> String {
+pub fn calendar_in(locale: Locale, date: impl CarbonInput, reference: impl CarbonInput) -> Result<String> {
     let locale = locale.data();
-    let date = date.to_zoned_datetime();
-    let reference = reference.to_zoned_datetime().with_time_zone(date.time_zone().clone());
+    let date = date.to_zoned_datetime()?;
+    let reference = reference.to_zoned_datetime()?.with_time_zone(date.time_zone().clone());
     let index = calendar_index(&date, &reference);
     let calendar = &locale.calendar[index];
     let weekday = date.weekday().to_sunday_zero_offset() as usize;
@@ -802,7 +804,7 @@ pub fn calendar_in(locale: Locale, date: impl CarbonInput, reference: impl Carbo
             patterns[weekday * 2 + usize::from(different)]
         }
     };
-    render_iso(locale, &date, pattern, pattern)
+    Ok(render_iso(locale, &date, pattern, pattern))
 }
 
 fn calendar_index(date: &ZonedDateTime, reference: &ZonedDateTime) -> usize {
@@ -854,14 +856,14 @@ fn calendar_index(date: &ZonedDateTime, reference: &ZonedDateTime) -> usize {
 /// use laravel_rust_format_core::carbon::{Locale, Relative, diff_for_humans_in};
 /// let now = "2024-02-29T14:30:00+00:00[UTC]".parse().unwrap();
 /// let earlier = jiff::civil::date(2024, 2, 29).at(12, 30, 0, 0);
-/// assert_eq!(diff_for_humans_in(Locale::new("fr"), earlier, Relative::Now(now)), "il y a 2 heures");
+/// assert_eq!(diff_for_humans_in(Locale::new("fr"), earlier, Relative::Now(now)).unwrap(), "il y a 2 heures");
 /// ```
-pub fn diff_for_humans_in(locale: Locale, date: impl CarbonInput, relative: Relative<'_>) -> String {
+pub fn diff_for_humans_in(locale: Locale, date: impl CarbonInput, relative: Relative<'_>) -> Result<String> {
     if locale == Locale::default() {
         return diff_for_humans(date, relative);
     }
 
-    let difference = DiffForHumans::new().difference(date, relative);
+    let difference = DiffForHumans::new().difference(date, relative)?;
     let direction = match (difference.syntax, difference.future) {
         (DiffSyntax::RelativeToNow, false) => 0,
         (DiffSyntax::RelativeToNow, true) => 1,
@@ -880,7 +882,8 @@ pub fn diff_for_humans_in(locale: Locale, date: impl CarbonInput, relative: Rela
         Unit::Second => 6,
         _ => unreachable!("the default minimum unit is seconds"),
     };
-    locale.data().relative[direction][unit].render(i32::try_from(count).expect("a single interval count fits in i32"))
+    Ok(locale.data().relative[direction][unit]
+        .render(i32::try_from(count).expect("a single interval count fits in i32")))
 }
 
 #[cfg(all(test, feature = "carbon-locale-all"))]

@@ -24,6 +24,6 @@ fn carbon_locale_matches_php() {
             },
             _ => return unknown(case),
         };
-        Ok(V::Str(result))
+        result.map(V::Str).map_err(|error| error.to_string())
     });
 }

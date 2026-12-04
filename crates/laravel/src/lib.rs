@@ -39,7 +39,7 @@
 //! | Filter or function | Arguments | PHP or Laravel equivalent | Example → output |
 //! | --- | --- | --- | --- |
 //! | `number_format` | `decimals=0, dec_point=".", thousands_sep=","` | `number_format()` | `1234.5 \| number_format(2)` → `1,234.50` |
-//! | `php_round` | `precision=0` | `round()`, half away from zero | `3.5 \| php_round` → `4` |
+//! | `php_round` | `precision=0` | `round()`, half away from zero | `3.5 \| php_round \| php_echo` → `4` |
 //! | `php_echo` | | `echo $number` | `1.0e20 \| php_echo` → `1.0E+20` |
 //! | `ucfirst` | | `ucfirst()` | `"apple" \| ucfirst` → `Apple` |
 //! | `php_lcfirst` | | `lcfirst()` | `"Apple" \| php_lcfirst` → `apple` |
@@ -108,8 +108,7 @@
 //!
 //! When both precisions are supplied, `max_precision` wins and removes trailing zeros.
 //! For `str_slug`, explicitly passing `language=none` disables transliteration.
-//! `php_round` returns a template integer when the rounded value is whole and fits in an
-//! `i64`. Use `php_echo` to print a float with PHP's number-to-string rules.
+//! `php_round` returns a float. Use `php_echo` to print it with PHP's number-to-string rules.
 //!
 //! ## Relative dates
 //!

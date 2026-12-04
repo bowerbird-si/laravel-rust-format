@@ -3,7 +3,7 @@ use laravel_rust_format_core::{
     php::{AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpValue},
 };
 
-use super::{Case, Outcome, V};
+use super::{Outcome, V};
 
 pub fn input(value: &V) -> PhpValue {
     match value {
@@ -62,21 +62,20 @@ pub fn output(value: &PhpValue) -> V {
     }
 }
 
-pub fn error_kind(result: laravel_rust_format_core::Result<V>, case: &Case, php_classes: &[&str]) -> Outcome {
+pub fn php_outcome(result: laravel_rust_format_core::Result<V>) -> Outcome {
     match result {
         Ok(value) => Ok(value),
         Err(error) => {
-            // The public Rust API groups these PHP exceptions into one error kind.
-            let V::Error { class, .. } = &case.out else {
-                return Err(error.to_string());
+            let class = match error.kind() {
+                ErrorKind::InvalidArgument => "ValueError",
+                ErrorKind::TypeError => "TypeError",
+                ErrorKind::ArgumentCountError => "ArgumentCountError",
+                ErrorKind::JsonException => "JsonException",
+                ErrorKind::ArrayIndexOverflow => "Error",
+                _ => return Err(error.to_string()),
             };
-            assert!(
-                php_classes.contains(&class.as_str()),
-                "unexpected PHP error class {class}"
-            );
-            assert_eq!(error.kind(), ErrorKind::InvalidArgument);
             Ok(V::Error {
-                class: class.clone(),
+                class: class.into(),
                 message: error.to_string(),
             })
         }

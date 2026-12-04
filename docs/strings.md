@@ -118,6 +118,8 @@ assert_eq!(to_base64("é"), "w6k=");
 
 Replacement lists are ordered. Each search term sees the preceding replacements. `replace_array` handles separate replacements for individual occurrences of one term, while `swap` selects the longest matching term at each position and emits replacement text directly. For a PHP array of subject strings, apply the scalar function to each value and retain the array's keys in the caller.
 
+Padding, repetition, masking and word wrapping return `Result` and report output lengths that cannot be allocated.
+
 Default trimming includes Laravel's invisible characters. A supplied charlist uses PHP's byte rules and supports ranges such as `a..z`. The `_with` trim functions take byte slices because a charlist can remove part of a UTF-8 encoding. Base64 decoding also returns bytes.
 
 ## Regex, Markdown and identifiers

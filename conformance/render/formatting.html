@@ -1,6 +1,8 @@
 <ul>
   <li>{{ 1234.5|number_format(decimals=2, dec_point=",", thousands_sep=narrow_space) }}</li>
   <li>{{ 3.5|php_round }}</li>
+  <li>{{ (-0.4)|php_round|php_echo }}</li>
+  <li>{{ 1e15|php_round|php_echo }}</li>
   <li>{{ " 1e20 "|php_echo }}</li>
   <li>{{ "apple"|ucfirst }}</li>
   <li>{{ "Apple"|php_lcfirst }}</li>

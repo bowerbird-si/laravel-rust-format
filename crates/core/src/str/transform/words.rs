@@ -42,10 +42,10 @@ pub fn word_count_with(value: &str, characters: &[u8]) -> usize {
 ///
 /// ```
 /// use laravel_rust_format_core::str::word_wrap;
-/// assert_eq!(word_wrap(&format!("{} end", "x".repeat(75))), format!("{}\nend", "x".repeat(75)));
+/// assert_eq!(word_wrap(&format!("{} end", "x".repeat(75))).unwrap(), format!("{}\nend", "x".repeat(75)));
 /// ```
-pub fn word_wrap(value: &str) -> String {
-    word_wrap_with(value, 75, "\n", false).expect("valid default width and break")
+pub fn word_wrap(value: &str) -> Result<String> {
+    word_wrap_with(value, 75, "\n", false)
 }
 
 /// Wraps text as in Laravel's `Str::wordWrap($string, $characters, $break, $cutLongWords)`.
@@ -71,18 +71,21 @@ pub fn word_wrap_with(value: &str, width: i64, line_break: &str, cut_long_words:
         ));
     }
     if value.bytes().all(portable_ascii_byte) {
-        return Ok(wrap_ascii(value, width, line_break, cut_long_words));
+        return wrap_ascii(value, width, line_break, cut_long_words);
     }
 
     // Mirror Laravel's one-byte placeholders, including for literal SUB bytes.
     // NUL runs are used for break markers so arbitrary user breaks cannot match
     // part of the skeleton or act as placeholders during reconstruction.
-    let mut skeleton = String::with_capacity(value.len());
+    let too_large = || Error::invalid_argument("wordwrap(): output too large");
+    let mut skeleton = String::new();
+    skeleton.try_reserve_exact(value.len()).map_err(|_| too_large())?;
     let mut replaced = Vec::new();
     let mut nul_run = 0;
     let mut longest_nul_run = 0;
     for character in value.chars() {
         if !character.is_ascii() || character == '\x1a' {
+            replaced.try_reserve(1).map_err(|_| too_large())?;
             replaced.push(character);
             skeleton.push('\x1a');
         } else {
@@ -95,10 +98,18 @@ pub fn word_wrap_with(value: &str, width: i64, line_break: &str, cut_long_words:
             nul_run = 0;
         }
     }
-    let token = "\0".repeat(longest_nul_run + 1);
-    let wrapped = wrap_ascii(&skeleton, width, &token, cut_long_words);
+    let token = crate::php::str_repeat("\0", longest_nul_run + 1)?;
+    let wrapped = wrap_ascii(&skeleton, width, &token, cut_long_words)?;
     let mut replaced = replaced.into_iter();
-    let mut output = String::with_capacity(value.len());
+    let breaks = wrapped.matches(&token).count();
+    let capacity = wrapped.len() - breaks * token.len();
+    let capacity = breaks
+        .checked_mul(line_break.len())
+        .and_then(|bytes| bytes.checked_add(capacity))
+        .and_then(|bytes| bytes.checked_add(value.len() - skeleton.len()))
+        .ok_or_else(too_large)?;
+    let mut output = String::new();
+    output.try_reserve_exact(capacity).map_err(|_| too_large())?;
     for (index, segment) in wrapped.split(&token).enumerate() {
         if index != 0 {
             output.push_str(line_break);
@@ -133,15 +144,22 @@ fn starts_with_break(value: &[u8], line_break: &[u8]) -> bool {
     true
 }
 
-fn wrap_ascii(value: &str, width: i64, line_break: &str, cut_long_words: bool) -> String {
-    let mut output = String::with_capacity(value.len());
+fn wrap_ascii(value: &str, width: i64, line_break: &str, cut_long_words: bool) -> Result<String> {
+    let mut output = String::new();
+    let mut append = |chunk: &str| {
+        output
+            .try_reserve(chunk.len())
+            .map_err(|_| Error::invalid_argument("wordwrap(): output too large"))?;
+        output.push_str(chunk);
+        Ok::<(), Error>(())
+    };
     let mut start = 0;
     let mut offset = 0;
     let mut last_space = None;
     while let Some(&byte) = value.as_bytes().get(offset) {
         if starts_with_break(&value.as_bytes()[offset..], line_break.as_bytes()) {
             offset += line_break.len();
-            output.push_str(&value[start..offset]);
+            append(&value[start..offset])?;
             start = offset;
             last_space = None;
             continue;
@@ -150,8 +168,8 @@ fn wrap_ascii(value: &str, width: i64, line_break: &str, cut_long_words: bool) -
         let column = (offset - start) as i64;
         if byte == b' ' {
             if column >= width {
-                output.push_str(&value[start..offset]);
-                output.push_str(line_break);
+                append(&value[start..offset])?;
+                append(line_break)?;
                 start = offset + 1;
                 last_space = None;
             } else {
@@ -159,19 +177,19 @@ fn wrap_ascii(value: &str, width: i64, line_break: &str, cut_long_words: bool) -
             }
         } else if column >= width {
             if let Some(space_offset) = last_space.take().filter(|&offset| offset > start) {
-                output.push_str(&value[start..space_offset]);
-                output.push_str(line_break);
+                append(&value[start..space_offset])?;
+                append(line_break)?;
                 start = space_offset + 1;
             } else if cut_long_words {
-                output.push_str(&value[start..offset]);
-                output.push_str(line_break);
+                append(&value[start..offset])?;
+                append(line_break)?;
                 start = offset;
             }
         }
         offset += 1;
     }
-    output.push_str(&value[start..]);
-    output
+    append(&value[start..])?;
+    Ok(output)
 }
 
 pub(super) fn portable_ascii_byte(byte: u8) -> bool {

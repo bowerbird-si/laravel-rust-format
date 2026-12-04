@@ -9,7 +9,7 @@ Use `laravel_rust_format_core::carbon` for PHP date letters and Carbon’s Engli
 | `jiff::civil::DateTime` | Wall time interpreted in UTC |
 | `jiff::civil::Date` | Midnight UTC on that date |
 
-These types also work by reference. Use a named zone when you need its name, its abbreviation or its daylight-saving rules.
+These types also work by reference. `CarbonInput::to_zoned_datetime` returns a `Result`. Jiff’s timestamp range is narrower than its civil range, so a civil date or time outside the UTC timestamp range returns an error. Formatting, comparisons, calendar properties and relative-time helpers propagate that error. Use a named zone when you need its name, its abbreviation or its daylight-saving rules.
 
 ## PHP date letters
 
@@ -19,8 +19,8 @@ Pass the PHP pattern directly to `carbon::format(date, pattern)`. PHP patterns u
 use jiff::civil::date;
 use laravel_rust_format_core::carbon;
 
-assert_eq!(carbon::format(date(2027, 1, 1), r"o-\WW"), "2026-W53");
-assert_eq!(carbon::format(date(2026, 12, 3), "l jS F"), "Thursday 3rd December");
+assert_eq!(carbon::format(date(2027, 1, 1), r"o-\WW").unwrap(), "2026-W53");
+assert_eq!(carbon::format(date(2026, 12, 3), "l jS F").unwrap(), "Thursday 3rd December");
 ```
 
 The example values below use `2026-12-03T14:30:07.123456+01:00[Europe/Amsterdam]`.
@@ -71,7 +71,7 @@ The example values below use `2026-12-03T14:30:07.123456+01:00[Europe/Amsterdam]
 
 ## Carbon string conversions
 
-The helpers below use the same Amsterdam input. All return `String` except `to_iso_string`, which returns `None` for local year zero. `to_iso_string` converts to UTC. The other helpers keep the input zone.
+The helpers below use the same Amsterdam input. They return `Result<String>`. The exception is `to_iso_string`, which returns `Result<Option<String>>` and uses `Ok(None)` for local year zero. `to_iso_string` converts to UTC. The other helpers keep the input zone.
 
 | Carbon method | Rust helper | Output |
 | --- | --- | --- |
@@ -99,10 +99,10 @@ use laravel_rust_format_core::carbon::{DiffForHumans, Relative, diff_for_humans}
 
 let now: jiff::ZonedDateTime = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
 let date = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
-assert_eq!(diff_for_humans(date, Relative::To(&now)), "2 hours before");
-assert_eq!(diff_for_humans(date, Relative::Now(now.clone())), "2 hours ago");
+assert_eq!(diff_for_humans(date, Relative::To(&now)).unwrap(), "2 hours before");
+assert_eq!(diff_for_humans(date, Relative::Now(now.clone())).unwrap(), "2 hours ago");
 assert_eq!(
-    DiffForHumans::new().parts(2).join().apply(date, Relative::Now(now)),
+    DiffForHumans::new().parts(2).join().apply(date, Relative::Now(now)).unwrap(),
     "2 hours and 30 minutes ago",
 );
 ```
@@ -196,13 +196,13 @@ let time = day.at(14, 30, 0, 0);
 let french = Locale::new("fr");
 let russian = Locale::new("ru");
 
-assert_eq!(iso_format(time, "dddd, MMMM Do [at] LT"), "Thursday, February 29th at 2:30 PM");
-assert_eq!(translated_format_in(russian, day, "j F"), "29 февраля");
-assert_eq!(calendar_in(french, time, day), "Aujourd’hui à 14:30");
+assert_eq!(iso_format(time, "dddd, MMMM Do [at] LT").unwrap(), "Thursday, February 29th at 2:30 PM");
+assert_eq!(translated_format_in(russian, day, "j F").unwrap(), "29 февраля");
+assert_eq!(calendar_in(french, time, day).unwrap(), "Aujourd’hui à 14:30");
 
 let now = "2024-02-29T14:30:00+00:00[UTC]".parse().unwrap();
 let earlier = day.at(12, 30, 0, 0);
-assert_eq!(diff_for_humans_in(french, earlier, Relative::Now(now)), "il y a 2 heures");
+assert_eq!(diff_for_humans_in(french, earlier, Relative::Now(now)).unwrap(), "il y a 2 heures");
 ```
 
 Month and weekday forms can depend on the full format. For example, Polish `MMMM` yields

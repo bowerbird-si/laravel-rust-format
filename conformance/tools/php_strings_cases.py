@@ -111,6 +111,17 @@ for start in range(0, len(names), 120):
     add("html_entity_decode", entities, 51)
     add("htmlspecialchars", entities, 51, "UTF-8", False)
 
+# Numeric references use different validity rules from literal characters.
+for document, flags in [("html401", 0), ("xml1", 16), ("xhtml", 32), ("html5", 48)]:
+    for label, text in [
+        ("controls", "&#0; &#1; &#9; &#10; &#12; &#13; &#31; &#127; &#128; &#159; &#160;"),
+        ("noncharacters", "&#xFDD0; &#xFDEF; &#xFFFD; &#xFFFE; &#xFFFF; &#x1FFFF; &#x10FFFF;"),
+        ("surrogates", "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;"),
+        ("out-of-range", "&#1114112; &#x110000; &#9999999999;"),
+    ]:
+        add("htmlspecialchars", text, flags | 3 | 128, "UTF-8", False,
+            name=f"htmlspecialchars-disallowed-{document}-{label}")
+
 for text in [
     "<B a=\"x>y\">ok</B>", "<br/>hi<br />", "<p\0>x</p>", "before< after>after",
     "<p hi <p>text>done", "<p<q>x>y", "<<<p>>>x", "a<!-- <> -->b",

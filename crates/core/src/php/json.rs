@@ -58,7 +58,7 @@ impl BitOrAssign for JsonFlags {
 /// PHP's `json_encode($value, $flags, 512)`, with default `serialize_precision=-1`.
 ///
 /// PHP arrays serialize as lists only when the keys in order are `0, 1, …`. Nonfinite floats
-/// and arrays nested beyond depth 512 return [`crate::ErrorKind::InvalidArgument`].
+/// and arrays nested beyond depth 512 return [`crate::ErrorKind::JsonException`].
 ///
 /// ```
 /// use laravel_rust_format_core::php::{JsonFlags, json_encode};
@@ -88,7 +88,10 @@ impl Encoder {
             PhpKind::Int(value) => write!(self.out, "{value}").expect("write to string"),
             PhpKind::Float(value) => {
                 if !value.is_finite() {
-                    return Err(Error::invalid_argument("PHP json_encode cannot encode INF or NAN"));
+                    return Err(Error::new(
+                        crate::ErrorKind::JsonException,
+                        "PHP json_encode cannot encode INF or NAN",
+                    ));
                 }
                 let text = general(value, None, 'e');
                 self.out.push_str(&text);
@@ -104,7 +107,10 @@ impl Encoder {
 
     fn array(&mut self, value: &(impl AsPhpValue + ?Sized), len: usize, depth: usize) -> Result<()> {
         if depth == 512 {
-            return Err(Error::invalid_argument("PHP json_encode exceeded depth 512"));
+            return Err(Error::new(
+                crate::ErrorKind::JsonException,
+                "PHP json_encode exceeded depth 512",
+            ));
         }
         let list = value
             .entries()

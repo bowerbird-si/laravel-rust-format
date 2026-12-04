@@ -7,9 +7,9 @@ Import `laravel_rust_format_core::php` for PHP core behavior. Use [`str`](string
 ```rust
 use laravel_rust_format_core::php;
 
-assert_eq!(php::number_format(1.005, 2), "1.01");
-assert_eq!(php::number_format(1234.5, -2), "1,200");
-assert_eq!(php::number_format_with(1234.5, 2, ",", "\u{202f}"), "1\u{202f}234,50");
+assert_eq!(php::number_format(1.005, 2).unwrap(), "1.01");
+assert_eq!(php::number_format(1234.5, -2).unwrap(), "1,200");
+assert_eq!(php::number_format_with(1234.5, 2, ",", "\u{202f}").unwrap(), "1\u{202f}234,50");
 assert_eq!(php::round(1.005, 2), 1.01);
 assert_eq!(php::round(-0.4, 0).to_bits(), (-0.0_f64).to_bits());
 assert_eq!(php::echo(0.1 + 0.2), "0.3");
@@ -18,8 +18,8 @@ assert_eq!(php::echo(1e14), "1.0E+14");
 
 | PHP call | Rust API | Return and behavior |
 | --- | --- | --- |
-| `number_format($n, $decimals)` | `php::number_format(n, decimals)` | String. Ties round away from zero. Negative precision rounds to the left of the decimal point. |
-| `number_format($n, $decimals, $point, $sep)` | `php::number_format_with(n, decimals, point, sep)` | String. Separators are inserted literally and may be empty. |
+| `number_format($n, $decimals)` | `php::number_format(n, decimals)` | `Result<String>`. Ties round away from zero. Negative precision rounds to the left of the decimal point. |
+| `number_format($n, $decimals, $point, $sep)` | `php::number_format_with(n, decimals, point, sep)` | `Result<String>`. Separators are inserted literally and may be empty. |
 | `round($n, $precision)` | `php::round(n, precision)` | `f64`, with PHP’s default half-away-from-zero mode. |
 | `echo $n`, `(string) $n` | `php::echo(n)` | String. Floats use PHP’s default `precision=14`, including its exponent spelling and signed zero. Integers keep their digits. |
 
@@ -79,7 +79,7 @@ Existing primitive numeric calls such as `php::echo(0.1 + 0.2)` still work. With
 
 ## Formatted strings
 
-`php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats, non-integer dynamic widths or precisions, and too few arguments return `ErrorKind::InvalidArgument`.
+`php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats and non-integer dynamic widths or precisions return `ErrorKind::InvalidArgument`. Too few arguments return `ErrorKind::ArgumentCountError`.
 
 ```rust
 use laravel_rust_format_core::php::{sprintf, PhpValue};
@@ -102,7 +102,7 @@ assert_eq!(json_encode("</script>", JsonFlags::BLADE).unwrap(), r#""\u003C\/scri
 assert_eq!(json_encode(&-0.0, JsonFlags::PRESERVE_ZERO_FRACTION).unwrap(), "-0.0");
 ```
 
-The encoder uses PHP’s default `serialize_precision=-1`. An array becomes a JSON list when its keys are `0, 1, …` in order. Other arrays become objects. NaN, infinity and arrays beyond depth 512 return `ErrorKind::InvalidArgument`.
+The encoder uses PHP’s default `serialize_precision=-1`. An array becomes a JSON list when its keys are `0, 1, …` in order. Other arrays become objects. NaN, infinity and arrays beyond depth 512 return `ErrorKind::JsonException`.
 
 ## PHP string functions
 

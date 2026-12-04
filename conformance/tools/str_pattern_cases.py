@@ -199,6 +199,8 @@ for index, example in enumerate([
 ]):
     for function in ["markdown", "inline_markdown"]:
         add(f"{function}-curated-{index:02}", function, example)
+for function in ["markdown", "inline_markdown"]:
+    add(f"{function}-numeric-entity-e000", function, "&#57344;0&#57345;")
 for mode in ["allow", "escape", "strip"]:
     for function in ["markdown", "inline_markdown"]:
         add(f"{function}-html-{mode}", function, "a <b>HTML</b>\nb\n\n<script>bad</script>",

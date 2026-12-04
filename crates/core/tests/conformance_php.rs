@@ -16,8 +16,9 @@ fn formatting_matches_php() {
                 precision(),
                 case.opt(2).map_or(".", V::str),
                 case.opt(3).map_or(",", V::str),
-            ),
-            "number_format" => php::number_format(input.number(), precision()),
+            )
+            .unwrap(),
+            "number_format" => php::number_format(input.number(), precision()).unwrap(),
             "round" => return Ok(V::Float(php::round(input.number(), precision()))),
             "echo" => php::echo(input.number()),
             "ucfirst" => php::ucfirst(input.str()),

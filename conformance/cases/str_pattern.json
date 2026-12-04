@@ -2183,6 +2183,8 @@
   {"id": "inline_markdown-curated-17", "fn": "inline_markdown", "args": ["﻿a\u0000b"]},
   {"id": "markdown-curated-18", "fn": "markdown", "args": ["| a |\n| - |"]},
   {"id": "inline_markdown-curated-18", "fn": "inline_markdown", "args": ["| a |\n| - |"]},
+  {"id": "markdown-numeric-entity-e000", "fn": "markdown", "args": ["&#57344;0&#57345;"]},
+  {"id": "inline_markdown-numeric-entity-e000", "fn": "inline_markdown", "args": ["&#57344;0&#57345;"]},
   {"id": "markdown-html-allow", "fn": "markdown", "args": ["a <b>HTML</b>\nb\n\n<script>bad</script>", "allow", false, "<wbr>"]},
   {"id": "markdown-unsafe-links-allow", "fn": "markdown", "args": ["[label](javascript:foo) ![image](file:///a) [safe](/test)", "allow", false, "\n"]},
   {"id": "inline_markdown-html-allow", "fn": "inline_markdown", "args": ["a <b>HTML</b>\nb\n\n<script>bad</script>", "allow", false, "<wbr>"]},

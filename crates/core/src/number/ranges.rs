@@ -86,6 +86,15 @@ pub fn pairs_with(
         PhpNumber::Int(n) => PhpNumber::from(n.unsigned_abs()),
         PhpNumber::Float(n) => PhpNumber::Float(n.abs()),
     };
+    let too_large = || Error::invalid_argument("Number::pairs() output too large");
+    if let (PhpNumber::Int(lower), PhpNumber::Int(to), PhpNumber::Int(step)) = (lower, to, step) {
+        let span = i128::from(to) - i128::from(lower);
+        let step = i128::from(step);
+        let count = (span + step - 1) / step;
+        if count > (isize::MAX as usize / std::mem::size_of::<[PhpNumber; 2]>()) as i128 {
+            return Err(too_large());
+        }
+    }
     let mut output = Vec::new();
     while compare(lower, to) == Some(Ordering::Less) {
         let next = add(lower, step);
@@ -98,6 +107,7 @@ pub fn pairs_with(
         } else {
             upper
         };
+        output.try_reserve(1).map_err(|_| too_large())?;
         output.push([lower, upper]);
         lower = next;
     }
@@ -106,6 +116,7 @@ pub fn pairs_with(
         && compare(lower, to) == Some(Ordering::Equal)
         && compare(last[1], to) == Some(Ordering::Less)
     {
+        output.try_reserve(1).map_err(|_| too_large())?;
         output.push([lower, to]);
     }
     Ok(output)
