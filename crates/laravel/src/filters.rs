@@ -30,16 +30,10 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
         let decimals = args.optional("decimals")?.unwrap_or(0);
         let point = args.optional("dec_point")?.unwrap_or(".");
         let separator = args.optional("thousands_sep")?.unwrap_or(",");
-        Ok(php::number_format_with(value, decimals, point, separator))
+        php::number_format_with(value, decimals, point, separator).map_err(core_error)
     });
     add_number_filter(env, "php_round", |value, args| {
-        let rounded = php::round(value, args.optional("precision")?.unwrap_or(0));
-        // The upper bound is exclusive since i64::MAX itself rounds to 2^63 as f64.
-        if rounded.fract() == 0.0 && (i64::MIN as f64..-(i64::MIN as f64)).contains(&rounded) {
-            Ok(Value::from(rounded as i64))
-        } else {
-            Ok(Value::from(rounded))
-        }
+        Ok(php::round(value, args.optional("precision")?.unwrap_or(0)))
     });
     add_number_filter(env, "php_echo", |value, _| Ok(php::echo(value)));
 
@@ -363,53 +357,50 @@ fn register_date_filters(env: &mut Environment<'static>, timezone: Result<TimeZo
     };
     add_filter(env, "carbon_format", {
         let parse = parse.clone();
-        move |value, args| Ok(carbon::format(parse(value)?, args.required("format")?))
+        move |value, args| carbon::format(parse(value)?, args.required("format")?).map_err(core_error)
     });
     add_filter(env, "carbon_iso8601", {
         let parse = parse.clone();
-        move |value, _| Ok(carbon::to_iso8601_string(parse(value)?))
+        move |value, _| carbon::to_iso8601_string(parse(value)?).map_err(core_error)
     });
     add_filter(env, "carbon_iso_string", {
         let parse = parse.clone();
-        move |value, _| Ok(carbon::to_iso_string(parse(value)?).unwrap_or_default())
+        move |value, _| {
+            Ok(carbon::to_iso_string(parse(value)?)
+                .map_err(core_error)?
+                .unwrap_or_default())
+        }
     });
     add_filter(env, "carbon_date_string", {
         let parse = parse.clone();
-        move |value, _| Ok(carbon::to_date_string(parse(value)?))
+        move |value, _| carbon::to_date_string(parse(value)?).map_err(core_error)
     });
     for (name, format) in [
         (
             "carbon_iso_format",
-            carbon::iso_format_in as fn(carbon::Locale, ZonedDateTime, &str) -> String,
+            carbon::iso_format_in as fn(carbon::Locale, ZonedDateTime, &str) -> crate::Result<String>,
         ),
         ("carbon_translated_format", carbon::translated_format_in),
     ] {
         let parse = parse.clone();
         add_filter(env, name, move |value, args| {
             let pattern = args.required("format")?;
-            Ok(format(carbon_locale(args)?, parse(value)?, pattern))
+            format(carbon_locale(args)?, parse(value)?, pattern).map_err(core_error)
         });
     }
     add_filter(env, "carbon_calendar", {
         let parse = parse.clone();
         move |value, args| {
             let reference = args.required::<Value>("reference")?;
-            Ok(carbon::calendar_in(
-                carbon_locale(args)?,
-                parse(value)?,
-                parse(&reference)?,
-            ))
+            carbon::calendar_in(carbon_locale(args)?, parse(value)?, parse(&reference)?).map_err(core_error)
         }
     });
     add_filter(env, "carbon_diff_for_humans_in", {
         let parse = parse.clone();
         move |value, args| {
             let other = args.required::<Value>("other")?;
-            Ok(carbon::diff_for_humans_in(
-                carbon_locale(args)?,
-                parse(value)?,
-                Relative::To(&parse(&other)?),
-            ))
+            carbon::diff_for_humans_in(carbon_locale(args)?, parse(value)?, Relative::To(&parse(&other)?))
+                .map_err(core_error)
         }
     });
     add_filter(env, "diff_for_humans", move |value, args| {
@@ -492,7 +483,7 @@ fn diff_for_humans(date: &ZonedDateTime, relative: Relative<'_>, args: &mut Argu
             diff = apply(diff);
         }
     }
-    Ok(diff.apply(date, relative))
+    diff.apply(date, relative).map_err(core_error)
 }
 
 fn parse_date(value: &Value, timezone: &TimeZone) -> Result<ZonedDateTime, Error> {

@@ -185,46 +185,26 @@ pub fn mask_with(value: &str, character: &str, index: i64, length: Option<i64>) 
     let start = signed_position(index, size);
     let end = match length {
         Some(length) if length < 0 => signed_position(length, size),
-        Some(length) => start.saturating_add(length as usize).min(size),
+        Some(length) => start
+            .saturating_add(usize::try_from(length).unwrap_or(usize::MAX))
+            .min(size),
         None => size,
     };
     if end <= start {
         return Ok(value.into());
     }
-    let mut output = String::with_capacity(value.len());
-    output.push_str(&value[..char_offset(value, start)]);
+    let before = &value[..char_offset(value, start)];
+    let after = &value[char_offset(value, end)..];
+    let too_large = || Error::invalid_argument("masked string is too large");
+    let capacity = (end - start)
+        .checked_mul(character.len_utf8())
+        .and_then(|bytes| bytes.checked_add(before.len())?.checked_add(after.len()))
+        .ok_or_else(too_large)?;
+    let mut output = String::new();
+    output.try_reserve_exact(capacity).map_err(|_| too_large())?;
+    output.push_str(before);
     output.extend(std::iter::repeat_n(character, end - start));
-    output.push_str(&value[char_offset(value, end)..]);
-    Ok(output)
-}
-
-#[derive(Clone, Copy)]
-enum Side {
-    Left,
-    Right,
-    Both,
-}
-
-fn pad_with(value: &str, length: i64, pad: &str, side: Side) -> Result<String> {
-    let missing = length.saturating_sub(value.chars().count() as i64);
-    if missing <= 0 {
-        return Ok(value.into());
-    }
-    if pad.is_empty() {
-        return Err(Error::invalid_argument(
-            "mb_str_pad(): Argument #3 ($pad_string) must not be empty",
-        ));
-    }
-    let missing = missing as usize;
-    let left = match side {
-        Side::Left => missing,
-        Side::Right => 0,
-        Side::Both => missing / 2,
-    };
-    let mut output = String::with_capacity(value.len().saturating_add(missing));
-    output.extend(pad.chars().cycle().take(left));
-    output.push_str(value);
-    output.extend(pad.chars().cycle().take(missing - left));
+    output.push_str(after);
     Ok(output)
 }
 
@@ -233,10 +213,10 @@ fn pad_with(value: &str, length: i64, pad: &str, side: Side) -> Result<String> {
 ///
 /// ```
 /// use laravel_rust_format_core::str::pad_both;
-/// assert_eq!(pad_both("é", 4), " é  ");
+/// assert_eq!(pad_both("é", 4).unwrap(), " é  ");
 /// ```
-pub fn pad_both(value: &str, length: i64) -> String {
-    pad_both_with(value, length, " ").expect("nonempty default pad string")
+pub fn pad_both(value: &str, length: i64) -> Result<String> {
+    pad_both_with(value, length, " ")
 }
 
 /// Pads both sides as in Laravel's `Str::padBoth($value, $length, $pad)`.
@@ -247,17 +227,17 @@ pub fn pad_both(value: &str, length: i64) -> String {
 /// assert_eq!(pad_both_with("a", 6, "é🦋").unwrap(), "é🦋aé🦋é");
 /// ```
 pub fn pad_both_with(value: &str, length: i64, pad: &str) -> Result<String> {
-    pad_with(value, length, pad, Side::Both)
+    crate::php::mb_str_pad_with(value, length, pad, crate::php::Pad::Both)
 }
 
 /// Pads the left with spaces as in Laravel's `Str::padLeft`.
 ///
 /// ```
 /// use laravel_rust_format_core::str::pad_left;
-/// assert_eq!(pad_left("🦋", 3), "  🦋");
+/// assert_eq!(pad_left("🦋", 3).unwrap(), "  🦋");
 /// ```
-pub fn pad_left(value: &str, length: i64) -> String {
-    pad_left_with(value, length, " ").expect("nonempty default pad string")
+pub fn pad_left(value: &str, length: i64) -> Result<String> {
+    pad_left_with(value, length, " ")
 }
 
 /// Pads the left as in Laravel's `Str::padLeft($value, $length, $pad)`.
@@ -268,17 +248,17 @@ pub fn pad_left(value: &str, length: i64) -> String {
 /// assert_eq!(pad_left_with("x", 4, "é🦋").unwrap(), "é🦋éx");
 /// ```
 pub fn pad_left_with(value: &str, length: i64, pad: &str) -> Result<String> {
-    pad_with(value, length, pad, Side::Left)
+    crate::php::mb_str_pad_with(value, length, pad, crate::php::Pad::Left)
 }
 
 /// Pads the right with spaces as in Laravel's `Str::padRight`.
 ///
 /// ```
 /// use laravel_rust_format_core::str::pad_right;
-/// assert_eq!(pad_right("🦋", 3), "🦋  ");
+/// assert_eq!(pad_right("🦋", 3).unwrap(), "🦋  ");
 /// ```
-pub fn pad_right(value: &str, length: i64) -> String {
-    pad_right_with(value, length, " ").expect("nonempty default pad string")
+pub fn pad_right(value: &str, length: i64) -> Result<String> {
+    pad_right_with(value, length, " ")
 }
 
 /// Pads the right as in Laravel's `Str::padRight($value, $length, $pad)`.
@@ -289,7 +269,7 @@ pub fn pad_right(value: &str, length: i64) -> String {
 /// assert_eq!(pad_right_with("x", 4, "é🦋").unwrap(), "xé🦋é");
 /// ```
 pub fn pad_right_with(value: &str, length: i64, pad: &str) -> Result<String> {
-    pad_with(value, length, pad, Side::Right)
+    crate::php::mb_str_pad_with(value, length, pad, crate::php::Pad::Right)
 }
 
 /// Repeats text as in Laravel's `Str::repeat`. Negative counts return an error.
@@ -300,19 +280,5 @@ pub fn pad_right_with(value: &str, length: i64, pad: &str) -> Result<String> {
 /// assert!(repeat("x", -1).is_err());
 /// ```
 pub fn repeat(value: &str, times: i64) -> Result<String> {
-    if times < 0 {
-        return Err(Error::invalid_argument(
-            "str_repeat(): Argument #2 ($times) must be greater than or equal to 0",
-        ));
-    }
-    if value
-        .len()
-        .checked_mul(times as usize)
-        .is_none_or(|size| size > isize::MAX as usize)
-    {
-        return Err(Error::invalid_argument(
-            "Repeated string exceeds the maximum string length",
-        ));
-    }
-    Ok(value.repeat(times as usize))
+    crate::php::str_repeat(value, times)
 }

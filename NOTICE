@@ -60,6 +60,17 @@ PHP 8.4.27 public API measurements: mbstring display widths and HTML translation
 https://www.php.net/license/3_01.txt
 The Python standard library's HTML5 entity names (PSF License) nominate aliases tested by PHP.
 
+Comrak 0.57.0 powers the optional Markdown helpers.
+Copyright (c) 2017–2025, Comrak contributors. BSD-2-Clause.
+See COPYING in the upstream distribution for the licence and additional notices.
+https://github.com/kivikakk/comrak/blob/v0.57.0/COPYING
+
+getrandom powers the optional random helpers and is licensed under MIT or Apache-2.0.
+Copyright (c) 2018-2026 The rust-random Project Developers
+Copyright (c) 2014 The Rust Project Developers
+See LICENSE-MIT and LICENSE-APACHE in the upstream distribution.
+https://github.com/rust-random/getrandom
+
 PCRE2 10.46 is bundled with the pcre2-sys dependency for static builds and carries
 a BSD licence, with separate notices for the JIT component. The copyright and licence
 terms are included in pcre2-sys's upstream distribution.

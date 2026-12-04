@@ -6,7 +6,7 @@ The oracle is the output of PHP running pinned upstream packages. The target is 
 
 1. [Case files](https://github.com/bowerbird-si/laravel-rust-format/tree/main/conformance/cases/) specify calls, exact inputs and, for relative dates, a fixed clock where needed.
 2. The [PHP generator](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/php/generate.php) dispatches to PHP or the pinned Composer packages and captures the results. It fixes the default time zone to UTC and sets `precision=14` and `serialize_precision=-1`. Tagged values preserve types, exact float bits and exceptions that plain JSON cannot express.
-3. The [Rust tests](https://github.com/bowerbird-si/laravel-rust-format/tree/main/crates/core/tests/) load each available fixture for their group, call the Rust implementation and compare values. String comparisons preserve every byte, including non-breaking spaces and NUL. The harness also checks distinctions such as signed zero, integer versus float and array key types and order. It treats all NaNs as equal and compares exception classes.
+3. The [Rust tests](https://github.com/bowerbird-si/laravel-rust-format/tree/main/crates/core/tests/) require all three runtime fixtures and verify their case IDs against the group’s case definitions, call the Rust implementation and compare values. String comparisons preserve every byte, including non-breaking spaces and NUL. The harness also checks distinctions such as signed zero, integer versus float and array key types and order. It treats all NaNs as equal and compares exception classes.
 4. The adapter’s [render fixture](https://github.com/bowerbird-si/laravel-rust-format/tree/main/conformance/render/) checks the registered filters and globals in real MiniJinja markup, including whitespace and HTML escaping. The HTML check uses the core output with MiniJinja’s escaping rules.
 
 ## Reference versions and counts
@@ -27,24 +27,24 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | --- | ---: | ---: | ---: |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
 | `carbon_diff` | 2293 | 2293 | 2293 |
-| `carbon_format` | 593 | 593 | 593 |
+| `carbon_format` | 593 | 619 | 619 |
 | `carbon_locale` | 1867 | 1867 | 1867 |
 | `number` | 1108 | 1108 | 1108 |
 | `number_ext` | 10804 | 10804 | 10804 |
 | `php` | 1157 | 1157 | 1157 |
 | `php_json` | 852 | 852 | 852 |
 | `php_sprintf` | 1708 | 1708 | 1708 |
-| `php_strings` | 2758 | 2758 | 2758 |
+| `php_strings` | 2758 | 2774 | 2774 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2347 | 2347 | 2347 |
+| `str_pattern` | 2347 | 2349 | 2349 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
 | `str_transform` | 2269 | 2269 | 2269 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 44207 | 44207 | 44207 |
+| **Total** | 44207 | 44251 | 44251 |
 
 ## Strings
 
@@ -111,10 +111,10 @@ arbitrary scalar coercion of PHP arguments are outside this API.
 
 Laravel 13.39.0 uses League CommonMark's GFM converter for block Markdown. Its inline path uses
 GFM with the inlines-only extension, which disables most block syntax but retains the table
-extension. The compatibility renderer has seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
-examples, 19 curated inputs and six option cases per method.
+extension. The compatibility renderer has nine recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
+examples, 20 curated inputs and six option cases per method.
 
-The compatibility renderer matched 704 of 707 block cases and 703 of 707 inline cases.
+The compatibility renderer matched 704 of 708 block cases and 703 of 708 inline cases.
 It adjusts task inputs, HTML handling, URLs, image alt text and inline block behavior.
 
 The exact PHP and Rust HTML for each case is checked in
@@ -123,6 +123,7 @@ The exact PHP and Rust HTML for each case is checked in
 - CommonMark 602, both modes. Comrak autolinks the URL portion inside an invalid angle-bracket autolink containing a space. League CommonMark leaves it literal.
 - GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs.
 - GFM 020, both modes. League CommonMark recognizes the email-like input with underscores as an autolink. Comrak parses part of it as emphasis.
+- Numeric references, both modes. For `&#57344;0&#57345;`, Comrak replaces U+E000 with U+FFFD. League CommonMark preserves U+E000.
 - CommonMark 082, inline mode. Comrak removes a literal tab at the end of the line before the soft break.
 
 League CommonMark options besides the exposed three, and PHP extension instances, are unavailable.
@@ -183,7 +184,7 @@ Large English spellouts preserve ICU's differences between integer and float inp
 - **Zero offset identity.** Jiff normalizes a fixed zero offset to UTC. As a result `e` and `T` can report `UTC` where PHP can preserve a fixed `+00:00` and `GMT+0000`, or its separate `Z` identity. A nonzero fixed offset retains its offset.
 - **Time zone data.** Named zones use Jiff’s available IANA data. PHP’s time zone build and Jiff’s data source may use different versions, historical records or definitions of the standard offset. Europe/Dublin in winter can disagree on the `I` daylight-saving flag even when the offset matches. The Dublin fixture compares the name, abbreviation and offsets without asserting `I`. In a local probe at midnight on 2026-01-03, the Debian PHP and Jiff system databases returned `I=1`, while Jiff 1.1.0’s bundled database returned `I=0`. At midnight on 1880-01-01 in Europe/Amsterdam, the system databases returned `AMT` at 1172 seconds east of UTC. The bundled database returned `BMT` at 1050 seconds east of UTC. Compare the deployed tzdata if historical offsets are part of your contract.
 - **Offset seconds.** PHP can carry seconds in a fixed offset. For the RFC 9557 test annotations with offset seconds, the harness constructs a Jiff fixed zone explicitly instead of parsing those annotations as minute-precision Temporal offsets.
-- **Range and precision.** The input must fit in the relevant Jiff type. PHP may represent more years. Date formatting truncates nanoseconds to the applicable microseconds or milliseconds. Carbon’s `toISOString()` rejects local year zero, represented by `None` in Rust. English is the default locale.
+- **Range and precision.** The input must fit in the relevant Jiff type. PHP may represent more years. Date formatting truncates nanoseconds to the applicable microseconds or milliseconds. Carbon’s `toISOString()` rejects local year zero, represented by `Ok(None)` in Rust. English is the default locale.
 
 ### Calendar and locale
 
@@ -207,6 +208,6 @@ Large English spellouts preserve ICU's differences between integer and float inp
 
 ## Template boundaries
 
-MiniJinja has its own HTML escaping rules. Compare formatter text before escaping when verifying PHP parity, and compare the final HTML separately. A `php_round` result that fits in a signed 64-bit integer and has no fraction is returned as an integer to reproduce ordinary PHP number display in a view. For arithmetic in Rust, the core’s `round` returns a float. See the [template reference](templates.md) for missing values, errors and date parsing.
+MiniJinja has its own HTML escaping rules. Compare formatter text before escaping when verifying PHP parity, and compare the final HTML separately. `php_round` preserves the float type. Pipe it to `php_echo` for PHP numeric text. See the [template reference](templates.md) for missing values, errors and date parsing.
 
 Community package, not affiliated with Laravel.

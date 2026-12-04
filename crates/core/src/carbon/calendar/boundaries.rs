@@ -87,7 +87,7 @@ fn boundary(date: &ZonedDateTime, unit: CalendarUnit, end: bool) -> Result<Zoned
 /// assert_eq!(start_of_unit(date(2024, 5, 12), CalendarUnit::Quarter).unwrap().date(), date(2024, 4, 1));
 /// ```
 pub fn start_of_unit(date: impl CarbonInput, unit: CalendarUnit) -> Result<ZonedDateTime> {
-    boundary(&date_input(date), unit, false)
+    boundary(&date_input(date)?, unit, false)
 }
 
 /// Carbon's `endOf($unit)`. The end of a day or larger unit is at microsecond precision.
@@ -98,7 +98,7 @@ pub fn start_of_unit(date: impl CarbonInput, unit: CalendarUnit) -> Result<Zoned
 /// assert_eq!(end_of_unit(date(2024, 5, 12), CalendarUnit::Quarter).unwrap().datetime().to_string(), "2024-06-30T23:59:59.999999");
 /// ```
 pub fn end_of_unit(date: impl CarbonInput, unit: CalendarUnit) -> Result<ZonedDateTime> {
-    boundary(&date_input(date), unit, true)
+    boundary(&date_input(date)?, unit, true)
 }
 
 /// Carbon's `startOfWeek($weekStartsAt)`, with an explicit first weekday.
@@ -109,7 +109,7 @@ pub fn end_of_unit(date: impl CarbonInput, unit: CalendarUnit) -> Result<ZonedDa
 /// assert_eq!(start_of_week_on(date(2024, 5, 15), Weekday::Sunday).unwrap().date(), date(2024, 5, 12));
 /// ```
 pub fn start_of_week_on(date: impl CarbonInput, weekday: Weekday) -> Result<ZonedDateTime> {
-    week_boundary(&date_input(date), weekday, false)
+    week_boundary(&date_input(date)?, weekday, false)
 }
 
 /// Carbon's `endOfWeek($weekEndsAt)`, with an explicit last weekday.
@@ -120,7 +120,7 @@ pub fn start_of_week_on(date: impl CarbonInput, weekday: Weekday) -> Result<Zone
 /// assert_eq!(end_of_week_on(date(2024, 5, 15), Weekday::Saturday).unwrap().date(), date(2024, 5, 18));
 /// ```
 pub fn end_of_week_on(date: impl CarbonInput, weekday: Weekday) -> Result<ZonedDateTime> {
-    week_boundary(&date_input(date), weekday, true)
+    week_boundary(&date_input(date)?, weekday, true)
 }
 
 macro_rules! boundaries {
@@ -273,7 +273,7 @@ fn move_to_weekday(date: &ZonedDateTime, weekday: Weekday, previous: bool) -> Re
 /// assert_eq!(next(date(2024, 5, 13), Weekday::Monday).unwrap().date(), date(2024, 5, 20));
 /// ```
 pub fn next(date: impl CarbonInput, weekday: Weekday) -> Result<ZonedDateTime> {
-    move_to_weekday(&date_input(date), weekday, false)
+    move_to_weekday(&date_input(date)?, weekday, false)
 }
 
 /// Carbon's `previous($weekday)`. The result is at local midnight, strictly before the input day.
@@ -284,7 +284,7 @@ pub fn next(date: impl CarbonInput, weekday: Weekday) -> Result<ZonedDateTime> {
 /// assert_eq!(previous(date(2024, 5, 13), Weekday::Monday).unwrap().date(), date(2024, 5, 6));
 /// ```
 pub fn previous(date: impl CarbonInput, weekday: Weekday) -> Result<ZonedDateTime> {
-    move_to_weekday(&date_input(date), weekday, true)
+    move_to_weekday(&date_input(date)?, weekday, true)
 }
 
 fn occurrence(date: &ZonedDateTime, unit: CalendarUnit, day: Option<Weekday>, end: bool) -> Result<ZonedDateTime> {
@@ -334,19 +334,19 @@ macro_rules! occurrences {
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($first), ";\n",
             "assert_eq!(", stringify!($first), "(date(2024, 5, 15), None).unwrap().date().to_string(), \"", $a, "\");\n```")]
         pub fn $first(date: impl CarbonInput, weekday: Option<Weekday>) -> Result<ZonedDateTime> {
-            occurrence(&date_input(date), $unit, weekday, false)
+            occurrence(&date_input(date)?, $unit, weekday, false)
         }
         #[doc = concat!("Carbon's `lastOf", $php, "($weekday)`. `None` selects the last calendar day. The result is at midnight.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($last), ";\n",
             "assert_eq!(", stringify!($last), "(date(2024, 5, 15), None).unwrap().date().to_string(), \"", $b, "\");\n```")]
         pub fn $last(date: impl CarbonInput, weekday: Option<Weekday>) -> Result<ZonedDateTime> {
-            occurrence(&date_input(date), $unit, weekday, true)
+            occurrence(&date_input(date)?, $unit, weekday, true)
         }
         #[doc = concat!("Carbon's `nthOf", $php, "($nth, $weekday)`. Returns `None` where Carbon returns false. Both 0 and 1 select the first occurrence.\n\n```\n",
             "use jiff::civil::{Weekday, date};\nuse laravel_rust_format_core::carbon::", stringify!($nth), ";\n",
             "assert_eq!(", stringify!($nth), "(date(2024, 5, 15), 2, Weekday::Monday).unwrap().unwrap().date().to_string(), \"", $n, "\");\n```")]
         pub fn $nth(date: impl CarbonInput, nth: i64, weekday: Weekday) -> Result<Option<ZonedDateTime>> {
-            nth_occurrence(&date_input(date), $unit, nth, weekday)
+            nth_occurrence(&date_input(date)?, $unit, nth, weekday)
         }
     };
 }

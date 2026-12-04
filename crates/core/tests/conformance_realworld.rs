@@ -22,7 +22,8 @@ fn realworld_matches_php() {
             "number_format" => php::number_format(
                 case.arg(0).number(),
                 i32::try_from(case.arg(1).int()).expect("i32 decimals"),
-            ),
+            )
+            .unwrap(),
             "file_size" => number::file_size_with(case.arg(0).number(), Precision::Exact(case.arg(1).int())),
             "currency" => {
                 // `Number::currency()` output depends on the runtime's ICU data.
@@ -35,8 +36,8 @@ fn realworld_matches_php() {
             }
             "percentage" => number::percentage(case.arg(0).number(), case.arg(1).int()),
             "abbreviate" => number::abbreviate(case.arg(0).number(), case.arg(1).int()),
-            "date_format" => carbon::format(case.arg(0).zoned(), case.arg(1).str()),
-            "diff_for_humans" => carbon::diff_for_humans(case.arg(0).zoned(), Relative::Now(case.now_zoned())),
+            "date_format" => carbon::format(case.arg(0).zoned(), case.arg(1).str()).unwrap(),
+            "diff_for_humans" => carbon::diff_for_humans(case.arg(0).zoned(), Relative::Now(case.now_zoned())).unwrap(),
             _ => return unknown(case),
         };
         Ok(V::Str(output))

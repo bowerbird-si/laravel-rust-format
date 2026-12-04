@@ -157,10 +157,19 @@ pub fn mb_str_pad_with(value: &str, length: i64, pattern: &str, mode: Pad) -> Re
     let total = padding_needed("mb_str_pad", value.chars().count(), length, pattern)?;
     let (left, right) = mode.lengths(total);
     let mut result = String::new();
-    let capacity = total
-        .checked_mul(pattern.chars().map(char::len_utf8).max().unwrap_or(1))
-        .and_then(|bytes| bytes.checked_add(value.len()))
-        .ok_or_else(|| Error::invalid_argument("mb_str_pad(): output too large"))?;
+    let capacity = if total == 0 {
+        Some(value.len())
+    } else {
+        let pattern_chars = pattern.chars().count();
+        let byte_count = |chars| {
+            let prefix: usize = pattern.chars().take(chars % pattern_chars).map(char::len_utf8).sum();
+            pattern.len().checked_mul(chars / pattern_chars)?.checked_add(prefix)
+        };
+        byte_count(left)
+            .zip(byte_count(right))
+            .and_then(|(left, right)| value.len().checked_add(left)?.checked_add(right))
+    }
+    .ok_or_else(|| Error::invalid_argument("mb_str_pad(): output too large"))?;
     result
         .try_reserve_exact(capacity)
         .map_err(|_| Error::invalid_argument("mb_str_pad(): output too large"))?;
@@ -185,10 +194,10 @@ fn padding_needed(function: &str, current: usize, target: i64, pattern: &str) ->
 ///
 /// ```
 /// use laravel_rust_format_core::php::wordwrap;
-/// assert_eq!(wordwrap("short line"), b"short line");
+/// assert_eq!(wordwrap("short line").unwrap(), b"short line");
 /// ```
-pub fn wordwrap(value: &str) -> Vec<u8> {
-    wrap_bytes(value.as_bytes(), 75, b"\n", false)
+pub fn wordwrap(value: &str) -> Result<Vec<u8>> {
+    wordwrap_with(value, 75, "\n", false)
 }
 
 /// PHP's `wordwrap($string, $width, $break, $cut_long_words)`. A hard cut can split UTF-8.
@@ -211,18 +220,25 @@ pub fn wordwrap_with(value: &str, width: i64, line_break: &str, cut: bool) -> Re
             "wordwrap(): Argument #4 ($cut_long_words) cannot be true when argument #2 ($width) is 0",
         ));
     }
-    Ok(wrap_bytes(value.as_bytes(), width, line_break.as_bytes(), cut))
+    wrap_bytes(value.as_bytes(), width, line_break.as_bytes(), cut)
 }
 
-fn wrap_bytes(value: &[u8], width: i64, line_break: &[u8], cut: bool) -> Vec<u8> {
+fn wrap_bytes(value: &[u8], width: i64, line_break: &[u8], cut: bool) -> Result<Vec<u8>> {
     let mut output = Vec::new();
+    let mut append = |chunk: &[u8]| {
+        output
+            .try_reserve(chunk.len())
+            .map_err(|_| Error::invalid_argument("wordwrap(): output too large"))?;
+        output.extend_from_slice(chunk);
+        Ok::<(), Error>(())
+    };
     let mut start = 0;
     let mut last_space = 0;
     let mut cursor = 0;
     while cursor < value.len() {
         if value[cursor..].starts_with(line_break) {
             cursor += line_break.len();
-            output.extend_from_slice(&value[start..cursor]);
+            append(&value[start..cursor])?;
             start = cursor;
             last_space = start;
             continue;
@@ -230,24 +246,24 @@ fn wrap_bytes(value: &[u8], width: i64, line_break: &[u8], cut: bool) -> Vec<u8>
         let at_width = (cursor - start) as i64 >= width;
         if value[cursor] == b' ' {
             if at_width {
-                output.extend_from_slice(&value[start..cursor]);
-                output.extend_from_slice(line_break);
+                append(&value[start..cursor])?;
+                append(line_break)?;
                 start = cursor + 1;
             }
             last_space = cursor;
         } else if at_width && last_space > start {
-            output.extend_from_slice(&value[start..last_space]);
-            output.extend_from_slice(line_break);
+            append(&value[start..last_space])?;
+            append(line_break)?;
             start = last_space + 1;
         } else if at_width && cut {
-            output.extend_from_slice(&value[start..cursor]);
-            output.extend_from_slice(line_break);
+            append(&value[start..cursor])?;
+            append(line_break)?;
             start = cursor;
         }
         cursor += 1;
     }
-    output.extend_from_slice(&value[start..]);
-    output
+    append(&value[start..])?;
+    Ok(output)
 }
 
 const DEFAULT_MASK: &str = " \t\n\r\x0b\0";
@@ -411,7 +427,8 @@ pub fn substr(value: &str, offset: i64, length: Option<i64>) -> &[u8] {
 pub fn strlen(value: &(impl AsPhpValue + ?Sized)) -> Result<usize> {
     match value.kind() {
         PhpKind::String(value) => Ok(value.len()),
-        PhpKind::Array(_) => Err(Error::invalid_argument(
+        PhpKind::Array(_) => Err(Error::new(
+            crate::ErrorKind::TypeError,
             "strlen(): Argument #1 ($string) must be of type string, array given",
         )),
         _ => Ok(strval(value).len()),
@@ -594,15 +611,19 @@ pub fn implode(separator: &str, parts: &(impl AsPhpValue + ?Sized)) -> Result<St
     match parts.kind() {
         PhpKind::Array(_) => {}
         PhpKind::Null => {
-            return Err(Error::invalid_argument(
+            return Err(Error::new(
+                crate::ErrorKind::TypeError,
                 "implode(): If argument #1 ($separator) is of type string, argument #2 ($array) must be of type array, null given",
             ));
         }
         kind => {
-            return Err(Error::invalid_argument(format!(
-                "implode(): Argument #2 ($array) must be of type ?array, {} given",
-                type_name(kind),
-            )));
+            return Err(Error::new(
+                crate::ErrorKind::TypeError,
+                format!(
+                    "implode(): Argument #2 ($array) must be of type ?array, {} given",
+                    type_name(kind),
+                ),
+            ));
         }
     }
     let mut output = String::new();

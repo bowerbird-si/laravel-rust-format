@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 
 use common::{
     V,
-    php_values::{error_kind, input},
+    php_values::{input, php_outcome},
     run_group, unknown,
 };
 use laravel_rust_format_core::php;
@@ -39,6 +39,6 @@ fn php_sprintf_matches_php() {
             }),
             _ => return unknown(case),
         };
-        error_kind(result, case, &["ArgumentCountError", "ValueError"])
+        php_outcome(result)
     });
 }

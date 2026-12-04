@@ -9,7 +9,7 @@ The modules follow their PHP equivalents. Rust uses snake case and keeps the int
 ```rust
 use laravel_rust_format_core::{php, str};
 
-let amount = php::number_format(1234.5, 2); // "1,234.50"
+let amount = php::number_format(1234.5, 2).unwrap(); // "1,234.50"
 let label = str::plural_with_count("city", 3); // "3 cities"
 
 assert_eq!(amount, "1,234.50");

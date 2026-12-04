@@ -13,7 +13,7 @@ Use an example expression in an interpolation to print its result. Signatures sh
 | Filter | PHP equivalent | Example expression | Output |
 | --- | --- | --- | --- |
 | `number_format(decimals=0, dec_point=".", thousands_sep=",")` | `number_format` | `1.005\|number_format(2)` | `1.01` |
-| `php_round(precision=0)` | `round`, default mode | `4.0\|php_round` | `4` |
+| `php_round(precision=0)` | `round`, default mode | `4.0\|php_round\|php_echo` | `4` |
 | `php_echo` | Numeric `echo` or cast to string | `(0.1 + 0.2)\|php_echo` | `0.3` |
 | `ucfirst` | `ucfirst` | `"élan"\|ucfirst` | `élan` |
 | `php_lcfirst` | `lcfirst` | `"HELLO"\|php_lcfirst` | `hELLO` |
@@ -25,7 +25,7 @@ Use an example expression in an interpolation to print its result. Signatures sh
 | `php_wordwrap(width=75, line_break="\n", cut_long_words=false)` | `wordwrap` | `"one two"\|php_wordwrap(4, " / ")` | `one &#x2f; two` |
 | `php_strip_tags(allowed_tags=none)` | `strip_tags` | `"<b>bold</b><i>italic</i>"\|php_strip_tags(["b"])` | `&lt;b&gt;bold&lt;&#x2f;b&gt;italic` |
 
-`php_round` returns a number for template comparisons. Whole results in the signed 64-bit range return as integers, including zero, so they print without a fractional part. Use `php_echo` for PHP’s numeric output rules. `php_ucwords` uses PHP’s default whitespace delimiters when `separators` is omitted or `none`. For `php_str_pad`, the side is `0` for left, `1` for right, or `2` for both. The byte-oriented `php_str_pad` and `php_wordwrap` report `InvalidOperation` if a cut splits a UTF-8 character.
+`php_round` returns a float, including for whole results. Pipe it to `php_echo` for PHP 8.4’s numeric output. `(-0.4)|php_round|php_echo` renders as `-0`, and `1e15|php_round|php_echo` renders as `1.0E+15`. `php_ucwords` uses PHP’s default whitespace delimiters when `separators` is omitted or `none`. For `php_str_pad`, the side is `0` for left, `1` for right, or `2` for both. The byte-oriented `php_str_pad` and `php_wordwrap` report `InvalidOperation` if a cut splits a UTF-8 character. Padding and wrapping also report this error if the requested output cannot be allocated.
 
 ## Strings
 

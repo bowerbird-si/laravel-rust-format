@@ -18,7 +18,7 @@ env:
   RUSTFLAGS: -D warnings
   # Build the bundled PCRE2 (the engine behind PHP's preg_*) instead of an older system library.
   PCRE2_SYS_STATIC: "1"
-  # Nomad Watch production's PHP: 8.4 with ICU 72. The normative runtime for the fixtures.
+  # Normative PHP runtime: 8.4 with ICU 72.
   PROD_IMAGE: dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814
 
 jobs:
@@ -64,15 +64,6 @@ jobs:
             crates/core/src/number/icu_registry.rs
             crates/core/src/number/ext/data
           if-no-files-found: error
-      - name: Committed production fixtures are what PHP generates
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          if git ls-files --error-unmatch conformance/expected/php8.4-icu72 >/dev/null 2>&1; then
-            git status --porcelain conformance/expected crates/core/src/number
-            test -z "$(git status --porcelain conformance/expected crates/core/src/number)"
-          else
-            echo "php8.4-icu72 fixtures are not committed yet; uploading them for review."
-          fi
 
   production-runtime-tests:
     name: Rust matches PHP 8.4 / ICU 72
@@ -88,3 +79,7 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test -p laravel-rust-format-core --locked
+      - name: Committed production fixtures are what PHP generates
+        run: |
+          git status --porcelain --untracked-files=all conformance/expected crates/core/src/number
+          test -z "$(git status --porcelain --untracked-files=all conformance/expected crates/core/src/number)"

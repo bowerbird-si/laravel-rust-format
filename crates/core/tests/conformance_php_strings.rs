@@ -1,8 +1,8 @@
 mod common;
 
 use common::{
-    Case, Outcome, V,
-    php_values::{error_kind, input, output},
+    Case, V,
+    php_values::{input, output, php_outcome},
     run_group, unknown,
 };
 use laravel_rust_format_core::{Error, Result, php::*};
@@ -17,10 +17,6 @@ fn list(items: Vec<&str>) -> V {
 
 fn bytes(value: impl AsRef<[u8]>) -> V {
     string(bin2hex(&value))
-}
-
-fn checked(result: Result<V>, case: &Case) -> Outcome {
-    error_kind(result, case, &["ValueError", "TypeError"])
 }
 
 fn pad_mode<T>(case: &Case, measure: usize, pad: impl FnOnce(Pad) -> Result<T>) -> Result<T> {
@@ -130,7 +126,7 @@ fn php_strings_match_php() {
             "explode" => explode(text(0), text(1), int(2, i64::MAX)).map(list),
             _ => return unknown(case),
         };
-        checked(result, case)
+        php_outcome(result)
     });
 }
 

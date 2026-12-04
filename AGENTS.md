@@ -27,7 +27,7 @@ PHP Laravel's formatting helpers for Rust with byte-for-byte PHP parity. Two cra
 - **Docs.** Every public item has a doc comment with the PHP equivalent and a doctest. User docs live
   in `docs/` and the README; keep them in step with the code.
 - `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` must pass. MSRV 1.99, edition 2024.
-- CI runs on GitHub-hosted runners (`ubuntu-24.04`), not Jog: `bowerbird-si` package repositories use GitHub Actions directly (Rutger, 2026-12-04). Actions stay pinned by full SHA with a version comment; no repository secrets. The `production-runtime` job regenerates every fixture in Nomad production's pinned PHP 8.4 / ICU 72 image.
+- CI runs on GitHub-hosted runners (`ubuntu-24.04`), not Jog: `bowerbird-si` package repositories use GitHub Actions directly (Rutger, 2026-12-04). Actions stay pinned by full SHA with a version comment; no repository secrets. The `production-runtime` job regenerates every fixture in the normative PHP 8.4 / ICU 72 image.
 - Work on a branch and open a pull request; `main` only moves through PRs.
 
 ## Layout

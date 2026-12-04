@@ -51,5 +51,4 @@ jobs:
       - name: Output unchanged
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git diff --stat conformance/expected
-          git diff --exit-code conformance/expected
+          php conformance/tools/compare_fixture_outputs.php

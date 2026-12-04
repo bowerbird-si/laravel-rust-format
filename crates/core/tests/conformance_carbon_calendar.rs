@@ -43,7 +43,7 @@ fn zone(value: &V) -> TimeZone {
 
 fn encoded_date(date: ZonedDateTime) -> V {
     assert_eq!(date.subsec_nanosecond() % 1_000, 0);
-    V::Date(format(&date, r"Y-m-d\TH:i:s.uP[e]"))
+    V::Date(format(&date, r"Y-m-d\TH:i:s.uP[e]").unwrap())
 }
 
 fn php_unit_error(error: laravel_rust_format_core::Error) -> V {
@@ -60,7 +60,8 @@ fn date_or_unit_error(value: Result<ZonedDateTime>) -> V {
     }
 }
 
-fn expected_float(value: f64) -> V {
+fn expected_float(value: Result<f64>) -> V {
+    let value = value.unwrap();
     V::Float(value)
 }
 
@@ -107,11 +108,11 @@ fn differences(case: &Case, a: &ZonedDateTime) -> Option<V> {
     }
     let options = options(2, 3);
     Some(match name {
-        "diff_in_microseconds" => V::Float(diff_in_microseconds_with(a, &b, options)),
-        "diff_in_milliseconds" => V::Float(diff_in_milliseconds_with(a, &b, options)),
-        "diff_in_seconds" => V::Float(diff_in_seconds_with(a, &b, options)),
-        "diff_in_minutes" => V::Float(diff_in_minutes_with(a, &b, options)),
-        "diff_in_hours" => V::Float(diff_in_hours_with(a, &b, options)),
+        "diff_in_microseconds" => V::Float(diff_in_microseconds_with(a, &b, options).unwrap()),
+        "diff_in_milliseconds" => V::Float(diff_in_milliseconds_with(a, &b, options).unwrap()),
+        "diff_in_seconds" => V::Float(diff_in_seconds_with(a, &b, options).unwrap()),
+        "diff_in_minutes" => V::Float(diff_in_minutes_with(a, &b, options).unwrap()),
+        "diff_in_hours" => V::Float(diff_in_hours_with(a, &b, options).unwrap()),
         "diff_in_days" => V::Float(diff_in_days_with(a, &b, options).unwrap()),
         "diff_in_weeks" => V::Float(diff_in_weeks_with(a, &b, options).unwrap()),
         "diff_in_months" => V::Float(diff_in_months_with(a, &b, options).unwrap()),
@@ -192,27 +193,27 @@ fn properties(case: &Case, a: &ZonedDateTime) -> Option<V> {
     let name = case.func.as_str();
     match name {
         "age" => return Some(V::Int(age(a, case.now_zoned()).unwrap())),
-        "local" => return Some(V::Bool(local(a, &zone(case.arg(1))))),
+        "local" => return Some(V::Bool(local(a, &zone(case.arg(1))).unwrap())),
         "offset_hours" => {
-            let value = offset_hours(a);
+            let value = offset_hours(a).unwrap();
             return Some(if value.fract() == 0.0 {
                 V::Int(value as i64)
             } else {
                 V::Float(value)
             });
         }
-        "timestamp_float" => return Some(V::Float(timestamp_float(a))),
+        "timestamp_float" => return Some(V::Float(timestamp_float(a).unwrap())),
         _ => {}
     }
-    dispatch!(name, (a), |x| V::Int(i64::from(x));
+    dispatch!(name, (a), |x: Result<_>| V::Int(i64::from(x.unwrap()));
         year, month, day, hour, minute, second, micro, milli, day_of_week, day_of_week_iso,
         day_of_year, week_of_year, iso_week, iso_week_year, week_of_month, week_number_in_month,
         quarter, days_in_month, days_in_year, days_in_quarter,
         offset, decade, century, millennium
     )
-    .or_else(|| dispatch!(name, (a), V::Int; timestamp, timestamp_ms))
-    .or_else(|| dispatch!(name, (a), V::Bool; dst, utc))
-    .or_else(|| dispatch!(name, (a), V::Str; timezone_name, tz_abbreviation))
+    .or_else(|| dispatch!(name, (a), |x: Result<_>| V::Int(x.unwrap()); timestamp, timestamp_ms))
+    .or_else(|| dispatch!(name, (a), |x: Result<_>| V::Bool(x.unwrap()); dst, utc))
+    .or_else(|| dispatch!(name, (a), |x: Result<_>| V::Str(x.unwrap()); timezone_name, tz_abbreviation))
 }
 
 fn relative(case: &Case, a: &ZonedDateTime) -> Option<V> {
@@ -225,7 +226,7 @@ fn relative(case: &Case, a: &ZonedDateTime) -> Option<V> {
         "is_last_unit" => return Some(result_bool(is_last_unit(a, &now, unit(case.arg(1))))),
         _ => {}
     }
-    dispatch!(name, (a, &now), V::Bool;
+    dispatch!(name, (a, &now), result_bool;
         is_today, is_past, is_future, is_now_or_future, is_now_or_past, is_current_microsecond,
         is_current_millisecond, is_current_second, is_current_minute, is_current_hour, is_current_day,
         is_current_week, is_current_month, is_current_quarter, is_current_year,
@@ -245,7 +246,7 @@ fn relative(case: &Case, a: &ZonedDateTime) -> Option<V> {
 
 fn comparison(case: &Case, a: &ZonedDateTime) -> Option<V> {
     let name = case.func.as_str();
-    let unary = dispatch!(name, (a), V::Bool;
+    let unary = dispatch!(name, (a), |x: Result<_>| V::Bool(x.unwrap());
         is_monday, is_tuesday, is_wednesday, is_thursday, is_friday, is_saturday, is_sunday,
         is_weekday, is_weekend, is_leap_year, is_long_year, is_long_iso_year, is_last_of_month,
         is_start_of_day, is_end_of_day
@@ -255,9 +256,11 @@ fn comparison(case: &Case, a: &ZonedDateTime) -> Option<V> {
     }
     match name {
         "is_start_of_day_with_precision" => {
-            return Some(V::Bool(is_start_of_day_with_precision(a, case.arg(1).bool())));
+            return Some(V::Bool(is_start_of_day_with_precision(a, case.arg(1).bool()).unwrap()));
         }
-        "is_end_of_day_with_precision" => return Some(V::Bool(is_end_of_day_with_precision(a, case.arg(1).bool()))),
+        "is_end_of_day_with_precision" => {
+            return Some(V::Bool(is_end_of_day_with_precision(a, case.arg(1).bool()).unwrap()));
+        }
         "is_start_of_day_with_interval" => {
             return Some(V::Bool(
                 is_start_of_day_with_interval(a, case.arg(1).str().parse().unwrap()).unwrap(),
@@ -282,18 +285,18 @@ fn comparison(case: &Case, a: &ZonedDateTime) -> Option<V> {
                 message: error.to_string(),
             },
         },
-        "is_same_month_with_year" => V::Bool(is_same_month_with_year(a, &b, case.arg(2).bool())),
-        "is_same_quarter_with_year" => V::Bool(is_same_quarter_with_year(a, &b, case.arg(2).bool())),
-        "between" => V::Bool(between(a, &b, case.arg(2).zoned(), case.arg(3).bool())),
-        "between_included" => V::Bool(between_included(a, &b, case.arg(2).zoned())),
-        "between_excluded" => V::Bool(between_excluded(a, &b, case.arg(2).zoned())),
-        "closest" => encoded_date(closest(a, &b, case.arg(2).zoned())),
-        "farthest" => encoded_date(farthest(a, &b, case.arg(2).zoned())),
+        "is_same_month_with_year" => V::Bool(is_same_month_with_year(a, &b, case.arg(2).bool()).unwrap()),
+        "is_same_quarter_with_year" => V::Bool(is_same_quarter_with_year(a, &b, case.arg(2).bool()).unwrap()),
+        "between" => V::Bool(between(a, &b, case.arg(2).zoned(), case.arg(3).bool()).unwrap()),
+        "between_included" => V::Bool(between_included(a, &b, case.arg(2).zoned()).unwrap()),
+        "between_excluded" => V::Bool(between_excluded(a, &b, case.arg(2).zoned()).unwrap()),
+        "closest" => encoded_date(closest(a, &b, case.arg(2).zoned()).unwrap()),
+        "farthest" => encoded_date(farthest(a, &b, case.arg(2).zoned()).unwrap()),
         "average" => encoded_date(average(a, &b).unwrap()),
-        "min" => encoded_date(min(a, &b)),
-        "max" => encoded_date(max(a, &b)),
+        "min" => encoded_date(min(a, &b).unwrap()),
+        "max" => encoded_date(max(a, &b).unwrap()),
         _ => {
-            return dispatch!(name, (a, &b), V::Bool;
+            return dispatch!(name, (a, &b), |x: Result<_>| V::Bool(x.unwrap());
                 eq, ne, gt, gte, lt, lte, is_birthday, is_same_microsecond, is_same_millisecond,
                 is_same_second, is_same_minute, is_same_hour, is_same_day, is_same_week,
                 is_same_month, is_same_quarter, is_same_year, is_same_decade, is_same_century,
@@ -307,8 +310,8 @@ fn comparison(case: &Case, a: &ZonedDateTime) -> Option<V> {
 fn modifiers(case: &Case, a: &ZonedDateTime) -> Option<V> {
     let name = case.func.as_str();
     let value = match name {
-        "copy" => return Some(encoded_date(copy(a))),
-        "set_timezone" => return Some(encoded_date(set_timezone(a, zone(case.arg(1))))),
+        "copy" => return Some(encoded_date(copy(a).unwrap())),
+        "set_timezone" => return Some(encoded_date(set_timezone(a, zone(case.arg(1))).unwrap())),
         "set_date" => set_date(a, case.arg(1).int(), case.arg(2).int(), case.arg(3).int()),
         "set_iso_date" => set_iso_date(a, case.arg(1).int(), case.arg(2).int(), case.arg(3).int()),
         "set_time" => set_time(

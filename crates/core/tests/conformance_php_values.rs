@@ -2,7 +2,7 @@ mod common;
 
 use common::{
     V,
-    php_values::{error_kind, input, output},
+    php_values::{input, output, php_outcome},
     run_group, unknown,
 };
 use laravel_rust_format_core::{
@@ -40,7 +40,7 @@ fn php_values_match_php() {
                     }
                     Ok(output(&PhpValue::Array(array)))
                 })();
-                return error_kind(array, case, &["TypeError", "Error"]);
+                return php_outcome(array);
             }
             _ => return unknown(case),
         };
@@ -75,4 +75,41 @@ fn json_value_adapts_without_owning() {
         php::json_encode(&php::array_filter(&value["list"]).unwrap(), JsonFlags::NONE).unwrap(),
         r#"{"2":true}"#
     );
+}
+
+#[test]
+fn inserts_one_hundred_thousand_distinct_keys_in_order() {
+    use php::{AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpValue};
+
+    let mut array = PhpArray::default();
+    for index in 0..50_000 {
+        assert_eq!(array.insert(PhpKey::Int(index), PhpValue::Null), None);
+        assert_eq!(
+            array.insert(PhpKey::String(format!("key-{index}")), PhpValue::Null),
+            None
+        );
+    }
+    let mut clone = array.clone();
+    assert_eq!(
+        clone.insert(PhpKey::String("7".into()), PhpValue::Bool(true)),
+        Some(PhpValue::Null)
+    );
+    assert_ne!(clone, array);
+    {
+        let mut entries = clone.entries();
+        for index in 0..50_000 {
+            let value = if index == 7 {
+                PhpValue::Bool(true)
+            } else {
+                PhpValue::Null
+            };
+            assert_eq!(entries.next(), Some((PhpKeyRef::Int(index), &value)));
+            assert_eq!(
+                entries.next(),
+                Some((PhpKeyRef::String(&format!("key-{index}")), &PhpValue::Null))
+            );
+        }
+        assert!(entries.next().is_none());
+    }
+    assert_eq!(clone.append(PhpValue::Null).unwrap(), 50_000);
 }

@@ -2,7 +2,7 @@ mod common;
 
 use common::{
     V,
-    php_values::{error_kind, input},
+    php_values::{input, php_outcome},
     run_group, unknown,
 };
 use laravel_rust_format_core::php::{self, JsonFlags, PhpArray, PhpValue};
@@ -23,7 +23,7 @@ fn php_json_matches_php() {
             }
             _ => return unknown(case),
         };
-        error_kind(php::json_encode(&value, flags).map(V::Str), case, &["JsonException"])
+        php_outcome(php::json_encode(&value, flags).map(V::Str))
     });
 }
 

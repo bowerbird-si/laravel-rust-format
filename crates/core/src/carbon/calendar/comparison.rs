@@ -6,9 +6,9 @@ macro_rules! instant_predicate {
     ($name:ident, $php:literal, $op:tt, $result:literal) => {
         #[doc = concat!("Carbon's `", $php, "()`. Compares instants at microsecond precision, regardless of zone.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($name), ";\n",
-            "assert_eq!(", stringify!($name), "(date(2024, 1, 1), date(2024, 1, 2)), ", stringify!($result), ");\n```")]
-        pub fn $name(a: impl CarbonInput, b: impl CarbonInput) -> bool {
-            date_input(a).timestamp() $op date_input(b).timestamp()
+            "assert_eq!(", stringify!($name), "(date(2024, 1, 1), date(2024, 1, 2)).unwrap(), ", stringify!($result), ");\n```")]
+        pub fn $name(a: impl CarbonInput, b: impl CarbonInput) -> Result<bool> {
+            Ok(date_input(a)?.timestamp() $op date_input(b)?.timestamp())
         }
     };
 }
@@ -28,20 +28,20 @@ instant_predicate!(is_now_or_future, "isNowOrFuture", >=, false);
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::between;
-/// assert!(between(date(2024, 1, 1), date(2024, 1, 3), date(2024, 1, 1), true));
+/// assert!(between(date(2024, 1, 1), date(2024, 1, 3), date(2024, 1, 1), true).unwrap());
 /// ```
-pub fn between(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput, inclusive: bool) -> bool {
+pub fn between(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput, inclusive: bool) -> Result<bool> {
     let (date, a, b) = (
-        date_input(date).timestamp(),
-        date_input(a).timestamp(),
-        date_input(b).timestamp(),
+        date_input(date)?.timestamp(),
+        date_input(a)?.timestamp(),
+        date_input(b)?.timestamp(),
     );
     let (lower, upper) = if a <= b { (a, b) } else { (b, a) };
-    if inclusive {
+    Ok(if inclusive {
         lower <= date && date <= upper
     } else {
         lower < date && date < upper
-    }
+    })
 }
 
 /// Carbon's `betweenIncluded($a, $b)`. Both endpoints are included.
@@ -49,9 +49,9 @@ pub fn between(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput,
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::between_included;
-/// assert!(between_included(date(2024, 1, 1), date(2024, 1, 3), date(2024, 1, 1)));
+/// assert!(between_included(date(2024, 1, 1), date(2024, 1, 3), date(2024, 1, 1)).unwrap());
 /// ```
-pub fn between_included(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput) -> bool {
+pub fn between_included(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput) -> Result<bool> {
     between(date, a, b, true)
 }
 
@@ -60,10 +60,14 @@ pub fn between_included(date: impl CarbonInput, a: impl CarbonInput, b: impl Car
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::between_excluded;
-/// assert!(!between_excluded(date(2024, 1, 1), date(2024, 1, 3), date(2024, 1, 1)));
+/// assert!(!between_excluded(date(2024, 1, 1), date(2024, 1, 3), date(2024, 1, 1)).unwrap());
 /// ```
-pub fn between_excluded(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput) -> bool {
+pub fn between_excluded(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput) -> Result<bool> {
     between(date, a, b, false)
+}
+
+pub(super) fn weekend(day: Weekday) -> bool {
+    matches!(day, Weekday::Saturday | Weekday::Sunday)
 }
 
 fn same(a: &ZonedDateTime, b: &ZonedDateTime, unit: CalendarUnit) -> bool {
@@ -86,11 +90,11 @@ fn same(a: &ZonedDateTime, b: &ZonedDateTime, unit: CalendarUnit) -> bool {
             a.week() == b.week() && a.year() == b.year()
         }
         Month => month() && year(),
-        Quarter => quarter(a) == quarter(b) && year(),
+        Quarter => properties::quarter_of(a.month()) == properties::quarter_of(b.month()) && year(),
         Year => year(),
-        Decade => decade(a) == decade(b),
-        Century => century(a) == century(b),
-        Millennium => millennium(a) == millennium(b),
+        Decade => properties::ordinal(a.year(), 10, false) == properties::ordinal(b.year(), 10, false),
+        Century => properties::ordinal(a.year(), 100, true) == properties::ordinal(b.year(), 100, true),
+        Millennium => properties::ordinal(a.year(), 1000, true) == properties::ordinal(b.year(), 1000, true),
         Weekday | WeekendDay => unreachable!("Carbon does not compare these units"),
     }
 }
@@ -107,16 +111,16 @@ pub fn is_same_unit(a: impl CarbonInput, b: impl CarbonInput, unit: CalendarUnit
     if matches!(unit, Weekday | WeekendDay) {
         return Err(Error::invalid_argument("Carbon cannot compare this unit"));
     }
-    Ok(same(&date_input(a), &date_input(b), unit))
+    Ok(same(&date_input(a)?, &date_input(b)?, unit))
 }
 
 macro_rules! same_unit {
     ($unit:ident, $name:ident, $php:literal, $result:literal) => {
         #[doc = concat!("Carbon's `isSame", $php, "()`. Compares the local fields in each operand's own zone.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($name), ";\n",
-            "assert_eq!(", stringify!($name), "(date(2024, 5, 15), date(2024, 5, 16)), ", stringify!($result), ");\n```")]
-        pub fn $name(a: impl CarbonInput, b: impl CarbonInput) -> bool {
-            same(&date_input(a), &date_input(b), $unit)
+            "assert_eq!(", stringify!($name), "(date(2024, 5, 15), date(2024, 5, 16)).unwrap(), ", stringify!($result), ");\n```")]
+        pub fn $name(a: impl CarbonInput, b: impl CarbonInput) -> Result<bool> {
+            Ok(same(&date_input(a)?, &date_input(b)?, $unit))
         }
     };
 }
@@ -139,11 +143,11 @@ same_unit!(Millennium, is_same_millennium, "Millennium", true);
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::is_same_month_with_year;
-/// assert!(is_same_month_with_year(date(2024, 5, 1), date(2020, 5, 2), false));
+/// assert!(is_same_month_with_year(date(2024, 5, 1), date(2020, 5, 2), false).unwrap());
 /// ```
-pub fn is_same_month_with_year(a: impl CarbonInput, b: impl CarbonInput, of_same_year: bool) -> bool {
-    let (a, b) = (date_input(a), date_input(b));
-    a.month() == b.month() && (!of_same_year || a.year() == b.year())
+pub fn is_same_month_with_year(a: impl CarbonInput, b: impl CarbonInput, of_same_year: bool) -> Result<bool> {
+    let (a, b) = (date_input(a)?, date_input(b)?);
+    Ok(a.month() == b.month() && (!of_same_year || a.year() == b.year()))
 }
 
 /// Carbon's `isSameQuarter($date, $ofSameYear)`. Pass false to compare quarter numbers alone.
@@ -151,20 +155,21 @@ pub fn is_same_month_with_year(a: impl CarbonInput, b: impl CarbonInput, of_same
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::is_same_quarter_with_year;
-/// assert!(is_same_quarter_with_year(date(2024, 5, 1), date(2020, 6, 2), false));
+/// assert!(is_same_quarter_with_year(date(2024, 5, 1), date(2020, 6, 2), false).unwrap());
 /// ```
-pub fn is_same_quarter_with_year(a: impl CarbonInput, b: impl CarbonInput, of_same_year: bool) -> bool {
-    let (a, b) = (date_input(a), date_input(b));
-    quarter(&a) == quarter(&b) && (!of_same_year || a.year() == b.year())
+pub fn is_same_quarter_with_year(a: impl CarbonInput, b: impl CarbonInput, of_same_year: bool) -> Result<bool> {
+    let (a, b) = (date_input(a)?, date_input(b)?);
+    Ok(properties::quarter_of(a.month()) == properties::quarter_of(b.month())
+        && (!of_same_year || a.year() == b.year()))
 }
 
 macro_rules! predicate {
     ($name:ident, $php:literal, $note:literal, $test:expr, $value:literal) => {
         #[doc = concat!("Carbon's `", $php, "()`. ", $note, "\n\n```\n",
                             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($name), ";\n",
-                            "assert_eq!(", stringify!($name), "(date(2020, 12, 31)), ", stringify!($value), ");\n```")]
-        pub fn $name(date: impl CarbonInput) -> bool {
-            $test(date_input(date))
+                            "assert_eq!(", stringify!($name), "(date(2020, 12, 31)).unwrap(), ", stringify!($value), ");\n```")]
+        pub fn $name(date: impl CarbonInput) -> Result<bool> {
+            Ok($test(date_input(date)?))
         }
     };
 }
@@ -173,14 +178,14 @@ predicate!(
     is_weekday,
     "isWeekday",
     "Uses the Monday–Friday workweek.",
-    |date: ZonedDateTime| !is_weekend(date),
+    |date: ZonedDateTime| !weekend(date.weekday()),
     true
 );
 predicate!(
     is_weekend,
     "isWeekend",
     "Uses Saturday and Sunday.",
-    |date: ZonedDateTime| matches!(date.weekday(), Weekday::Saturday | Weekday::Sunday),
+    |date: ZonedDateTime| weekend(date.weekday()),
     false
 );
 predicate!(
@@ -267,14 +272,14 @@ predicate!(
     is_start_of_day,
     "isStartOfDay",
     "Accepts any microsecond in the first second.",
-    |date| is_start_of_day_with_precision(date, false),
+    |date: ZonedDateTime| start_of_day_matches(date.time(), false),
     true
 );
 predicate!(
     is_end_of_day,
     "isEndOfDay",
     "Accepts any microsecond in the final second.",
-    |date| is_end_of_day_with_precision(date, false),
+    |date: ZonedDateTime| end_of_day_matches(date.time(), false),
     false
 );
 
@@ -283,11 +288,11 @@ predicate!(
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::is_birthday;
-/// assert!(is_birthday(date(2000, 2, 29), date(2024, 2, 29)));
+/// assert!(is_birthday(date(2000, 2, 29), date(2024, 2, 29)).unwrap());
 /// ```
-pub fn is_birthday(a: impl CarbonInput, b: impl CarbonInput) -> bool {
-    let (a, b) = (date_input(a), date_input(b));
-    (a.month(), a.day()) == (b.month(), b.day())
+pub fn is_birthday(a: impl CarbonInput, b: impl CarbonInput) -> Result<bool> {
+    let (a, b) = (date_input(a)?, date_input(b)?);
+    Ok((a.month(), a.day()) == (b.month(), b.day()))
 }
 
 /// Carbon's `isStartOfDay($checkMicroseconds)`. True at precisely midnight when strict.
@@ -295,11 +300,11 @@ pub fn is_birthday(a: impl CarbonInput, b: impl CarbonInput) -> bool {
 /// ```
 /// use jiff::civil::datetime;
 /// use laravel_rust_format_core::carbon::is_start_of_day_with_precision;
-/// assert!(!is_start_of_day_with_precision(datetime(2024, 1, 1, 0, 0, 0, 1_000), true));
+/// assert!(!is_start_of_day_with_precision(datetime(2024, 1, 1, 0, 0, 0, 1_000), true).unwrap());
 /// ```
-pub fn is_start_of_day_with_precision(date: impl CarbonInput, check_microseconds: bool) -> bool {
-    let time = date_input(date).time();
-    (time.hour(), time.minute(), time.second()) == (0, 0, 0) && (!check_microseconds || time.subsec_nanosecond() == 0)
+pub fn is_start_of_day_with_precision(date: impl CarbonInput, check_microseconds: bool) -> Result<bool> {
+    let time = date_input(date)?.time();
+    Ok(start_of_day_matches(time, check_microseconds))
 }
 
 /// Carbon's `isEndOfDay($checkMicroseconds)`. Strict mode requires `23:59:59.999999`.
@@ -307,10 +312,18 @@ pub fn is_start_of_day_with_precision(date: impl CarbonInput, check_microseconds
 /// ```
 /// use jiff::civil::datetime;
 /// use laravel_rust_format_core::carbon::is_end_of_day_with_precision;
-/// assert!(is_end_of_day_with_precision(datetime(2024, 1, 1, 23, 59, 59, 999_999_000), true));
+/// assert!(is_end_of_day_with_precision(datetime(2024, 1, 1, 23, 59, 59, 999_999_000), true).unwrap());
 /// ```
-pub fn is_end_of_day_with_precision(date: impl CarbonInput, check_microseconds: bool) -> bool {
-    let time = date_input(date).time();
+pub fn is_end_of_day_with_precision(date: impl CarbonInput, check_microseconds: bool) -> Result<bool> {
+    let time = date_input(date)?.time();
+    Ok(end_of_day_matches(time, check_microseconds))
+}
+
+fn start_of_day_matches(time: Time, check_microseconds: bool) -> bool {
+    (time.hour(), time.minute(), time.second()) == (0, 0, 0) && (!check_microseconds || time.subsec_nanosecond() == 0)
+}
+
+fn end_of_day_matches(time: Time, check_microseconds: bool) -> bool {
     (time.hour(), time.minute(), time.second()) == (23, 59, 59)
         && (!check_microseconds || time.subsec_nanosecond() == 999_999_000)
 }
@@ -323,7 +336,7 @@ pub fn is_end_of_day_with_precision(date: impl CarbonInput, check_microseconds: 
 /// assert!(is_start_of_day_with_interval(datetime(2024, 1, 1, 0, 14, 59, 0), Span::new().minutes(15)).unwrap());
 /// ```
 pub fn is_start_of_day_with_interval(date: impl CarbonInput, interval: Span) -> Result<bool> {
-    let date = date_input(date);
+    let date = date_input(date)?;
     let maximum = add_span(start_of_day(&date)?, interval)?;
     Ok(date.datetime() < maximum.datetime())
 }
@@ -336,7 +349,7 @@ pub fn is_start_of_day_with_interval(date: impl CarbonInput, interval: Span) -> 
 /// assert!(is_end_of_day_with_interval(datetime(2024, 1, 1, 23, 45, 0, 0), Span::new().minutes(15)).unwrap());
 /// ```
 pub fn is_end_of_day_with_interval(date: impl CarbonInput, interval: Span) -> Result<bool> {
-    let date = date_input(date);
+    let date = date_input(date)?;
     let minimum = sub_span(end_of_day(&date)?, interval)?;
     Ok(date.datetime() > minimum.datetime())
 }
@@ -355,7 +368,7 @@ fn relative(date: ZonedDateTime, now: ZonedDateTime, unit: CalendarUnit, shift: 
 /// assert!(is_current_unit(date(2024, 1, 1), date(2024, 1, 30), CalendarUnit::Month).unwrap());
 /// ```
 pub fn is_current_unit(date: impl CarbonInput, now: impl CarbonInput, unit: CalendarUnit) -> Result<bool> {
-    relative(date_input(date), date_input(now), unit, 0)
+    relative(date_input(date)?, date_input(now)?, unit, 0)
 }
 
 /// Carbon's `isNextYear()` and other `isNext*` calls. Carbon subtracts one unit
@@ -367,7 +380,7 @@ pub fn is_current_unit(date: impl CarbonInput, now: impl CarbonInput, unit: Cale
 /// assert!(is_next_unit(date(2024, 3, 31), date(2024, 2, 15), CalendarUnit::Month).unwrap());
 /// ```
 pub fn is_next_unit(date: impl CarbonInput, now: impl CarbonInput, unit: CalendarUnit) -> Result<bool> {
-    relative(date_input(date), date_input(now), unit, -1)
+    relative(date_input(date)?, date_input(now)?, unit, -1)
 }
 
 /// Carbon's `isLastYear()` and other `isLast*` calls. Carbon adds one unit
@@ -379,18 +392,18 @@ pub fn is_next_unit(date: impl CarbonInput, now: impl CarbonInput, unit: Calenda
 /// assert!(is_last_unit(date(2024, 2, 29), date(2024, 3, 15), CalendarUnit::Month).unwrap());
 /// ```
 pub fn is_last_unit(date: impl CarbonInput, now: impl CarbonInput, unit: CalendarUnit) -> Result<bool> {
-    relative(date_input(date), date_input(now), unit, 1)
+    relative(date_input(date)?, date_input(now)?, unit, 1)
 }
 
 macro_rules! relative_unit {
     ($unit:ident, $php:literal, $current:ident, $next:ident, $last:ident) => {
         #[doc = concat!("Carbon's `isCurrent", $php, "()`. Takes an explicit reference instant.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($current), ";\n",
-            "assert!(", stringify!($current), "(date(2024, 1, 1), date(2024, 1, 1)));\n```")]
-        pub fn $current(date: impl CarbonInput, now: impl CarbonInput) -> bool {
-            let date = date_input(date);
-            let now = date_input(now).with_time_zone(date.time_zone().clone());
-            same(&date, &now, $unit)
+            "assert!(", stringify!($current), "(date(2024, 1, 1), date(2024, 1, 1)).unwrap());\n```")]
+        pub fn $current(date: impl CarbonInput, now: impl CarbonInput) -> Result<bool> {
+            let date = date_input(date)?;
+            let now = date_input(now)?.with_time_zone(date.time_zone().clone());
+            Ok(same(&date, &now, $unit))
         }
         #[doc = concat!("Carbon's `isNext", $php, "()`. Takes an explicit reference instant.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::{", stringify!($next), ", CalendarUnit, add_unit};\n",
@@ -445,15 +458,15 @@ relative_unit!(
 /// ```
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::is_today;
-/// assert!(is_today(date(2024, 1, 1), date(2024, 1, 1)));
+/// assert!(is_today(date(2024, 1, 1), date(2024, 1, 1)).unwrap());
 /// ```
-pub fn is_today(date: impl CarbonInput, now: impl CarbonInput) -> bool {
+pub fn is_today(date: impl CarbonInput, now: impl CarbonInput) -> Result<bool> {
     is_current_day(date, now)
 }
 
 fn is_relative_day(date: impl CarbonInput, now: impl CarbonInput, step: i64) -> Result<bool> {
-    let date = date_input(date);
-    let now = date_input(now).with_time_zone(date.time_zone().clone());
+    let date = date_input(date)?;
+    let now = date_input(now)?.with_time_zone(date.time_zone().clone());
     let day = add_date_days(now.date(), step)?;
     let relative = resolve_wall(&now, on_date(day, Time::MIN))?;
     Ok(date.date() == relative.date())
@@ -485,10 +498,10 @@ macro_rules! select {
     ($name:ident, $op:tt, $sample:literal) => {
         #[doc = concat!("Carbon's `", stringify!($name), "($date)`. Ties return the second operand, preserving its zone.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($name), ";\n",
-            "assert_eq!(", stringify!($name), "(date(2024, 1, 1), date(2024, 1, 2)).day(), ", stringify!($sample), ");\n```")]
-        pub fn $name(a: impl CarbonInput, b: impl CarbonInput) -> ZonedDateTime {
-            let (a, b) = (date_input(a), date_input(b));
-            if a $op b { a } else { b }
+            "assert_eq!(", stringify!($name), "(date(2024, 1, 1), date(2024, 1, 2)).unwrap().day(), ", stringify!($sample), ");\n```")]
+        pub fn $name(a: impl CarbonInput, b: impl CarbonInput) -> Result<ZonedDateTime> {
+            let (a, b) = (date_input(a)?, date_input(b)?);
+            Ok(if a $op b { a } else { b })
         }
     };
 }
@@ -499,11 +512,11 @@ macro_rules! select_distance {
     ($name:ident, $op:tt, $sample:literal) => {
         #[doc = concat!("Carbon's `", stringify!($name), "($a, $b)`. Compares elapsed microseconds and returns the second candidate on a tie.\n\n```\n",
             "use jiff::civil::date;\nuse laravel_rust_format_core::carbon::", stringify!($name), ";\n",
-            "assert_eq!(", stringify!($name), "(date(2024, 1, 1), date(2024, 1, 2), date(2024, 1, 5)).day(), ", stringify!($sample), ");\n```")]
-        pub fn $name(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput) -> ZonedDateTime {
-            let (date, a, b) = (date_input(date), date_input(a), date_input(b));
+            "assert_eq!(", stringify!($name), "(date(2024, 1, 1), date(2024, 1, 2), date(2024, 1, 5)).unwrap().day(), ", stringify!($sample), ");\n```")]
+        pub fn $name(date: impl CarbonInput, a: impl CarbonInput, b: impl CarbonInput) -> Result<ZonedDateTime> {
+            let (date, a, b) = (date_input(date)?, date_input(a)?, date_input(b)?);
             let options = DifferenceOptions::default().absolute(true);
-            if diff_in_microseconds_with(&date, &a, options) $op diff_in_microseconds_with(&date, &b, options) { a } else { b }
+            Ok(if diff_in_microseconds_with(&date, &a, options)? $op diff_in_microseconds_with(&date, &b, options)? { a } else { b })
         }
     };
 }
@@ -520,8 +533,8 @@ select_distance!(farthest, >, 5);
 /// assert_eq!(average(date(2024, 1, 1), date(2024, 1, 2)).unwrap().hour(), 12);
 /// ```
 pub fn average(a: impl CarbonInput, b: impl CarbonInput) -> Result<ZonedDateTime> {
-    let a = date_input(a);
-    let delta = (diff_in_microseconds(&a, b) / 2.0) as i64;
+    let a = date_input(a)?;
+    let delta = (diff_in_microseconds(&a, b)? / 2.0) as i64;
     let halfway = micros(&a) + delta;
     let fraction = halfway.rem_euclid(MICROS_PER_SECOND);
     // Carbon constructs a PHP "@seconds.fraction" string using the floored seconds.
