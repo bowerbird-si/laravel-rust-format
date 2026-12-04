@@ -1,0 +1,392 @@
+use comrak::{
+    Arena, Options,
+    html::{ChildRendering, Context, format_document_with_formatter, format_node_default},
+    nodes::{Node, NodeValue},
+    options::Plugins,
+    parse_document,
+};
+use pcre2::bytes::RegexBuilder;
+use std::{borrow::Cow, fmt, fmt::Write as _, sync::LazyLock};
+
+/// PHP's `html_input` option for `Str::markdown` and `Str::inlineMarkdown`.
+/// The default passes through HTML allowed by GFM's tag filter.
+///
+/// ```
+/// use laravel_rust_format_core::str::{HtmlInput, MarkdownOptions, markdown_with};
+/// let options = MarkdownOptions { html_input: HtmlInput::Escape, ..Default::default() };
+/// assert_eq!(markdown_with("a <b>x</b>", &options), "<p>a &lt;b&gt;x&lt;/b&gt;</p>\n");
+/// ```
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum HtmlInput {
+    /// Preserve raw HTML apart from the GFM-disallowed tags.
+    #[default]
+    Allow,
+    /// Remove raw HTML nodes.
+    Strip,
+    /// Display raw HTML nodes as escaped text.
+    Escape,
+}
+
+/// Supported options for `Str::markdown` and `Str::inlineMarkdown`. The defaults match
+/// Laravel's HTML and link settings. PHP extension instances are specific to League CommonMark.
+///
+/// ```
+/// use laravel_rust_format_core::str::{MarkdownOptions, markdown_with};
+/// let options = MarkdownOptions { allow_unsafe_links: false, ..Default::default() };
+/// assert_eq!(markdown_with("[x](javascript:foo)", &options), "<p><a>x</a></p>\n");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MarkdownOptions<'a> {
+    /// How to handle raw HTML in the source.
+    pub html_input: HtmlInput,
+    /// Whether to render hrefs and image sources potentially unsafe for browsers.
+    pub allow_unsafe_links: bool,
+    /// Rendered text for a soft line break, inserted verbatim.
+    pub soft_break: &'a str,
+}
+
+impl Default for MarkdownOptions<'_> {
+    fn default() -> Self {
+        Self {
+            html_input: HtmlInput::Allow,
+            allow_unsafe_links: true,
+            soft_break: "\n",
+        }
+    }
+}
+
+/// PHP's `Str::markdown($string)`. Renders CommonMark with GFM tables, bare autolinks,
+/// strikethrough, task lists and the GFM tag filter. HTML is **not byte-exact** with League
+/// CommonMark in every case. The default permits raw HTML and unsafe link schemes.
+///
+/// ```
+/// use laravel_rust_format_core::str::markdown;
+/// assert_eq!(markdown("## Heading\n\n~~old~~"), "<h2>Heading</h2>\n<p><del>old</del></p>\n");
+/// ```
+pub fn markdown(input: &str) -> String {
+    markdown_with(input, &MarkdownOptions::default())
+}
+
+/// PHP's `Str::markdown($string, $options)` with the options in [`MarkdownOptions`].
+/// HTML is **not byte-exact** with League CommonMark in every case.
+///
+/// ```
+/// use laravel_rust_format_core::str::{MarkdownOptions, markdown_with};
+/// let options = MarkdownOptions { soft_break: "<br />", ..Default::default() };
+/// assert_eq!(markdown_with("a\nb", &options), "<p>a<br />b</p>\n");
+/// ```
+pub fn markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
+    let arena = Arena::new();
+    let options = comrak_options();
+    let root = parse_document(&arena, input, &options);
+    render(root, &options, settings, None)
+}
+
+/// PHP's `Str::inlineMarkdown($string)`. Renders inline constructs without paragraph
+/// wrappers. Ordinary block syntax stays literal, and GFM tables can still render.
+/// The Comrak-based approximation is **not byte-exact** with League CommonMark.
+///
+/// ```
+/// use laravel_rust_format_core::str::inline_markdown;
+/// assert_eq!(inline_markdown("# **Hello**\n- ~~old~~"), "# <strong>Hello</strong>\n- <del>old</del>\n");
+/// ```
+pub fn inline_markdown(input: &str) -> String {
+    inline_markdown_with(input, &MarkdownOptions::default())
+}
+
+/// PHP's `Str::inlineMarkdown($string, $options)` with the options in [`MarkdownOptions`].
+/// HTML is **not byte-exact** with League CommonMark in every case.
+///
+/// ```
+/// use laravel_rust_format_core::str::{HtmlInput, MarkdownOptions, inline_markdown_with};
+/// let options = MarkdownOptions { html_input: HtmlInput::Strip, ..Default::default() };
+/// assert_eq!(inline_markdown_with("<b>Hello</b>", &options), "Hello\n");
+/// ```
+pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
+    let arena = Arena::new();
+    let mut options = comrak_options();
+    options.extension.tasklist = false;
+    options.parse.ignore_setext = true;
+
+    let input = input.replace("\r\n", "\n").replace('\r', "\n");
+    let mut marker = (0..)
+        .map(|index| format!("\u{e000}{index}\u{e001}"))
+        .find(|marker| !input.contains(marker))
+        .expect("finite input cannot contain every marker");
+    marker.push(' ');
+    let shielded = shield_blocks(&input, &marker);
+    let root = parse_document(&arena, &shielded, &options);
+    let mut html = String::new();
+    for (index, node) in root.children().enumerate() {
+        if index != 0 {
+            html.push('\n');
+        }
+        let block = render(node, &options, settings, Some(&marker));
+        if matches!(node.data().value, NodeValue::Table(_)) {
+            html.push_str(block.strip_suffix('\n').unwrap_or(&block));
+        } else {
+            html.push_str(&block);
+        }
+    }
+    html.replace(&marker, "").replace(marker.trim_end(), "")
+}
+
+fn shield_blocks(input: &str, marker: &str) -> String {
+    // Comrak has no inlines-only parser. Keep potential block openers inside a
+    // paragraph so delimiters and links still receive the ordinary inline parse.
+    let mut output = String::with_capacity(input.len());
+    let mut after_reference_label = false;
+    for line in input.split_inclusive('\n') {
+        let line = line.trim_start_matches([' ', '\t']);
+        let trimmed = line.trim_end_matches([' ', '\t', '\n']);
+        if starts_block(trimmed) && !(after_reference_label && trimmed.starts_with('<')) {
+            output.push_str(marker);
+        }
+        output.push_str(line);
+        after_reference_label = trimmed.starts_with('[') && trimmed.ends_with("]:");
+    }
+    output
+}
+
+fn starts_block(line: &str) -> bool {
+    if line.starts_with(['#', '>', '<']) || line.starts_with("```") || line.starts_with("~~~") {
+        return true;
+    }
+    if matches!(line, "-" | "+" | "*")
+        || ["- ", "+ ", "* ", "-\t", "+\t", "*\t"]
+            .iter()
+            .any(|prefix| line.starts_with(prefix))
+    {
+        return true;
+    }
+    if let Some(marker @ (b'*' | b'-' | b'_')) = line.bytes().next()
+        && line
+            .bytes()
+            .filter(|byte| *byte != b' ' && *byte != b'\t')
+            .all(|byte| byte == marker)
+        && line.bytes().filter(|byte| *byte == marker).count() >= 3
+    {
+        return true;
+    }
+    let digits = line.bytes().take_while(u8::is_ascii_digit).count();
+    (1..=9).contains(&digits)
+        && line
+            .as_bytes()
+            .get(digits)
+            .is_some_and(|byte| matches!(byte, b'.' | b')'))
+        && line
+            .as_bytes()
+            .get(digits + 1)
+            .is_none_or(|byte| matches!(byte, b' ' | b'\t'))
+}
+
+fn comrak_options() -> Options<'static> {
+    let mut options = Options::default();
+    options.extension.table = true;
+    options.extension.autolink = true;
+    options.extension.strikethrough = true;
+    options.extension.tasklist = true;
+    options.render.r#unsafe = true;
+    options
+}
+
+struct RenderSettings<'a> {
+    php: &'a MarkdownOptions<'a>,
+    inline_marker: Option<&'a str>,
+}
+
+fn render(
+    node: Node<'_>,
+    options: &Options<'_>,
+    settings: &MarkdownOptions<'_>,
+    inline_marker: Option<&str>,
+) -> String {
+    let mut output = String::new();
+    format_document_with_formatter(
+        node,
+        options,
+        &mut output,
+        &Plugins::default(),
+        format_node,
+        RenderSettings {
+            php: settings,
+            inline_marker,
+        },
+    )
+    .expect("writing to a String");
+    output
+}
+
+fn format_node(
+    context: &mut Context<'_, '_, RenderSettings<'_>>,
+    node: Node<'_>,
+    entering: bool,
+) -> Result<ChildRendering, fmt::Error> {
+    match node.data().value {
+        NodeValue::Paragraph if context.user.inline_marker.is_some() => {
+            if !entering {
+                context.write_char('\n')?;
+            }
+        }
+        NodeValue::Code(ref code) if context.user.inline_marker.is_some() => {
+            if entering {
+                let marker = context.user.inline_marker.expect("inline renderer");
+                context.write_str("<code>")?;
+                if let Some(text) = code.literal.strip_suffix(marker.trim_end()) {
+                    // The marker occupied the last line of the code span. Comrak
+                    // already removed the leading padding if there was any.
+                    let text = text.strip_suffix(' ').unwrap_or(text).replace(marker, "");
+                    context.escape(if text.is_empty() { " " } else { &text })?;
+                } else {
+                    context.escape(&code.literal.replace(marker, ""))?;
+                }
+                context.write_str("</code>")?;
+            }
+        }
+        NodeValue::SoftBreak => {
+            if entering {
+                context.write_str(context.user.php.soft_break)?;
+            }
+        }
+        NodeValue::HtmlInline(ref raw) if entering => render_html(context, raw)?,
+        NodeValue::HtmlBlock(ref raw) if entering => {
+            if context.user.php.html_input == HtmlInput::Strip {
+                if node.previous_sibling().is_some() || node.next_sibling().is_some() {
+                    context.lf()?;
+                }
+            } else {
+                context.cr()?;
+                render_html(context, &raw.literal)?;
+                context.cr()?;
+            }
+        }
+        NodeValue::TaskItem(ref task) => {
+            if entering {
+                context.cr()?;
+                context.write_str("<li><input ")?;
+                if task.symbol.is_some() {
+                    context.write_str("checked=\"\" ")?;
+                }
+                context.write_str("disabled=\"\" type=\"checkbox\"> ")?;
+            } else {
+                context.write_str("</li>\n")?;
+            }
+        }
+        NodeValue::Link(ref link) => {
+            if entering {
+                context.write_str("<a")?;
+                if !unsafe_link(context.user.php, &link.url) {
+                    context.write_str(" href=\"")?;
+                    render_url(context, &link.url)?;
+                    context.write_char('"')?;
+                }
+                render_title(context, &link.title)?;
+                context.write_char('>')?;
+            } else {
+                context.write_str("</a>")?;
+            }
+        }
+        NodeValue::Image(ref image) => {
+            if entering {
+                context.write_str("<img src=\"")?;
+                if !unsafe_link(context.user.php, &image.url) {
+                    render_url(context, &image.url)?;
+                }
+                context.write_str("\" alt=\"")?;
+                for child in node.descendants().skip(1) {
+                    match child.data().value {
+                        NodeValue::Text(ref literal) => context.escape(literal)?,
+                        NodeValue::HtmlInline(ref literal) => context.escape(literal)?,
+                        NodeValue::Code(ref code) => context.escape(&code.literal)?,
+                        NodeValue::SoftBreak | NodeValue::LineBreak => context.write_char('\n')?,
+                        _ => {}
+                    }
+                }
+                context.write_char('"')?;
+                render_title(context, &image.title)?;
+                context.write_str(" />")?;
+                return Ok(ChildRendering::Skip);
+            }
+        }
+        _ => return format_node_default(context, node, entering),
+    }
+    Ok(ChildRendering::HTML)
+}
+
+fn render_html(context: &mut Context<'_, '_, RenderSettings<'_>>, raw: &str) -> fmt::Result {
+    static TAGFILTER: LazyLock<pcre2::bytes::Regex> = LazyLock::new(|| {
+        RegexBuilder::new()
+            .caseless(true)
+            .build(r"</?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?=[\s/>]|$)")
+            .expect("static GFM tag filter")
+    });
+    match context.user.php.html_input {
+        HtmlInput::Strip => Ok(()),
+        HtmlInput::Escape => context.escape(raw),
+        HtmlInput::Allow => {
+            let mut end = 0;
+            for hit in TAGFILTER.find_iter(raw.as_bytes()) {
+                let hit = hit.expect("fixed, linear GFM tag pattern");
+                context.write_str(&raw[end..hit.start()])?;
+                context.write_str("&lt;")?;
+                end = hit.start() + 1;
+            }
+            context.write_str(&raw[end..])
+        }
+    }
+}
+
+fn render_title(context: &mut Context<'_, '_, RenderSettings<'_>>, title: &str) -> fmt::Result {
+    if !title.is_empty() {
+        context.write_str(" title=\"")?;
+        context.escape(title)?;
+        context.write_char('"')?;
+    }
+    Ok(())
+}
+
+fn render_url(context: &mut Context<'_, '_, RenderSettings<'_>>, url: &str) -> fmt::Result {
+    let bytes = url.as_bytes();
+    for (index, &byte) in bytes.iter().enumerate() {
+        match byte {
+            b'&' => context.write_str("&amp;")?,
+            b'%' if bytes
+                .get(index + 1..index + 3)
+                .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit)) =>
+            {
+                context.write_char('%')?;
+            }
+            byte if byte.is_ascii_alphanumeric() || b"~!@#$*()-_=+;:,./?'".contains(&byte) => {
+                context.write_char(byte as char)?;
+            }
+            _ => write!(context, "%{byte:02X}")?,
+        }
+    }
+    Ok(())
+}
+
+fn unsafe_link(settings: &MarkdownOptions<'_>, url: &str) -> bool {
+    if settings.allow_unsafe_links {
+        return false;
+    }
+    let url = if url.contains(['\t', '\n', '\r']) {
+        Cow::Owned(url.replace(['\t', '\n', '\r'], ""))
+    } else {
+        Cow::Borrowed(url)
+    };
+    let url = url
+        .trim_start_matches(|character| character <= ' ')
+        .to_ascii_lowercase();
+    let Some((scheme, rest)) = url.split_once(':') else {
+        return false;
+    };
+    match scheme {
+        "javascript" | "vbscript" | "file" => true,
+        "data" => !rest.strip_prefix("image/").is_some_and(|kind| {
+            ["png", "gif", "jpeg", "webp"]
+                .iter()
+                .any(|allowed| kind.starts_with(allowed))
+        }),
+        _ => false,
+    }
+}
