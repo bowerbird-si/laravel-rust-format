@@ -15541,6 +15541,17 @@
                 "-"
             ],
             "out": "-One-Two"
+        },
+        {
+            "id": "echo-scientific-midpoint-retains-zero",
+            "fn": "echo",
+            "args": [
+                {
+                    "t": "float",
+                    "v": "100000000000005.0"
+                }
+            ],
+            "out": "1.0000000000000E+14"
         }
     ]
 }
