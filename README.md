@@ -129,19 +129,19 @@ assert_eq!(DiffForHumans::new().parts(2).join().apply(&seen, Relative::Now(now))
 
 PHP runs the cases in [`conformance/cases/`](conformance/cases/) against pinned Composer packages. The core compares its results with the generated fixtures, including raw string bytes and exact float bits. The [parity guide](docs/parity.md) lists runtime differences and explains where the test harness adapts comparisons.
 
-Counted from the checked-in fixtures on 2026-12-03 (UTC).
+Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
-| Group | `php8.4-icu76` | `php8.5-icu76` |
-| --- | ---: | ---: |
-| `carbon_diff` | 2293 | 2293 |
-| `carbon_format` | 593 | 593 |
-| `number` | 1108 | 1108 |
-| `php` | 1157 | 1157 |
-| `str_ascii` | 629 | 629 |
-| `str_case` | 1573 | 1573 |
-| `str_plural` | 2138 | 2138 |
-| `value` | 19 | 19 |
-| **Total** | 9510 | 9510 |
+| Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
+| --- | ---: | ---: | ---: |
+| `carbon_diff` | 2293 | 2293 | 2293 |
+| `carbon_format` | 593 | 593 | 593 |
+| `number` | 1108 | 1108 | 1108 |
+| `php` | 1157 | 1157 | 1157 |
+| `str_ascii` | 629 | 629 | 629 |
+| `str_case` | 1573 | 1573 | 1573 |
+| `str_plural` | 2138 | 2138 | 2138 |
+| `value` | 19 | 19 | 19 |
+| **Total** | 9510 | 9510 | 9510 |
 
 ## Which helpers should I use?
 
@@ -155,7 +155,7 @@ Counted from the checked-in fixtures on 2026-12-03 (UTC).
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
 - **Laravel for Rust** `>=0.1.6, <0.2` for the adapter. The core works independently.
-- **PHP reference** PHP 8.4 and 8.5 with ICU and ICU data 76.1 are represented in the fixtures. The core’s Unicode behavior targets PHP 8.4. PHP 8.4 with ICU 72 is the normative production reference, and its fixtures and currency data are pending.
+- **PHP reference** PHP 8.4.27 with ICU 72.1 is the normative reference: CI regenerates its fixtures in a digest-pinned production image and fails on any difference. PHP 8.4 and 8.5 with ICU 76.1 are checked too. The default currency data is ICU 72.1; ICU 76.1 is available through `IcuData::Icu76`.
 - **Locale** English numbers, inflection and Carbon relative times. Slug and ASCII transliteration can select language-specific tables.
 
 Start with the [guide](docs/index.md), look up a [PHP or Blade call](docs/migrating-from-php.md), or find a [MiniJinja filter](docs/templates.md).

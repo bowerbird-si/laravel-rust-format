@@ -47,7 +47,7 @@ assert_eq!(
 | `ordinal` | The number and its suffix are chosen separately, as in ICU. Negative ordinals can use the Unicode minus sign U+2212. |
 | `currency`, `currency_with` | Returns `Option<String>`. PHP returns `false` for a rejected code. An empty code selects USD. With no precision override, the currency determines how many digits to show. |
 
-`currency_with` lets you select the ICU data version. The current table is ICU 76.1. Currency amounts go through `f64`, as in PHP’s `formatCurrency()`. Keep non-breaking spaces intact when comparing currency strings.
+`currency_with` lets you select the ICU data version: `IcuData::Icu72` (the default, matching production's PHP 8.4 / ICU 72.1) or `IcuData::Icu76`. Currency amounts go through `f64`, as in PHP’s `formatCurrency()`. Keep non-breaking spaces intact when comparing currency strings.
 
 ## Range helpers
 
