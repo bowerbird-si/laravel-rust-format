@@ -4,7 +4,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/format/) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
-Reproduce PHP Laravel’s formatting in Rust, byte for byte for the supported inputs. Keep the same slugs, labels, amounts and dates when you move code or templates from PHP.
+Rust port of `illuminate/support`’s formatting: Laravel’s `Str`, `Number` and Carbon helpers and PHP’s own formatting functions, byte for byte for the supported inputs. Keep the same slugs, labels, amounts and dates when you move code or templates from PHP.
 
 For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_format(1.005, 2)` prints `1.01`.
 

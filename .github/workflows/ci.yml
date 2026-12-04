@@ -20,7 +20,7 @@ env:
 
 jobs:
   kit:
-    uses: bowerbird-si/package-kit/.github/workflows/package.yml@a75f8716233fdece3d24d87ebc2c0e00e4290ffc # kit-v0.1.2
+    uses: bowerbird-si/package-kit/.github/workflows/package.yml@2c46fa4223b5a55d5695d8b41f61aa0ada41ef6c # kit-v0.2.0
 
   # The kit checks fixture drift. These jobs also regenerate the ICU 72 Rust tables
   # and run the core conformance suite against the uploaded reference artifacts.

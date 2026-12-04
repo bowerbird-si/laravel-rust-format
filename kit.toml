@@ -2,15 +2,15 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.1.2"
-commit = "a75f8716233fdece3d24d87ebc2c0e00e4290ffc"
+version = "0.2.0"
+commit = "2c46fa4223b5a55d5695d8b41f61aa0ada41ef6c"
 
 [package]
 name = "laravel-rust-format"
 slug = "format"
 language = "rust"
 kind = "port"
-description = "PHP Laravel formatting in Rust, with standalone functions and MiniJinja filters."
+description = "Rust port of illuminate/support: Laravel's Str, Number and Carbon formatting, byte for byte, as Rust functions and MiniJinja filters."
 laravel = true
 status = "pre-release"         # pre-release until the first release tag; then alpha | beta | stable
 maintenance = "active"          # active | maintenance | unmaintained

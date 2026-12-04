@@ -2,7 +2,7 @@
 # docs/index.md. Keep the claims in step with the README; every example here is checked against it.
 
 tagline = "Laravel's formatting, byte for byte, in Rust."
-lead = "Keep the same slugs, labels, amounts and dates when you move code or templates from PHP Laravel to Laravel for Rust. Rust's format!(\"{:.2}\", 1.005) prints 1.00; PHP's number_format(1.005, 2) prints 1.01, and so does this crate."
+lead = "Keep the same slugs, labels, amounts and dates when you move code or templates from PHP Laravel to Laravel for Rust. Rust's `format!(\"{:.2}\", 1.005)` prints `1.00`; PHP's `number_format(1.005, 2)` prints `1.01`, and so does this crate."
 install = "cargo add laravel-rust-format --git https://github.com/bowerbird-si/laravel-rust-format"
 
 [[feature]]
@@ -11,15 +11,15 @@ text = "PHP runs the conformance cases against pinned Composer packages, and the
 
 [[feature]]
 title = "Str, Number and Carbon"
-text = "number_format, Str::limit, Str::slug, Str::plural, Number::currency, Carbon's format() and diffForHumans(), with PHP's output for the supported inputs."
+text = "`number_format`, `Str::limit`, `Str::slug`, `Str::plural`, `Number::currency`, Carbon's `format()` and `diffForHumans()`, with PHP's output for the supported inputs."
 
 [[feature]]
 title = "MiniJinja filters"
-text = "Register one service provider and write {{ price|number_currency(\"EUR\") }} in your views, the way you wrote Blade."
+text = "Register one service provider and write `{{ price|number_currency(\"EUR\") }}` in your views, the way you wrote Blade."
 
 [[feature]]
 title = "A core without the framework"
-text = "laravel-rust-format-core has no framework dependency: use the same functions in any Rust project."
+text = "`laravel-rust-format-core` has no framework dependency: use the same functions in any Rust project."
 
 [[example]]
 title = "The traps it removes"
