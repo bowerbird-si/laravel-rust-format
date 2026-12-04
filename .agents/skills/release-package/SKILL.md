@@ -24,6 +24,14 @@ effective settings.
   It also reports whether GitHub immutable releases are enabled when the API exposes it.
 
 - The `release` environment allows deployments from `main` only. It has no required reviewers.
+  Release runs don't check this, so run setup again after changing or recreating the environment.
+- If the repository or organisation limits which actions may run, every action and reusable
+  workflow the package's workflows use must be allowed, including those inside the kit's reusable
+  workflow, at the exact pinned commit when the policy lists commits. A workflow that uses a blocked
+  action fails at startup, before any job runs: `release.yml` can't release, and CI can't report its
+  required check. Setup checks this and prints each missing entry; ask the administrator who controls
+  the effective policy to add it. When `kit upgrade` changes a pinned action, the kit's changelog says
+  so: update the allowlist before the next release.
 - The active tag ruleset blocks updates and deletions of release tags without bypass.
   GitHub does not let the built-in Actions token bypass a tag creation restriction. Enforcing
   automation-only creation requires an installed release app with a separate creation ruleset.
