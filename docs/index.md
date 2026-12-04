@@ -15,6 +15,6 @@ Use the core in any Rust project. Use the adapter when you want the same formatt
 | Check runtime differences and fixture coverage | [Parity](parity.md) |
 | Get a quick answer | [FAQ](faq.md) |
 
-See [Contributing](../CONTRIBUTING.md) to add a fixture or a helper.
+See [Contributing](https://github.com/bowerbird-si/laravel-rust-format/blob/main/CONTRIBUTING.md) to add a fixture or a helper.
 
 Community package, not affiliated with Laravel.

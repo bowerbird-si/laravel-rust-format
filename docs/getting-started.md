@@ -1,6 +1,6 @@
 # Getting started
 
-Install `laravel-rust-format-core` for Rust functions or `laravel-rust-format` for the Laravel for Rust provider and MiniJinja filters. Both require Rust 1.99 or later. See [install](../README.md#install) for the Git dependency before the first release.
+Install `laravel-rust-format-core` for Rust functions or `laravel-rust-format` for the Laravel for Rust provider and MiniJinja filters. Both require Rust 1.99 or later. See [install](https://github.com/bowerbird-si/laravel-rust-format/blob/main/README.md#install) for the Git dependency before the first release.
 
 ## Format a number and a label
 

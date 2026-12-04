@@ -144,6 +144,7 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `php_sprintf` | 1708 | 1708 | 1708 |
 | `php_strings` | 2758 | 2758 | 2758 |
 | `php_values` | 1869 | 1869 | 1869 |
+| `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
 | `str_pattern` | 2347 | 2347 | 2347 |
@@ -151,7 +152,7 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `str_search` | 3335 | 3335 | 3335 |
 | `str_transform` | 2269 | 2269 | 2269 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 42723 | 42723 | 42723 |
+| **Total** | 44207 | 44207 | 44207 |
 
 ## Which helpers should I use?
 
