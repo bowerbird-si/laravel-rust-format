@@ -26,25 +26,25 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
-| `carbon_diff` | 2293 | 2293 | 2293 |
-| `carbon_format` | 593 | 619 | 619 |
-| `carbon_locale` | 1867 | 1867 | 1867 |
-| `number` | 1108 | 1108 | 1108 |
-| `number_ext` | 10804 | 10804 | 10804 |
-| `php` | 1157 | 1157 | 1157 |
-| `php_json` | 852 | 852 | 852 |
-| `php_sprintf` | 1708 | 1708 | 1708 |
-| `php_strings` | 2758 | 2774 | 2774 |
+| `carbon_diff` | 2304 | 2320 | 2320 |
+| `carbon_format` | 619 | 673 | 673 |
+| `carbon_locale` | 1868 | 1868 | 1868 |
+| `number` | 1110 | 1110 | 1110 |
+| `number_ext` | 10804 | 10837 | 10837 |
+| `php` | 1158 | 1158 | 1158 |
+| `php_json` | 852 | 875 | 875 |
+| `php_sprintf` | 1709 | 1709 | 1709 |
+| `php_strings` | 2774 | 2774 | 2774 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2347 | 2349 | 2349 |
+| `str_pattern` | 2349 | 2349 | 2349 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
-| `str_transform` | 2269 | 2269 | 2269 |
-| `value` | 19 | 19 | 19 |
-| **Total** | 44207 | 44251 | 44251 |
+| `str_transform` | 2269 | 2277 | 2277 |
+| `value` | 20 | 20 | 20 |
+| **Total** | 44268 | 44402 | 44402 |
 
 ## Strings
 
@@ -169,7 +169,7 @@ Large English spellouts preserve ICU's differences between integer and float inp
 
 - **PHP 8.5 precision syntax.** A bare dot in a floating-point `sprintf` directive, such as `%.f` or `%.g`, uses the default precision in PHP 8.4 and zero in PHP 8.5. The public Rust API follows 8.4. The 8.5 conformance cases with a bare dot compare against explicit zero precision in Rust. Write `.0` to request that spelling on either runtime.
 - **Locale and bytes.** `sprintf` uses the C locale. PHP string precision, field width and character conversion count bytes. Use `sprintf_bytes` when the result can include invalid UTF-8. Input strings and keys in the shared value model are UTF-8.
-- **JSON and arrays.** The same ordered array may encode as a list or object depending on its keys. JSON returns an error on nonfinite floats and at depth above 512. The supported JSON flags and cast rules are listed in the [PHP functions guide](php-functions.md).
+- **JSON and arrays.** The same ordered array may encode as a list or object depending on its keys. The default depth is 512. The partial-output flag allows deeper output and substitutes values for nonfinite floats and recursive members. The supported JSON flags and cast rules are listed in the [PHP functions guide](php-functions.md).
 
 ### PHP string functions
 
@@ -202,12 +202,27 @@ Large English spellouts preserve ICU's differences between integer and float inp
   Other codes fall back through installed parents to English. `auto` is English.
 - Locale data is pinned to Carbon 3.15.1. Custom translators, caller-defined aliases, custom
   calendar patterns, and the optional second argument to `isoFormat` are outside the Rust API.
-- Localized `diff_for_humans_in` uses Carbon's default one-part options. The English
-  `DiffForHumans` builder offers the other options. Calendar references are plain dates or
-  times without an independently selected locale.
+- `diff_for_humans_in` uses Carbon’s default one-part options. `DiffForHumans::locale` applies options to the selected locale’s units, list punctuation and relative wording. Calendar references are plain dates or times without an independently selected locale.
+
+### Date constructors
+
+Carbon accepts more natural-language date strings than this crate’s ISO and clock-word parser. RFC 9557 zone annotations are interpreted by Jiff. The corresponding PHP fixture sets the zone explicitly after parsing the instant. For format-driven parsing, rare time zone abbreviations and extended years are limited by the documented grammar and Jiff’s range.
 
 ## Template boundaries
 
 MiniJinja has its own HTML escaping rules. Compare formatter text before escaping when verifying PHP parity, and compare the final HTML separately. `php_round` preserves the float type. Pipe it to `php_echo` for PHP numeric text. See the [template reference](templates.md) for missing values, errors and date parsing.
+
+## Randomized comparison
+
+With PHP 8.4, Composer, Rust, Python 3 and the Linux timeout/prlimit commands, run these commands from the project root.
+
+    php8.4 "$(command -v composer)" install --no-interaction --working-dir=conformance/php
+    python3 conformance/random/prepare.py
+    PCRE2_SYS_STATIC=1 nice -n 10 cargo build --locked --release --manifest-path conformance/random/Cargo.toml --target-dir target
+    python3 conformance/random/run.py --seed 760084 --count 4000
+
+The default is 200,000 comparisons split across numbers, strings, dates and values. The default seed is the current UTC date in YYYYMMDD form. Use `--family` to restrict the run. Use `--replay` with a JSONL file of cases including their group to rerun a finding. Set `PHP84` to the PHP 8.4 command and `PARITY_WORKER` to the compiled Rust worker if they live at different paths. Run the Compatibility workflow on demand in GitHub Actions to use the production PHP 8.4/ICU 72 container and Composer lock.
+
+The harness compares tagged outputs including float bits, ordered arrays and exception classes. Its allowlist recognizes known Unicode differences in PCRE2, UTF-8 output boundaries where PHP emits byte strings, and Carbon's mock-clock shift in a folded hour when replaying the effective instant explains the full result. Other mismatches fail the job and print reduced case JSON by group.
 
 Community package, not affiliated with Laravel.

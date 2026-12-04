@@ -63,11 +63,11 @@
 //! | `str_singular` | | `Str::singular()` | `"cities" \| str_singular` → `city` |
 //! | `plural(word, count)` | Both required | `Str::plural()` without prepending the count | `plural("city", 3)` → `cities` |
 //! | `number_format_intl` | `precision=none, max_precision=none, locale=none` | `Number::format()` | `2.5 \| number_format_intl(0)` → `2` |
-//! | `number_file_size` | `precision=0, max_precision=none` | `Number::fileSize()` | `1536 \| number_file_size(1)` → `1.5 KB` |
+//! | `number_file_size` | `precision=0, max_precision=none, locale=none` | `Number::fileSize()` | `1536 \| number_file_size(1)` → `1.5 KB` |
 //! | `number_percentage` | `precision=0, max_precision=none, locale=none` | `Number::percentage()` | `2.5 \| number_percentage(1)` → `2.5%` |
 //! | `number_currency` | `code=config.currency, precision=none, locale=none` | `Number::currency()` | `42 \| number_currency("EUR")` → `€42.00` |
-//! | `number_abbreviate` | `precision=0, max_precision=none` | `Number::abbreviate()` | `1500 \| number_abbreviate(1)` → `1.5K` |
-//! | `number_for_humans` | `precision=0, max_precision=none, abbreviate=false` | `Number::forHumans()` | `1500 \| number_for_humans(1)` → `1.5 thousand` |
+//! | `number_abbreviate` | `precision=0, max_precision=none, locale=none` | `Number::abbreviate()` | `1500 \| number_abbreviate(1)` → `1.5K` |
+//! | `number_for_humans` | `precision=0, max_precision=none, abbreviate=false, locale=none` | `Number::forHumans()` | `1500 \| number_for_humans(1)` → `1.5 thousand` |
 //! | `number_ordinal` | `locale=none` | `Number::ordinal()` | `21 \| number_ordinal` → `21st` |
 //! | `carbon_format` | `format` (required, PHP date letters) | `Carbon::format()` | `"2026-12-03" \| carbon_format("D, M j")` → `Thu, Dec 3` |
 //! | `carbon_iso8601` | | `Carbon::toIso8601String()` | `"2026-12-03" \| carbon_iso8601` → `2026-12-03T00:00:00+00:00` |
@@ -112,8 +112,13 @@
 //! | `php_implode` | `separator=""` | `implode()` | `[12, false, "x"] \| php_implode("/")` → `12//x` |
 //! | `php_explode` | `separator, limit=9223372036854775807` | `explode()` | `"a,b,c" \| php_explode(",", limit=2)` → `["a", "b,c"]` |
 //! | `php_array_filter`, `php_array_values` |  | PHP array filtering and reindexing | `["0", "00"] \| php_array_filter \| php_array_values` → `["00"]` |
-//! | `php_json_encode` | `flags=0`, keyword flags below | `json_encode()` | `"é" \| php_json_encode(unescaped_unicode=true)` → `"é"` |
-//! | `blade_json` |  | Blade `@json` | `"</script>" \| blade_json` → `"\u003C\/script\u003E"` |
+//! | `str_append` and `str_prepend` | Variadic parts | `Stringable::append()` / `prepend()` | `"end" \| str_prepend("first ")` → `first end` |
+//! | `carbon_parse` | `tz=none` | `Carbon::parse()` | `"2024-02-29" \| carbon_parse \| carbon_date_string` → `2024-02-29` |
+//! | `carbon_create_from_format` | `format, tz=none` | `Carbon::createFromFormat()` | `"2024-02" \| carbon_create_from_format("!Y-m") \| carbon_date_string` → `2024-02-01` |
+//! | `carbon_date_time_string` | `precision="second", tz=none` | `Carbon::toDateTimeString()` | `zoned \| carbon_date_time_string("minute")` → `2026-07-14 09:00` |
+//! | `js_from` | `flags=0, depth=512` | `Js::from()` | `[1, 2] \| js_from` → `JSON.parse('[1,2]')` |
+//! | `php_json_encode` | `flags=0, depth=512`, named flag overrides | `json_encode()` | `"é" \| php_json_encode(unescaped_unicode=true)` → `"é"` |
+//! | `blade_json` | `flags=15, depth=512` | Blade `@json` | `"</script>" \| blade_json` → `"\u003C\/script\u003E"` |
 //! | `php_e` | `double_encode=true` | Laravel `e()` | `"&amp;<" \| php_e(double_encode=false)` → `&amp;&lt;` |
 //! | `php_sprintf`, `php_vsprintf` | Positional values, or one sequence/map for `php_vsprintf` | PHP printf formatting | `"%04d" \| php_sprintf(7)` → `0007` |
 //! | `php_str_starts_with` | `needle` | `str_starts_with()` | `"hello" \| php_str_starts_with("")` → `True` |
@@ -143,7 +148,8 @@
 //! | --- | --- | --- |
 //! | `syntax` | `"auto"` | Override the wording with `"absolute"`, `"relative_to_now"`, or `"relative_to_other"`. |
 //! | `short`, `parts` | `false`, `1` | Use abbreviated units or show more than one unit. |
-//! | `join`, `last_glue` | `false`, `none` | `join=true` uses English conjunctions. Pass a string for custom glue and optionally a second string in `last_glue` for the final pair. |
+//! | `join`, `last_glue` | `false`, `none` | `join=true` uses the selected locale’s conjunctions. Pass a string for custom glue and optionally a second string in `last_glue` for the final pair. |
+//! | `locale` | `"en"` | Carbon translations for the full options builder. |
 //! | `minimum_unit`, `skip` | `none`, `[]` | Limit the smallest displayed unit or skip a list of units. |
 //! | `a_unit` | `false` | Use an article such as “an hour” for a single unit. |
 //! | `options` | `0` | Carbon's flags as a bit mask. The boolean flags below add to it. |
@@ -154,34 +160,34 @@
 //!
 //! ## Values, errors and escaping
 //!
-//! Null and undefined input generally render as an empty string. Both JSON filters encode them
+//! Null and undefined input generally render as an empty string. The JSON and JavaScript encoders render them
 //! as `null`. Number filters accept MiniJinja integers and floats, PHP numeric strings, and booleans
 //! coerced to `1` or `0`. Integers outside PHP's signed 64-bit range are treated as floats.
 //!
 //! Every Carbon filter accepts an IANA timezone override as `tz=`. The date filters accept
-//! integer Unix seconds, ISO dates and the framework's serialized Jiff dates and date-times.
+//! integer or fractional Unix seconds, ISO dates and the framework's serialized Jiff dates and date-times.
 //! An explicit zone converts timestamps and zoned inputs to that zone and interprets civil dates
 //! and times there. By default, timestamps use `FORMATTING_TIMEZONE`, explicit offsets and named
-//! zones are preserved, and civil inputs use UTC. `carbon_iso_string` renders in UTC and returns
-//! an empty string for Carbon's null conversion (local year zero). Handle the PHP month-only
-//! parsing pattern `!Y-m` in the view model by supplying a complete date.
+//! zones are preserved, and civil inputs use UTC. The constructor filters interpret civil
+//! inputs in the configured time zone and use the Laravel clock for clock words and omitted
+//! fields. `carbon_iso_string` renders in UTC by default, accepts `keep_offset=true`,
+//! and returns an empty string for Carbon's null conversion (local year zero).
 //!
 //! `now()`, `time()` and `php_date` require an application context and follow test travel and
 //! freeze. Register the adapter after the optional `minijinja-contrib` helpers to use its `now()`.
 //!
 //! Malformed values produce template errors named for their filter. Most outputs follow
 //! MiniJinja autoescaping. `php_e` returns the exact Laravel-escaped HTML as a safe value.
-//! `blade_json` uses Blade's HEX flags and returns safe JSON for script expressions and in
-//! **single-quoted** data attributes. Use autoescaped `php_json_encode` in double-quoted attributes.
-//! Both JSON filters use a maximum array depth of 512. The supported keyword flags for
-//! `php_json_encode` override the corresponding bit in `flags` when supplied
-//! (`hex_tag`, `hex_amp`, `hex_apos`, `hex_quot`, `unescaped_slashes`,
-//! `pretty_print`, `unescaped_unicode`, and `preserve_zero_fraction`).
+//! `blade_json` uses Blade's HEX flags by default. Keep those flags for raw JSON in script
+//! expressions or single-quoted data attributes. `js_from` uses Laravel's required flags
+//! for JavaScript expressions in script elements. Use autoescaped `php_json_encode` in
+//! HTML attributes. All three take `flags` and `depth` (default 512). Named JSON options
+//! such as `pretty_print` and `numeric_check` override the corresponding mask bits.
 
 #![warn(missing_docs)]
 
 pub use laravel_rust_format_core as core;
-pub use laravel_rust_format_core::{Error, ErrorKind, PhpNumber, Result, carbon, number, php, prelude, str};
+pub use laravel_rust_format_core::{Error, ErrorKind, PhpNumber, Result, carbon, js, number, php, prelude, str};
 
 #[cfg(feature = "minijinja")]
 mod filters;

@@ -77,6 +77,46 @@ Enable the core crate’s `serde_json` Cargo feature to use `serde_json::Value` 
 
 Existing primitive numeric calls such as `php::echo(0.1 + 0.2)` still work. With a custom type previously accepted through `Into<PhpNumber>`, first convert it with `let number: PhpNumber = value.into()`, then call `php::echo(number)`.
 
+A custom view enum can expose nested lists and borrowed text without constructing a separate PHP array or copying the strings. Its `Element` type is `Self` so lists can contain more lists.
+
+```rust
+use laravel_rust_format_core::php::{AsPhpValue, JsonFlags, PhpKeyRef, PhpKind, json_encode};
+
+enum Input<'a> {
+    Text(&'a str),
+    Number(i64),
+    List(&'a [Input<'a>]),
+}
+
+impl AsPhpValue for Input<'_> {
+    type Element = Self;
+
+    fn kind(&self) -> PhpKind<'_> {
+        match self {
+            Self::Text(text) => PhpKind::String(text),
+            Self::Number(number) => PhpKind::Int(*number),
+            Self::List(items) => PhpKind::Array(items.len()),
+        }
+    }
+
+    fn entries(&self) -> impl Iterator<Item = (PhpKeyRef<'_>, &Self)> {
+        let items = match self {
+            Self::List(items) => *items,
+            _ => &[],
+        };
+        items.iter().enumerate().map(|(index, item)| (PhpKeyRef::Int(index as i64), item))
+    }
+}
+
+let description = String::from("Café");
+let details = [Input::Text(&description), Input::Number(7)];
+let row = [Input::Text("row"), Input::List(&details)];
+assert_eq!(
+    json_encode(&Input::List(&row), JsonFlags::UNESCAPED_UNICODE).unwrap(),
+    r#"["row",["Café",7]]"#
+);
+```
+
 ## Formatted strings
 
 `php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats and non-integer dynamic widths or precisions return `ErrorKind::InvalidArgument`. Too few arguments return `ErrorKind::ArgumentCountError`.
@@ -92,17 +132,22 @@ Float rounding in `sprintf` uses the stored float, with ties to even. Scientific
 
 Widths and string precision are measured in bytes. Use `php::sprintf_bytes` to reproduce byte output such as `%c` with 255 or `%.1s` with `"é"`. `php::sprintf` returns `ErrorKind::Unsupported` when the output would be invalid UTF-8.
 
-## JSON for Blade
+## JSON and JavaScript for Blade
 
-`php::json_encode(&value, JsonFlags::BLADE)` uses the four hexadecimal escaping flags that Blade applies by default to `@json`, with depth 512. For ordinary `json_encode` use `JsonFlags::NONE`. Compose `HEX_TAG`, `HEX_APOS`, `HEX_AMP`, `HEX_QUOT`, `UNESCAPED_SLASHES`, `UNESCAPED_UNICODE`, `PRETTY_PRINT` and `PRESERVE_ZERO_FRACTION` with `|`.
+`php::json_encode(&value, JsonFlags::BLADE)` uses Blade’s four HEX flags at depth 512. `php::json_encode_with(&value, flags, depth)` exposes PHP’s depth and flag arguments. Combine flags with `|` or pass the PHP mask through `JsonFlags::from_bits`.
 
 ```rust
-use laravel_rust_format_core::php::{json_encode, JsonFlags};
-assert_eq!(json_encode("</script>", JsonFlags::BLADE).unwrap(), r#""\u003C\/script\u003E""#);
-assert_eq!(json_encode(&-0.0, JsonFlags::PRESERVE_ZERO_FRACTION).unwrap(), "-0.0");
+use laravel_rust_format_core::{js, php::{JsonFlags, PhpArray, PhpValue, json_encode_with}};
+assert_eq!(json_encode_with("01", JsonFlags::NUMERIC_CHECK, 1).unwrap(), "1");
+let mut list = PhpArray::default();
+list.append(PhpValue::Int(1)).unwrap();
+list.append(PhpValue::Int(2)).unwrap();
+assert_eq!(js::from(&list, JsonFlags::NONE, 512).unwrap(), "JSON.parse('[1,2]')");
 ```
 
-The encoder uses PHP’s default `serialize_precision=-1`. An array becomes a JSON list when its keys are `0, 1, …` in order. Other arrays become objects. NaN, infinity and arrays beyond depth 512 return `ErrorKind::JsonException`.
+The encoder uses PHP’s default `serialize_precision=-1`. Array keys `0, 1, …` in that order give a list. Other arrays are encoded as objects, and `FORCE_OBJECT` also encodes lists as objects. For object values backed by a custom `AsPhpValue` array view, implement `is_json_object` to preserve the object shape, even for empty objects or objects with numeric property names. `PARTIAL_OUTPUT_ON_ERROR` writes zero for NaN or infinity, null for recursive members, and keeps output beyond the requested depth. Other encoding failures return `ErrorKind::JsonException`, with or without `THROW_ON_ERROR`. Both PHP invalid-UTF-8 options are accepted and have no effect on Rust strings.
+
+`js::from` follows `Illuminate\Support\Js::from`. It adds the required escapes and renders strings as JavaScript string literals. Nonempty lists and objects use `JSON.parse`, while empty arrays, objects and scalar values render directly. See the [template contexts and flag list](templates.md#php-functions).
 
 ## PHP string functions
 
@@ -125,5 +170,11 @@ assert_eq!(mb_str_pad_with("x", 4, "猫犬", Pad::Both).unwrap(), "猫x猫犬");
 Byte-oriented calls preserve PHP's output even when it splits a multibyte character. Use the byte result directly when writing to a byte stream, or try `std::str::from_utf8` or `String::from_utf8` at a UTF-8 boundary. The `mb_*` calls operate on UTF-8 scalars. `mb_strwidth` counts combining marks as one column and uses PHP's wide-character ranges.
 
 `str_replace` and `str_ireplace` return the result and the replacement count. For multiple search terms, PHP applies each term to the output of the previous one. `strtr` with a replacement array matches the longest key first and skips rescanning the inserted text. `http_build_query` walks PHP array entries in insertion order. It drops null values and applies the numeric prefix to top-level integer keys only.
+
+## Resource budgets
+
+Use `php::Limits` to set byte and item ceilings. Its defaults are 8 MiB and 100,000 collection entries. PHP exposes `number_format_with_limits`, `str_pad_with_limits`, `mb_str_pad_with_limits`, `str_repeat_with_limits`, `sprintf_with_limits` and `sprintf_bytes_with_limits`. The byte ceiling includes separators, signs, literals and escapes. PHP’s finite-float `sprintf` conversions cap precision at 53 places. String precision truncates the borrowed input.
+
+The PHP array helpers below limit traversal to 512 nested arrays. Use `php::try_loose_eq` if the caller needs the error. The original bool-returning `php::loose_eq` maps it to false. `php::try_owned_value`, `array_filter`, `array_values` and `http_build_query` report the same error. Owned PHP values are trees. Custom `AsPhpValue` implementations can expose reference graphs. Storage identity can short-circuit comparison and the depth check rejects traversals that would keep following a cycle. The `serde_json` `From` conversion remains infallible and uses an explicit stack for its acyclic input.
 
 Community package, not affiliated with Laravel.

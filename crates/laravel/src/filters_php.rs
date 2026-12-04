@@ -57,37 +57,59 @@ pub(super) fn register_php_filters(env: &mut Environment<'static>, limits: Limit
         });
     }
 
-    // JSON encodes an explicit null as "null", including when rendering HTML.
-    env.add_filter(
-        "php_json_encode",
-        move |value: Value, positional: Rest<Value>, keywords: Kwargs| {
+    // Explicit null is a JSON value, even in an HTML template.
+    for (name, defaults) in [
+        ("php_json_encode", JsonFlags::NONE),
+        ("blade_json", JsonFlags::BLADE),
+        ("js_from", JsonFlags::NONE),
+    ] {
+        env.add_filter(name, move |value: Value, positional: Rest<Value>, keywords: Kwargs| {
             let encode = || {
                 let mut args = Arguments::new(&positional, &keywords);
-                let flags = json_flags(&mut args)?;
+                let flags = json_flags(&mut args, defaults)?;
+                let depth = args.optional("depth")?.unwrap_or(512);
                 args.finish()?;
-                check_output(
-                    Value::from(php::json_encode(&PhpInput::read(value, 0)?, flags).map_err(core_error)?),
-                    limits,
-                )
+                let js = name == "js_from";
+                let value = PhpInput::read_with_objects(value, 0, js)?;
+                let output = if js {
+                    crate::js::from(&value, flags, depth)
+                } else {
+                    php::json_encode_with(&value, flags, depth)
+                }
+                .map_err(core_error)?;
+                let output = if name == "php_json_encode" {
+                    Value::from(output)
+                } else {
+                    Value::from_safe_string(output)
+                };
+                check_output(output, limits)
             };
-            encode().map_err(|error| named_error("php_json_encode", error))
-        },
-    );
-    env.add_filter(
-        "blade_json",
-        move |value: Value, positional: Rest<Value>, keywords: Kwargs| {
-            let encode = || {
-                Arguments::new(&positional, &keywords).finish()?;
-                check_output(
-                    Value::from_safe_string(
-                        php::json_encode(&PhpInput::read(value, 0)?, JsonFlags::BLADE).map_err(core_error)?,
-                    ),
-                    limits,
-                )
+            encode().map_err(|error| named_error(name, error))
+        });
+    }
+    for name in ["str_append", "str_prepend"] {
+        env.add_filter(name, move |value: Value, parts: Rest<Value>, kwargs: Kwargs| {
+            let concatenate = || {
+                Arguments::new(&[], &kwargs).finish()?;
+                if absent(&value) {
+                    return Ok(Value::from(""));
+                }
+                let value = text(&value)?;
+                let parts = parts
+                    .0
+                    .into_iter()
+                    .map(|value| PhpInput::read(value, 0))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let output = if name == "str_append" {
+                    crate::str::append(value, &parts)
+                } else {
+                    crate::str::prepend(value, &parts)
+                };
+                check_output(Value::from(output), limits)
             };
-            encode().map_err(|error| named_error("blade_json", error))
-        },
-    );
+            concatenate().map_err(|error| named_error(name, error))
+        });
+    }
     add_filter(env, limits, "php_e", |value, args| {
         let double_encode = args.optional("double_encode")?.unwrap_or(true);
         args.finish()?;
@@ -124,7 +146,7 @@ pub(super) fn register_php_filters(env: &mut Environment<'static>, limits: Limit
     add_text_filter(env, limits, "php_vsprintf", move |format, args| {
         let values = args.required::<Value>("values")?;
         args.finish()?;
-        let PhpInput::Array(entries) = PhpInput::read(values, 0)? else {
+        let PhpInput::Array(entries, _) = PhpInput::read(values, 0)? else {
             return Err(invalid("expected a sequence or map"));
         };
         let values = entries.into_iter().map(|(_, item)| item).collect::<Vec<_>>();
@@ -132,28 +154,35 @@ pub(super) fn register_php_filters(env: &mut Environment<'static>, limits: Limit
     });
 }
 
-fn json_flags(args: &mut Arguments<'_>) -> Result<JsonFlags, Error> {
-    let bits = args.optional::<u32>("flags")?.unwrap_or(0);
-    let mut flags = JsonFlags::NONE;
-    let mut supported = 0;
-    for (name, bit, flag) in [
-        ("hex_tag", 1, JsonFlags::HEX_TAG),
-        ("hex_amp", 2, JsonFlags::HEX_AMP),
-        ("hex_apos", 4, JsonFlags::HEX_APOS),
-        ("hex_quot", 8, JsonFlags::HEX_QUOT),
-        ("unescaped_slashes", 64, JsonFlags::UNESCAPED_SLASHES),
-        ("pretty_print", 128, JsonFlags::PRETTY_PRINT),
-        ("unescaped_unicode", 256, JsonFlags::UNESCAPED_UNICODE),
-        ("preserve_zero_fraction", 1024, JsonFlags::PRESERVE_ZERO_FRACTION),
+fn json_flags(args: &mut Arguments<'_>, defaults: JsonFlags) -> Result<JsonFlags, Error> {
+    let bits = args.optional::<i64>("flags")?;
+    let mut flags = bits.map_or(defaults, |bits| JsonFlags::from_bits(bits as u32));
+    for (name, bit) in [
+        ("hex_tag", 1),
+        ("hex_amp", 2),
+        ("hex_apos", 4),
+        ("hex_quot", 8),
+        ("force_object", 16),
+        ("numeric_check", 32),
+        ("unescaped_slashes", 64),
+        ("pretty_print", 128),
+        ("unescaped_unicode", 256),
+        ("partial_output_on_error", 512),
+        ("preserve_zero_fraction", 1024),
+        ("unescaped_line_terminators", 2048),
+        ("invalid_utf8_ignore", 1 << 20),
+        ("invalid_utf8_substitute", 1 << 21),
+        ("throw_on_error", 1 << 22),
     ] {
-        supported |= bit;
-        if args.keyword::<bool>(name)?.unwrap_or(bits & bit != 0) {
-            flags |= flag;
+        if let Some(enabled) = args.keyword::<bool>(name)? {
+            if enabled {
+                flags |= JsonFlags::from_bits(bit);
+            } else {
+                flags = flags.without(JsonFlags::from_bits(bit));
+            }
         }
     }
-    if bits & !supported != 0 {
-        return Err(invalid(format!("unsupported PHP JSON flags: {:#x}", bits & !supported)));
-    }
+    // A numeric mask replaces the defaults. Named overrides apply to either form.
     Ok(flags)
 }
 
@@ -161,11 +190,15 @@ fn json_flags(args: &mut Arguments<'_>) -> Result<JsonFlags, Error> {
 // AsPhpValue can borrow their strings and children instead of copying them into PHP strings.
 enum PhpInput {
     Scalar(Value),
-    Array(Vec<(Value, Self)>),
+    Array(Vec<(Value, Self)>, bool),
 }
 
 impl PhpInput {
     fn read(value: Value, depth: usize) -> Result<Self, Error> {
+        Self::read_with_objects(value, depth, false)
+    }
+
+    fn read_with_objects(value: Value, depth: usize, objects: bool) -> Result<Self, Error> {
         match value.kind() {
             ValueKind::None | ValueKind::Undefined | ValueKind::Bool | ValueKind::Number | ValueKind::String => {
                 Ok(Self::Scalar(value))
@@ -175,8 +208,9 @@ impl PhpInput {
                 value
                     .try_iter()?
                     .enumerate()
-                    .map(|(index, item)| Ok((Value::from(index), Self::read(item, depth + 1)?)))
+                    .map(|(index, item)| Ok((Value::from(index), Self::read_with_objects(item, depth + 1, objects)?)))
                     .collect::<Result<_, Error>>()?,
+                false,
             )),
             ValueKind::Map => {
                 let keys = value.try_iter()?.collect::<Vec<_>>();
@@ -184,7 +218,7 @@ impl PhpInput {
                 let mut positions = HashMap::new();
                 for key in &keys {
                     let normalized = php_key(key)?;
-                    let item = Self::read(value.get_item(key)?, depth + 1)?;
+                    let item = Self::read_with_objects(value.get_item(key)?, depth + 1, objects)?;
                     let position = positions.entry(normalized).or_insert(entries.len());
                     if *position == entries.len() {
                         let key = match normalized {
@@ -196,7 +230,7 @@ impl PhpInput {
                         entries[*position].1 = item;
                     }
                 }
-                Ok(Self::Array(entries))
+                Ok(Self::Array(entries, objects))
             }
             kind => Err(invalid(format!("unsupported PHP template value of type {kind}"))),
         }
@@ -208,7 +242,7 @@ impl AsPhpValue for PhpInput {
 
     fn kind(&self) -> PhpKind<'_> {
         let value = match self {
-            Self::Array(entries) => return PhpKind::Array(entries.len()),
+            Self::Array(entries, _) => return PhpKind::Array(entries.len()),
             Self::Scalar(value) => value,
         };
         match value.kind() {
@@ -225,10 +259,14 @@ impl AsPhpValue for PhpInput {
         }
     }
 
+    fn is_json_object(&self) -> bool {
+        matches!(self, Self::Array(_, true))
+    }
+
     fn entries(&self) -> impl Iterator<Item = (PhpKeyRef<'_>, &Self)> {
         let entries = match self {
             Self::Scalar(_) => &[][..],
-            Self::Array(entries) => entries.as_slice(),
+            Self::Array(entries, _) => entries.as_slice(),
         };
         entries
             .iter()

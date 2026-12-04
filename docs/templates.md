@@ -27,10 +27,61 @@ Use an example expression in an interpolation to print its result. Signatures sh
 
 `php_round` returns a float, including for whole results. Pipe it to `php_echo` for PHP 8.4’s numeric output. `(-0.4)|php_round|php_echo` renders as `-0`, and `1e15|php_round|php_echo` renders as `1.0E+15`. `php_ucwords` uses PHP’s default whitespace delimiters when `separators` is omitted or `none`. For `php_str_pad`, the side is `0` for left, `1` for right, or `2` for both. The byte-oriented `php_str_pad` and `php_wordwrap` report `InvalidOperation` if a cut splits a UTF-8 character. Padding and wrapping also report this error if the requested output cannot be allocated.
 
+| Filter | Arguments | Example expression | Result before HTML autoescaping |
+| --- | --- | --- | --- |
+| `php_trim` | `characters=none` | `"abc!cab"\|php_trim("a..c")` | `!` |
+| `php_ltrim` | `characters=none` | `"__id__"\|php_ltrim("_")` | `id__` |
+| `php_rtrim` | `characters=none` | `"__id__"\|php_rtrim("_")` | `__id` |
+| `php_implode` | `separator=""` | `[12, false, "x"]\|php_implode("/")` | `12//x` |
+| `php_explode` | `separator, limit=9223372036854775807` | `"a,b,c"\|php_explode(",", limit=2)` | `["a", "b,c"]` |
+| `php_array_filter` | | `["0", "00", false, 4]\|php_array_filter` | Keys `1` and `3` with values `"00"` and `4` |
+| `php_array_values` | | `{"z": 7, "a": 2}\|php_array_values` | `[7, 2]` |
+| `php_json_encode` | `flags=0, depth=512` plus named overrides | `"👋/"\|php_json_encode(flags=64, unescaped_unicode=true)` | `"👋/"` |
+| `blade_json` | `flags=15, depth=512` | `"</script>"\|blade_json` | `"\u003C\/script\u003E"` |
+| `js_from` | `flags=0, depth=512` | `"</script>"\|js_from` | `'\u003C\/script\u003E'` |
+| `php_e` | `double_encode=true` | `"&amp;<"\|php_e(double_encode=false)` | `&amp;&lt;` |
+| `php_sprintf` | Variadic positional values | `"%04d %s"\|php_sprintf(7, "items")` | `0007 items` |
+| `php_vsprintf` | `values` (sequence or map) | `"%04d %s"\|php_vsprintf([7, "items"])` | `0007 items` |
+| `php_str_starts_with` | `needle` | `"été"\|php_str_starts_with("")` | `True` |
+| `str_contains` | `needles, ignore_case=false` | `"CAFÉ"\|str_contains(["", "Fé"], ignore_case=true)` | `True` |
+| `str_starts_with` | `needles` | `"été"\|str_starts_with(["", "é"])` | `True` |
+| `str_ends_with` | `needles` | `"été"\|str_ends_with("")` | `False` |
+| `str_substr` | `start, length=none` | `"a猫b"\|str_substr(-2, -1)` | `猫` |
+| `str_length` | | `"a猫b"\|str_length` | `3` |
+| `str_match_all` | `pattern` | `"3 x 12"\|str_match_all("/([0-9]+)\|x/")` | `["3", "", "12"]` |
+
+The PHP trim filters use PHP’s byte character masks, including ranges such as `"a..z"`. Template strings require valid UTF-8. A mask or printf format that splits a character produces a template error. The `str_substr` and `str_length` filters work in Unicode characters. Laravel’s `str_contains`, `str_starts_with` and `str_ends_with` accept a string or sequence and ignore empty needles. PHP’s `php_str_starts_with` accepts a single string and matches an empty needle.
+
+The PHP array helpers preserve MiniJinja's iteration order. Canonical string keys such as `"1"` become PHP integer keys. `php_array_filter` removes PHP-false values, including the string `"0"`, and preserves keys. `php_array_values` produces a sequence. `php_explode` treats zero as a limit of one and negative limits drop trailing pieces.
+
+All three encoders accept a PHP integer flag bitmask and an array depth, and render null as `null`. Named booleans override the corresponding mask bits.
+
+| Keyword | PHP flag | Bit |
+| --- | --- | --- |
+| `hex_tag` | `JSON_HEX_TAG` | 1 |
+| `hex_amp` | `JSON_HEX_AMP` | 2 |
+| `hex_apos` | `JSON_HEX_APOS` | 4 |
+| `hex_quot` | `JSON_HEX_QUOT` | 8 |
+| `unescaped_slashes` | `JSON_UNESCAPED_SLASHES` | 64 |
+| `pretty_print` | `JSON_PRETTY_PRINT` | 128 |
+| `unescaped_unicode` | `JSON_UNESCAPED_UNICODE` | 256 |
+| `preserve_zero_fraction` | `JSON_PRESERVE_ZERO_FRACTION` | 1024 |
+| `force_object` | `JSON_FORCE_OBJECT` | 16 |
+| `numeric_check` | `JSON_NUMERIC_CHECK` | 32 |
+| `partial_output_on_error` | `JSON_PARTIAL_OUTPUT_ON_ERROR` | 512 |
+| `unescaped_line_terminators` | `JSON_UNESCAPED_LINE_TERMINATORS` | 2048 |
+| `invalid_utf8_ignore` | `JSON_INVALID_UTF8_IGNORE` | 1048576 |
+| `invalid_utf8_substitute` | `JSON_INVALID_UTF8_SUBSTITUTE` | 2097152 |
+| `throw_on_error` | `JSON_THROW_ON_ERROR` | 4194304 |
+
+`blade_json` emits raw JSON with the four Blade HEX flags by default. With those defaults, use it for an expression in a script element or in a single-quoted data attribute. A supplied mask replaces the defaults, so preserve the HEX flags when encoding untrusted data into HTML. `js_from` emits the raw JavaScript expression for Blade’s `@js` directive and always adds Laravel’s required flags. Use it as an expression in a script element. Its apostrophes delimit JavaScript strings. For HTML attributes, use `php_json_encode` with HTML autoescaping to store JSON as data. `php_e` applies Laravel HTML escaping once and marks the result safe. Its `double_encode=false` setting preserves recognized entities.
+
 ## Strings
 
 | Filter or function | PHP equivalent | Example expression | Output |
 | --- | --- | --- | --- |
+| `str_append(parts…)` | `Str::of($value)->append(...)` | `"item "\|str_append(7, true)` | `item 71` |
+| `str_prepend(parts…)` | `Str::of($value)->prepend(...)` | `"end"\|str_prepend("first ", "second ")` | `first second end` |
 | `str_limit(limit=100, end="...", preserve_words=false)` | `Str::limit` | `"東京"\|str_limit(2)` | `東...` |
 | `str_words(words=100, end="...")` | `Str::words` | `"one, two three"\|str_words(2)` | `one, two...` |
 | `str_slug(separator="-", language="en")` | `Str::slug` | `"Café Mañana & Co."\|str_slug` | `cafe-manana-co` |
@@ -69,31 +120,36 @@ Use an example expression in an interpolation to print its result. Signatures sh
 | `str_markdown(html_input="allow", allow_unsafe_links=true, soft_break="\n")` | `Str::markdown` | `"**hello**"\|str_markdown` | `&lt;p&gt;&lt;strong&gt;hello&lt;&#x2f;strong&gt;&lt;&#x2f;p&gt;\n` |
 | `str_inline_markdown(html_input="allow", allow_unsafe_links=true, soft_break="\n")` | `Str::inlineMarkdown` | `"**hello**<br>"\|str_inline_markdown(html_input="strip")` | `&lt;strong&gt;hello&lt;&#x2f;strong&gt;\n` |
 
-Pass `language=none` to `str_slug` to skip transliteration. The filter uses the default dictionary. For a custom dictionary, use [`Slug` in Rust](strings.md#transliteration-and-slugs).
+Pass @language=none` to `str_slug` to skip transliteration. The filter uses the default dictionary. For a custom dictionary, use [`Slug` in Rust](strings.md#transliteration-and-slugs).
+
+`str_replace` and `str_replace_matches` accept a sequence of searches or patterns and a scalar replacement or a parallel sequence. Each step sees the result of the previous step. Missing entries in the replacement sequence mean the empty string. The regex limit applies per pattern.
 
 ## Numbers
 
 | Filter | PHP equivalent | Example expression | Output |
 | --- | --- | --- | --- |
 | `number_format_intl(precision=none, max_precision=none, locale=none)` | `Number::format` | `1234.56789\|number_format_intl` | `1,234.568` |
-| `number_file_size(precision=0, max_precision=none)` | `Number::fileSize` | `2560\|number_file_size(max_precision=2)` | `2.5 KB` |
+| `number_file_size(precision=0, max_precision=none, locale=none)` | `Number::fileSize` | `2560\|number_file_size(max_precision=2)` | `2.5 KB` |
 | `number_percentage(precision=0, max_precision=none, locale=none)` | `Number::percentage` | `50\|number_percentage(1)` | `50.0%` |
 | `number_currency(code=none, precision=none, locale=none)` | `Number::currency` | `1234.5\|number_currency("JPY")` | `¥1,234` |
-| `number_abbreviate(precision=0, max_precision=none)` | `Number::abbreviate` | `999.5\|number_abbreviate` | `1K` |
-| `number_for_humans(precision=0, max_precision=none, abbreviate=false)` | `Number::forHumans` | `1200\|number_for_humans(max_precision=2)` | `1.2 thousand` |
+| `number_abbreviate(precision=0, max_precision=none, locale=none)` | `Number::abbreviate` | `999.5\|number_abbreviate` | `1K` |
+| `number_for_humans(precision=0, max_precision=none, abbreviate=false, locale=none)` | `Number::forHumans` | `1200\|number_for_humans(max_precision=2)` | `1.2 thousand` |
 | `number_ordinal(locale=none)` | `Number::ordinal` | `(-1)\|number_ordinal` | `−1st` |
 | `number_spell(locale=none, after=none, until=none)` | `Number::spell` | `100000\|number_spell(locale="en_IN")` | `one lakh` |
 | `number_spell_ordinal(locale=none)` | `Number::spellOrdinal` | `123\|number_spell_ordinal` | `one hundred twenty-third` |
 
-`max_precision` wins when both precision arguments are set. Without either, `number_format_intl` uses up to three fractional digits. `number_currency` uses the configured default code when `code` is omitted or `none`. Currency-specific digits apply when `precision` is omitted. A code rejected by the formatter raises a template error. Supply a locale such as `"fr"` for localized decimals, percentages and currencies. Number spelling and ordinals support the English locales listed in [Parity](parity.md#localized-numbers-and-parsing).
+`max_precision` wins when both precision arguments are set. The base precision still controls whether the zero branch of `number_abbreviate` and `number_for_humans` localizes zero. Without either, `number_format_intl` uses up to three fractional digits. `number_currency` uses the configured default code when `code` is omitted, `none`, `""` or `"0"`. Currency-specific digits apply when `precision` is omitted. A code rejected by the formatter raises a template error. Supply a locale such as `"fr"` for localized decimals, percentages, currencies and magnitude labels. Number spelling and ordinals support the English locales listed in [Parity](parity.md#localized-numbers-and-parsing).
 
 ## Dates and relative times
 
 | Filter | PHP equivalent | Example expression | Output |
 | --- | --- | --- | --- |
-| `carbon_format(format)` | `$date->format($format)` | `"2026-12-03"\|carbon_format("l jS F")` | `Thursday 3rd December` |
+| `carbon_parse(tz=none)` | `Carbon::parse($value, $tz)` | `"2024-02-29"\|carbon_parse(tz="Europe/Paris")\|carbon_date_string` | `2024-02-29` |
+| `carbon_create_from_format(format, tz=none)` | `Carbon::createFromFormat($format, $value, $tz)` | `"2024-02"\|carbon_create_from_format("!Y-m")\|carbon_date_string` | `2024-02-01` |
+| `carbon_date_time_string(precision="second", tz=none)` | `$date->toDateTimeString($precision)` | `"2024-02-29T12:15:07Z"\|carbon_date_time_string("minute")` | `2024-02-29 12:15` |
+| `carbon_format(format, tz=none)` | `$date->format($format)` | `"2026-12-03"\|carbon_format("l jS F")` | `Thursday 3rd December` |
 | `carbon_iso8601` | `$date->toIso8601String()` | `"2026-12-03T14:30:07+01:00"\|carbon_iso8601` | `2026-12-03T14:30:07+01:00` |
-| `carbon_iso_string` | `$date->toISOString()` | `"2026-12-03T14:30:07.123456+01:00"\|carbon_iso_string` | `2026-12-03T13:30:07.123456Z` |
+| `carbon_iso_string(tz=none, keep_offset=false)` | `$date->toISOString($keepOffset)` | `"2026-12-03T14:30:07.123456+01:00"\|carbon_iso_string` | `2026-12-03T13:30:07.123456Z` |
 | `carbon_date_string` | `$date->toDateString()` | `"2026-12-03T14:30:07+01:00"\|carbon_date_string` | `2026-12-03` |
 | `diff_for_humans(other=none, …)` | `$date->diffForHumans($other, …)` | `"2026-12-03T12:00:00Z"\|diff_for_humans(other="2026-12-03T14:30:00Z", parts=2, join=true)` | `2 hours and 30 minutes before` |
 | `carbon_iso_format(format, locale="en")` | `$date->isoFormat($format)` | `zoned\|carbon_iso_format("LLLL", locale="fr")` | `mardi 14 juillet 2026 09:00` |
@@ -101,9 +157,9 @@ Pass `language=none` to `str_slug` to skip transliteration. The filter uses the 
 | `carbon_calendar(reference, locale="en")` | `$date->calendar($reference)` | `zoned\|carbon_calendar(other, locale="fr")` | `Aujourd’hui à 09:00` |
 | `carbon_diff_for_humans_in(other, locale="en")` | `$date->diffForHumans($other)` | `zoned\|carbon_diff_for_humans_in(other, locale="fr")` | `2 heures avant` |
 
-The localized examples use `zoned = "2026-07-14T09:00:00+02:00[Europe/Brussels]"` and `other = "2026-07-14T11:30:00+02:00[Europe/Brussels]"`. Localized relative time uses one part and requires an explicit comparison date. Carbon locale codes fall back through installed parent locales to English.
+The localized examples use `zoned = "2026-07-14T09:00:00+02:00[Europe/Brussels]"` and `other = "2026-07-14T11:30:00+02:00[Europe/Brussels]"`. Use `diff_for_humans(locale="fr", parts=2, join=true)` for the localized builder options. The `carbon_diff_for_humans_in` shorthand uses a single part and an explicit comparison date. Carbon locale codes fall back through installed parent locales to English.
 
-Dates are strings. An ISO date starts at midnight UTC. An ISO date-time with neither offset nor zone is interpreted in UTC. An RFC 9557 zone annotation keeps its zone, and an RFC 3339 numeric offset keeps its fixed offset. A timestamp ending in `Z` is displayed in `FORMATTING_TIMEZONE`. The conversion to an ISO string always outputs UTC.
+Date filters accept ISO strings or Unix seconds, including fractional seconds. An explicit `tz` converts instants and interprets civil dates in that zone. With no override, Unix seconds and strings ending in `Z` are displayed in `FORMATTING_TIMEZONE`. Civil dates and times use UTC, and numeric offsets and named zones are preserved. The constructors `carbon_parse` and `carbon_create_from_format` interpret civil values in the configured zone and preserve embedded zones. `carbon_parse` accepts the clock words listed in [Dates](dates.md). `carbon_create_from_format` gets inherited fields from the application clock. For standalone templates, supply a complete pattern or reset missing fields with `!` or `|`. `carbon_iso_string` renders in UTC by default. Pass `keep_offset=true` to keep the offset.
 
 Supply `other` for comparison wording. With `other=none` or omitted, the filter reads the Laravel application clock. For standalone registration, pass `other` explicitly. [Application clock and time zone](laravel-integration.md)
 
@@ -114,7 +170,7 @@ Use keyword arguments for longer calls. The table gives the positional order and
 | `other` | `none` | Comparison date |
 | `short` | `false` | Compact unit labels |
 | `parts` | `1` | Maximum part count. Use `-1` for all parts. |
-| `join` | `false` | `true` for an English conjunction, or a string for custom glue |
+| `join` | `none` | `true` for an locale’s conjunction, or a string for custom glue |
 | `just_now` | `false` | Carbon’s `JUST_NOW` flag |
 | `minimum_unit` | `none` | Carbon’s `minimumUnit` name or shortcut |
 | `skip` | `[]` | List of unit names, plurals or shortcuts |
@@ -129,12 +185,24 @@ Use keyword arguments for longer calls. The table gives the positional order and
 | `round` | `false` | `ROUND` |
 | `floor` | `false` | `FLOOR` |
 | `ceil` | `false` | `CEIL` |
+| `tz` | `none` | Display zone |
+| `locale` | `"en"` | Carbon translations for the full options builder |
 
 A true flag argument adds the flag to `options`. See [Dates](dates.md#relative-time-with-diff_for_humans) for the flag effects and precedence.
 
+## Clock helpers
+
+| Function | Example |
+| --- | --- |
+| `now()` | `{{ now()\|carbon_format("Y-m-d H:i", tz="Europe/Brussels") }}` |
+| `time()` | `{{ time() }}` |
+| `php_date(format, tz=none)` | `{{ php_date("Y") }}` or `{{ "Y"\|php_date }}` |
+
+The clock helpers require a Laravel application context and follow test travel and freeze. Register this adapter after the optional `minijinja-contrib` helpers to use the Laravel clock’s `now()`.
+
 ## Missing values, errors and HTML
 
-- A `none` or undefined filter input renders as an empty string. `plural` behaves the same when its word is absent.
+- A `none` or undefined filter input renders as an empty string, except the three JSON and JavaScript encoders, which emit `null`. `plural` behaves the same when its word is absent.
 - Text filters take strings. Numeric filters and plural counts accept numbers, numeric strings and booleans. Booleans are converted to 0 or 1. Pass a sequence’s length explicitly as the plural count.
 - An invalid date, malformed numeric string, rejected currency code, unsupported syntax or duplicate argument causes a MiniJinja error. Missing required arguments and extra positional or keyword arguments also cause errors for present inputs. `carbon_iso_string` renders an empty string for year zero, because Carbon returns `null` there.
 - Results use normal MiniJinja escaping in HTML. Use MiniJinja’s built-in `escape` or `e` for template escaping and `php::e` in Rust when you need the exact PHP string. Calling both on the same text can double-escape it.

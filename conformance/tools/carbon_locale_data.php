@@ -6,8 +6,6 @@ declare(strict_types=1);
 // Run with php conformance/tools/carbon_locale_data.php from any directory.
 
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
-use Carbon\CarbonInterval;
 use Carbon\Translator;
 use Composer\InstalledVersions;
 
@@ -21,7 +19,8 @@ date_default_timezone_set('UTC');
 mb_internal_encoding('UTF-8');
 
 const CURATED = 'ar cs da de el en en_GB es fi fr he hi id it ja ko nb nl pl pt pt_BR ru sv th tr uk vi zh_CN';
-const UNITS = ['year', 'month', 'week', 'day', 'hour', 'minute', 'second'];
+const UNITS = ['year', 'month', 'week', 'day', 'hour', 'minute', 'second', 'millisecond', 'microsecond'];
+const SHORT_UNITS = ['y', 'm', 'w', 'd', 'h', 'min', 's', 'ms', 'µs'];
 const DIRECTIONS = ['ago', 'from_now', 'before', 'after'];
 
 function rustString(string $text): string
@@ -230,26 +229,7 @@ function exportLocale(string $code, array &$shared): array
         $ordinals[] = intern('ORDINAL', table($values), $shared);
     }
 
-    $relative = array_fill(0, 4, []);
-    foreach (UNITS as $index => $_unit) {
-        $max = [399, 12, 6, 7, 48, 60, 60][$index];
-        $values = array_fill(0, 4, []);
-        for ($n = 0; $n <= $max; $n++) {
-            $args = array_fill(0, 7, 0);
-            $args[$index] = $n;
-            $interval = (new CarbonInterval(...$args))->locale($code);
-            foreach (DIRECTIONS as $direction => $word) {
-                $interval->invert = $direction % 2;
-                $value = $interval->forHumans($direction < 2 ? CarbonInterface::DIFF_RELATIVE_TO_NOW
-                    : CarbonInterface::DIFF_RELATIVE_TO_OTHER, false, 1, 0);
-                $values[$direction][] = template($value, $n);
-            }
-        }
-        foreach ($values as $direction => $forms) {
-            $relative[$direction][] = intern('RELATIVE', table($forms), $shared);
-        }
-    }
-
+    $relative = relative($date, $shared);
     $numbers = [];
     for ($n = 0; $n < 100; $n++) {
         $key = "alt_numbers.$n";
@@ -280,11 +260,55 @@ function exportLocale(string $code, array &$shared): array
             ($date->getTranslationMessage('day_of_first_week_of_year') ?? 1).']',
         'meridiem' => intern('MERIDIEMS', '&'.rustList(array_map(changes(...), $meridiems)), $shared),
         'ordinals' => intern('ORDINALS', '&'.rustList($ordinals), $shared),
-        'relative' => intern('RELATIVES', '&'.rustList(array_map(rustList(...), $relative)), $shared),
+        'relative' => $relative,
         'alt_numbers' => intern('NUMBERS', rustStrings($numbers), $shared),
         'alt_powers' => rustList($powers),
         'eras' => eras($translator),
     ];
+}
+
+function relative(CarbonImmutable $date, array &$shared): string
+{
+    $units = array_merge(UNITS, SHORT_UNITS, array_map(fn ($unit) => 'a_'.$unit, UNITS));
+    $keys = $units;
+    foreach (DIRECTIONS as $direction) {
+        foreach ($units as $unit) {
+            $keys[] = $unit.'_'.$direction;
+        }
+    }
+
+    $tables = [];
+    foreach ($keys as $key) {
+        if ($date->getTranslationMessage($key) === null) {
+            continue;
+        }
+        $values = [];
+        for ($count = 0; $count <= 310; $count++) {
+            try {
+                $values[] = template($date->translate($key, [], $count), $count);
+            } catch (\Symfony\Component\Translation\Exception\InvalidArgumentException $exception) {
+                $values[] = "\u{FFFE}";
+            }
+        }
+        $tables[] = '('.rustString($key).', '.intern('RELATIVE', table($values), $shared).')';
+    }
+
+    $join = $date->getTranslationMessage('list.0') ?? $date->getTranslationMessage('list') ?? ' ';
+    $last = $date->getTranslationMessage('list.1') ?? $join;
+    $directions = [];
+    $modes = [];
+    foreach (DIRECTIONS as $key) {
+        $message = $date->getTranslationMessage($key);
+        $directions[] = $message instanceof Closure
+            ? 'RelativeDirection::Callback('.rustString(pathinfo((new ReflectionFunction($message))->getFileName(), PATHINFO_FILENAME)).')'
+            : 'RelativeDirection::Pattern('.rustString($date->translate($key)).')';
+        $modes[] = $date->translate($key.'_mode') === 'last' ? 'true' : 'false';
+    }
+    $special = array_map(fn ($key) => $date->getTranslationMessage($key) === null ? '' : $date->translate($key),
+        ['diff_now', 'diff_yesterday', 'diff_tomorrow', 'diff_before_yesterday', 'diff_after_tomorrow']);
+    return intern('RELATIVES', 'RelativeData { units: &'.rustList($tables).', join: '.
+        rustList(array_map(rustString(...), [$join, $last])).', directions: '.rustList($directions).
+        ', last_only: '.rustList($modes).', special: '.rustList(array_map(rustString(...), $special)).' }', $shared);
 }
 
 function intern(string $type, string $value, array &$shared): string
@@ -320,7 +344,7 @@ function export(array $codes, string $filename): void
     $types = [
         'FORMATS' => '&[&str; 10]', 'NAMES' => '&[Names; 5]', 'CALENDARS' => '&[CalendarFormat; 6]',
         'MERIDIEMS' => '&[&[(u16, &str)]; 2]', 'ORDINAL' => '&Table', 'ORDINALS' => '&[&Table; 6]',
-        'RELATIVE' => '&Table', 'RELATIVES' => '&[[&Table; 7]; 4]', 'NUMBERS' => '&[&str]', 'LOCALE' => '&LocaleData',
+        'RELATIVE' => '&Table', 'RELATIVES' => '&RelativeData', 'NUMBERS' => '&[&str]', 'LOCALE' => '&LocaleData',
     ];
     $output = "// Generated by conformance/tools/carbon_locale_data.php. Do not edit.\n".
         "// Source: nesbot/carbon 3.15.1, src/Carbon/Lang (MIT), Brian Nesbitt and contributors.\n".
@@ -328,7 +352,7 @@ function export(array $codes, string $filename): void
     foreach ($credits as $code => $authors) {
         $output .= "// $code: $authors\n";
     }
-    $output .= "\nuse super::{CalendarFormat, CalendarWeek, ContextRule, Era, LocaleData, Names, Table};\n\n";
+    $output .= "\nuse super::{CalendarFormat, CalendarWeek, ContextRule, Era, LocaleData, Names, RelativeData, RelativeDirection, Table};\n\n";
     $output .= "#[rustfmt::skip]\npub(super) static LOCALES: &[(&str, &LocaleData)] = &[\n";
     foreach ($lookup as $code => $record) {
         $output .= '    ('.rustString($code).", $record),\n";
@@ -336,7 +360,7 @@ function export(array $codes, string $filename): void
     $output .= "];\n\n";
     foreach ($shared + $records as $type => $definitions) {
         foreach ($definitions as $value => $name) {
-            $reference = in_array($type, ['ORDINAL', 'RELATIVE', 'LOCALE'], true) ? '&' : '';
+            $reference = in_array($type, ['ORDINAL', 'RELATIVE', 'RELATIVES', 'LOCALE'], true) ? '&' : '';
             $output .= "#[rustfmt::skip]\nstatic $name: {$types[$type]} = $reference$value;\n";
         }
     }

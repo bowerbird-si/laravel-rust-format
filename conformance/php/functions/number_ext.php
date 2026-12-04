@@ -3,6 +3,9 @@
 use Illuminate\Support\Number;
 
 return [
+    'file_size' => static fn ($number, $precision, $max, $locale) => Number::withLocale($locale, fn () => Number::fileSize($number, $precision, $max)),
+    'abbreviate' => static fn ($number, $precision, $max, $locale) => Number::withLocale($locale, fn () => Number::abbreviate($number, $precision, $max)),
+    'for_humans' => static fn ($number, $precision, $max, $locale) => Number::withLocale($locale, fn () => Number::forHumans($number, $precision, $max)),
     'spell' => static fn ($number, $after = null, $until = null, $locale = 'en') => Number::spell($number, $locale, $after, $until),
     'spell_ordinal' => Number::spellOrdinal(...),
     'ordinal' => Number::ordinal(...),

@@ -387,3 +387,85 @@ conversion!(
     ATOM,
     "2026-12-03T14:30:07+01:00"
 );
+
+/// The precision of [`to_date_time_string_with`]: Carbon's `toDateTimeString($unitPrecision)`.
+///
+/// Templates and configuration pass Carbon's spellings, which [`str::parse`] accepts: case-insensitive,
+/// singular or plural, and Carbon's `m` and `µ` aliases.
+///
+/// ```
+/// use laravel_rust_format_core::carbon::DateTimePrecision;
+/// assert_eq!("Minutes".parse::<DateTimePrecision>().unwrap(), DateTimePrecision::Minute);
+/// assert_eq!("µ".parse::<DateTimePrecision>().unwrap(), DateTimePrecision::Microsecond);
+/// assert!("hour".parse::<DateTimePrecision>().is_err());
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum DateTimePrecision {
+    /// `Y-m-d H:i`.
+    Minute,
+    /// `Y-m-d H:i:s`, Carbon's default.
+    #[default]
+    Second,
+    /// `Y-m-d H:i:s.v`.
+    Millisecond,
+    /// `Y-m-d H:i:s.u`.
+    Microsecond,
+}
+
+impl std::str::FromStr for DateTimePrecision {
+    type Err = crate::Error;
+
+    fn from_str(unit: &str) -> Result<Self> {
+        let lower = unit.to_lowercase();
+        match lower.trim_end_matches('s') {
+            "minute" => Ok(Self::Minute),
+            "second" => Ok(Self::Second),
+            "m" | "millisecond" => Ok(Self::Millisecond),
+            "µ" | "microsecond" => Ok(Self::Microsecond),
+            _ => Err(crate::Error::invalid_argument(
+                "Precision unit expected among: minute, second, millisecond and microsecond.",
+            )),
+        }
+    }
+}
+
+/// Carbon's `toDateTimeString($unitPrecision)`.
+///
+/// ```
+/// use laravel_rust_format_core::carbon::{DateTimePrecision, to_date_time_string_with};
+/// let date = jiff::civil::date(2024, 2, 29).at(8, 41, 22, 123456000);
+/// assert_eq!(to_date_time_string_with(date, DateTimePrecision::Minute).unwrap(), "2024-02-29 08:41");
+/// assert_eq!(to_date_time_string_with(date, DateTimePrecision::Millisecond).unwrap(), "2024-02-29 08:41:22.123");
+/// ```
+pub fn to_date_time_string_with(date: impl CarbonInput, precision: DateTimePrecision) -> Result<String> {
+    let pattern = match precision {
+        DateTimePrecision::Minute => "Y-m-d H:i",
+        DateTimePrecision::Second => "Y-m-d H:i:s",
+        DateTimePrecision::Millisecond => "Y-m-d H:i:s.v",
+        DateTimePrecision::Microsecond => "Y-m-d H:i:s.u",
+    };
+    format(date, pattern)
+}
+
+/// Carbon's `toISOString(true)`. Keeps the local time and numeric offset, with six
+/// fractional digits. Year zero returns `None`.
+///
+/// ```
+/// use laravel_rust_format_core::carbon::to_iso_string_keep_offset;
+/// let date: jiff::ZonedDateTime = "2024-02-29T14:30:07.123456+01:00[Europe/Paris]".parse().unwrap();
+/// assert_eq!(to_iso_string_keep_offset(date).unwrap().as_deref(), Some("2024-02-29T14:30:07.123456+01:00"));
+/// ```
+pub fn to_iso_string_keep_offset(date: impl CarbonInput) -> Result<Option<String>> {
+    let date = date.to_zoned_datetime()?;
+    if date.year() == 0 {
+        return Ok(None);
+    }
+    let mut output = if date.year() < 0 {
+        format!("{:+07}", date.year())
+    } else {
+        format!("{:04}", date.year())
+    };
+    write_pattern(&mut output, &date, r"-m-d\TH:i:s.uP");
+    Ok(Some(output))
+}

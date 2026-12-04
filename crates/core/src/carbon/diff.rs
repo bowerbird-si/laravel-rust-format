@@ -1,4 +1,4 @@
-//! English differences between dates, as in Carbon 3.15.1.
+//! Localized differences between dates, as in Carbon 3.15.1.
 //!
 //! | Rust | PHP |
 //! | --- | --- |
@@ -14,13 +14,13 @@ use jiff::civil::{Date, DateTime, Time};
 use jiff::tz::AmbiguousOffset;
 use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 
-use super::CarbonInput;
+use super::{CarbonInput, Locale};
 use crate::Result;
 
 const NO_ZERO_DIFF: u32 = 1;
-const JUST_NOW: u32 = 2;
-const ONE_DAY_WORDS: u32 = 4;
-const TWO_DAY_WORDS: u32 = 8;
+pub(super) const JUST_NOW: u32 = 2;
+pub(super) const ONE_DAY_WORDS: u32 = 4;
+pub(super) const TWO_DAY_WORDS: u32 = 8;
 const SEQUENTIAL_PARTS_ONLY: u32 = 16;
 const ROUND: u32 = 32;
 const FLOOR: u32 = 64;
@@ -115,6 +115,7 @@ pub fn diff_for_humans(date: impl CarbonInput, relative: Relative<'_>) -> Result
 /// ```
 #[must_use]
 pub struct DiffForHumans<'a> {
+    locale: Locale,
     syntax: DiffSyntax,
     short: bool,
     article: bool,
@@ -125,7 +126,9 @@ pub struct DiffForHumans<'a> {
     skip: &'a [&'a str],
 }
 
-enum Join<'a> {
+pub(super) enum Join<'a> {
+    Default,
+    Locale,
     Glue(&'a str, &'a str),
     Custom(&'a dyn Fn(&[String]) -> String),
 }
@@ -146,15 +149,30 @@ impl<'a> DiffForHumans<'a> {
     /// ```
     pub const fn new() -> Self {
         Self {
+            locale: Locale::ENGLISH,
             syntax: DiffSyntax::Auto,
             short: false,
             article: false,
             parts: 1,
             options: 0,
-            join: Join::Glue(" ", " "),
+            join: Join::Default,
             minimum: Some(Unit::Second),
             skip: &[],
         }
+    }
+
+    /// Selects the translation, like `$date->locale($locale)->diffForHumans(...)`.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::carbon::{DiffForHumans, Locale, Relative};
+    /// let other = "2024-02-29T14:30:00+00:00[UTC]".parse().unwrap();
+    /// let earlier = jiff::civil::date(2024, 2, 29).at(12, 0, 0, 0);
+    /// assert_eq!(DiffForHumans::new().locale(Locale::new("fr")).parts(2).join()
+    ///     .apply(earlier, Relative::To(&other)).unwrap(), "2 heures et 30 minutes avant");
+    /// ```
+    pub fn locale(mut self, locale: Locale) -> Self {
+        self.locale = locale;
+        self
     }
 
     /// Set Carbon's `$syntax` or `['syntax' => ...]` parameter.
@@ -215,7 +233,7 @@ impl<'a> DiffForHumans<'a> {
         self
     }
 
-    /// Use English list punctuation as with `['join' => true]`, giving `1 day, 2 hours and 3 minutes ago`.
+    /// Use the locale’s list punctuation as with `['join' => true]`, giving `1 day, 2 hours and 3 minutes ago`.
     ///
     /// ```
     /// # use laravel_rust_format_core::carbon::{DiffForHumans, Relative};
@@ -224,8 +242,9 @@ impl<'a> DiffForHumans<'a> {
     /// assert_eq!(DiffForHumans::new().parts(2).join()
     ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours and 30 minutes ago");
     /// ```
-    pub fn join(self) -> Self {
-        self.join_with_last(", ", " and ")
+    pub fn join(mut self) -> Self {
+        self.join = Join::Locale;
+        self
     }
 
     /// Set Carbon's string `join` option, for example `" / "` gives `2 hours / 30 minutes ago`.
@@ -454,58 +473,15 @@ impl<'a> DiffForHumans<'a> {
     ///     .apply(earlier, Relative::Now(now)).unwrap(), "2 hours");
     /// ```
     pub fn apply(&self, date: impl CarbonInput, relative: Relative<'_>) -> Result<String> {
-        let Difference {
-            parts: selected,
-            empty,
-            syntax,
-            future,
-        } = self.difference(date, relative)?;
-        let absolute = syntax == DiffSyntax::Absolute;
-        let clock_wording = syntax == DiffSyntax::RelativeToNow;
-        if empty && clock_wording && self.options & JUST_NOW != 0 {
-            return Ok("just now".into());
-        }
-
-        let labels: Vec<_> = selected
-            .iter()
-            .map(|&(unit, count)| unit.render(count, self.short, self.article && !empty))
-            .collect();
-        let joined = match self.join {
-            Join::Glue(glue, last_glue) => {
-                let (last, rest) = labels.split_last().expect("at least one label");
-                if rest.is_empty() {
-                    last.clone()
-                } else {
-                    rest.join(glue) + last_glue + last
-                }
-            }
-            Join::Custom(join) => join(&labels),
-        };
-
-        if self.parts == 1 && clock_wording && !self.short {
-            match (selected[0], future) {
-                ((Unit::Day, 1), false) if self.options & ONE_DAY_WORDS != 0 => return Ok("yesterday".into()),
-                ((Unit::Day, 1), true) if self.options & ONE_DAY_WORDS != 0 => return Ok("tomorrow".into()),
-                ((Unit::Day, 2), false) if self.options & TWO_DAY_WORDS != 0 => return Ok("before yesterday".into()),
-                ((Unit::Day, 2), true) if self.options & TWO_DAY_WORDS != 0 => return Ok("after tomorrow".into()),
-                _ => {}
-            }
-        }
-
-        let joined = if !absolute && self.parts == 1 {
-            let (unit, count) = selected[0];
-            unit.render(count, self.short, self.article)
-        } else {
-            joined
-        };
-        let suffix = match (syntax, future) {
-            (DiffSyntax::Absolute, _) => "",
-            (DiffSyntax::RelativeToNow, true) => " from now",
-            (DiffSyntax::RelativeToNow, false) => " ago",
-            (_, true) => " after",
-            (_, false) => " before",
-        };
-        Ok(joined + suffix)
+        let difference = self.difference(date, relative)?;
+        self.locale.render_difference(
+            difference,
+            &self.join,
+            self.short,
+            self.article,
+            self.parts,
+            self.options,
+        )
     }
 
     pub(super) fn difference(&self, date: impl CarbonInput, relative: Relative<'_>) -> Result<Difference> {
@@ -602,7 +578,7 @@ pub(super) struct Difference {
     pub(super) parts: Vec<(Unit, i64)>,
     pub(super) syntax: DiffSyntax,
     pub(super) future: bool,
-    empty: bool,
+    pub(super) empty: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -624,7 +600,7 @@ const CASCADE: [i64; 8] = [12, 4, 7, 24, 60, 60, 1000, 1000];
 const ROUNDING_UNITS: [Unit; 8] = [Year, Month, Week, Day, Hour, Minute, Second, Microsecond];
 
 impl Unit {
-    fn name(self) -> &'static str {
+    pub(super) fn name(self) -> &'static str {
         match self {
             Year => "year",
             Month => "month",
@@ -638,7 +614,7 @@ impl Unit {
         }
     }
 
-    fn short(self) -> &'static str {
+    pub(super) fn short(self) -> &'static str {
         match self {
             Year => "y",
             Month => "m",
@@ -665,30 +641,6 @@ impl Unit {
             || name
                 .split_at_checked(self.name().len())
                 .is_some_and(|(singular, suffix)| equal(singular, self.name()) && equal(suffix, "s"))
-    }
-
-    fn render(self, count: i64, short: bool, article: bool) -> String {
-        if short {
-            let suffix = match self {
-                Year if count == 1 => "yr",
-                Year => "yrs",
-                Month if count == 1 => "mo",
-                Month => "mos",
-                Minute => "m",
-                _ => self.short(),
-            };
-            return format!("{count}{suffix}");
-        }
-        if article {
-            if self == Second && count <= 1 {
-                return "a few seconds".into();
-            }
-            if count == 1 {
-                return format!("{} {}", if self == Hour { "an" } else { "a" }, self.name());
-            }
-        }
-        let plural = if count == 1 { "" } else { "s" };
-        format!("{count} {}{plural}", self.name())
     }
 }
 

@@ -120,6 +120,15 @@ for locale in locales:
             default = "EUR" if index % 2 == 0 else "JPY"
             add("currency", [value, code, locale, None if index % 2 == 0 else 3, default])
 
+for locale, number, precision, maximum in [
+    ("fr", 2560, 1, None), ("fr", 1250, 2, None), ("fr", 999.5, 0, None),
+    ("de", 999950, 1, None), ("ar_EG", 0, 1, 2), ("ar_EG", 0, 0, 2),
+    ("ar_EG", -0.01, 1, 2), ("bn", -1234, 1, 3), ("en", 1e18, 1, 3),
+    ("fr", special[0], 1, None), ("en_IN", 921.6, 1, 2),
+]:
+    for function in ["file_size", "abbreviate", "for_humans"]:
+        add(function, [number, precision, maximum, locale])
+
 output = Path(__file__).resolve().parents[1] / "cases" / "number_ext.json"
 with output.open("w", encoding="utf-8") as file:
     file.write('{"cases":[\n')

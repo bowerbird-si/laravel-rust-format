@@ -69,6 +69,14 @@ fn str_transform_matches_php() {
         let boolean = |i| case.opt(i).is_some_and(V::bool);
 
         let value = match case.func.as_str() {
+            "append" | "prepend" => {
+                let parts: Vec<_> = case.args[1..].iter().map(common::php_values::input).collect();
+                if case.func == "append" {
+                    append(s(0), &parts)
+                } else {
+                    prepend(s(0), &parts)
+                }
+            }
             "camel" => camel(s(0)),
             "kebab" => kebab(s(0)),
             "snake" => optional_text(1).map_or_else(|| snake(s(0)), |delimiter| snake_with(s(0), delimiter)),

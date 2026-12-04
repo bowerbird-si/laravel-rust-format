@@ -19,8 +19,10 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `sprintf($format, ...$args)` | `php::sprintf(format, &args)?` | — |
 | `array_filter($array)` | `php::array_filter(&array)?` (keeps original keys) | — |
 | `array_values($array)` | `php::array_values(&array)?` (starts keys again at zero) | — |
-| `json_encode($value)` | `php::json_encode(&value, php::JsonFlags::NONE)?` | — |
-| Blade `@json($value)` | `php::json_encode(&value, php::JsonFlags::BLADE)?` | — |
+| `json_encode($value)` | `php::json_encode(&value, php::JsonFlags::NONE)?` | `value\|php_json_encode` |
+| `json_encode($value, $flags, $depth)` | `php::json_encode_with(&value, flags, depth)?` | `value\|php_json_encode(flags, depth)` |
+| `Js::from($value, $flags, $depth)` or Blade’s `@js` directive | `js::from(&value, flags, depth)?` | `value\|js_from(flags, depth)` |
+| Blade `@json($value)` | `php::json_encode(&value, php::JsonFlags::BLADE)?` | `value\|blade_json` |
 | `ucfirst($s)` | `php::ucfirst(s)` | `s\|ucfirst` |
 | `lcfirst($s)` | `php::lcfirst(s)` | `s\|php_lcfirst` |
 | `ucwords($s)` | `php::ucwords(s)` | `s\|php_ucwords` |
@@ -252,6 +254,12 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `$date->toCookieString()` | `carbon::to_cookie_string(date)` | `date\|carbon_format("l, d-M-Y H:i:s T")` |
 | `$date->toRssString()` | `carbon::to_rss_string(date)` | `date\|carbon_format("r")` |
 | `$date->toW3cString()` | `carbon::to_w3c_string(date)` | `date\|carbon_iso8601` |
+| `Carbon::parse($text, $tz)` | `carbon::parse(text, &tz, now)` | `text\|carbon_parse(tz=zone)` |
+| `Carbon::createFromFormat($format, $text, $tz)` | `carbon::create_from_format(format, text, &tz)` | `text\|carbon_create_from_format(format, tz=zone)` |
+| `Carbon::createFromTimestamp($seconds, $tz)` | `carbon::create_from_timestamp(seconds, &tz)` | Pass seconds and `tz=` to the date filters |
+| `$date->toDateTimeString('minute')` | `carbon::to_date_time_string_with(date, DateTimePrecision::Minute)` | `date\|carbon_date_time_string("minute")` |
+| `$date->toISOString(true)` | `carbon::to_iso_string_keep_offset(date)` | `date\|carbon_iso_string(keep_offset=true)` |
+| `$date->locale($code)->diffForHumans(['parts' => 2, 'join' => true])` | `DiffForHumans::new().locale(locale).parts(2).join().apply(date, Relative::Now(now))` | `date\|diff_for_humans(parts=2, join=true, locale=code)` |
 | `$date->diffForHumans()` | `carbon::diff_for_humans(date, Relative::Now(now))` | `date\|diff_for_humans` in an application context |
 | `$date->diffForHumans($other)` | `carbon::diff_for_humans(date, Relative::To(&other))` | `date\|diff_for_humans(other=other)` |
 | `$date->diffForHumans(['parts' => 2, 'join' => true])` | `carbon::DiffForHumans::new().parts(2).join().apply(date, Relative::Now(now))` | `date\|diff_for_humans(parts=2, join=true)` |
@@ -264,7 +272,7 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `$date->calendar($reference)` | `carbon::calendar(date, reference)` | `date\|carbon_calendar(reference, locale)` |
 | `$date->locale($code)->calendar($reference)` | `carbon::calendar_in(locale, date, reference)` | `date\|carbon_calendar(reference, locale)` |
 | `$date->locale($code)->diffForHumans($other)` | `carbon::diff_for_humans_in(locale, date, Relative::To(&other))` | `date\|carbon_diff_for_humans_in(other, locale)` |
-| `$date->locale($code)->diffForHumans()` | `carbon::diff_for_humans_in(locale, date, Relative::Now(now))` | — |
+| `$date->locale($code)->diffForHumans()` | `carbon::diff_for_humans_in(locale, date, Relative::Now(now))` | `date\|diff_for_humans(locale=code)` |
 | `$date->addMicroseconds($value)` | `carbon::add_microseconds(date, value)` | — |
 | `$date->addMilliseconds($value)` | `carbon::add_milliseconds(date, value)` | — |
 | `$date->addSeconds($value)` | `carbon::add_seconds(date, value)` | — |
@@ -528,8 +536,16 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `$date->setTimezone($timezone)` | `carbon::set_timezone(date, zone)` | — |
 | `$date->copy()` | `carbon::copy(date)` | — |
 
+For `Str::of($value)->append(...$parts)` and `prepend(...$parts)`, use `str::append(value, &parts)` or `str::prepend(value, &parts)`. Their template filters take variadic positional arguments. Use `number::Locale` with `file_size`, `abbreviate` or `for_humans` for `Number::withLocale`, or pass `locale=` to the equivalent template filters.
+
 Use `Some(language)` or `None` with the Rust slug builder. Pass the length of a PHP collection to the equivalent plural helper. For number APIs accepting maximum precision, use `Precision::Max(p)` or the filter’s `max_precision=p`.
 
 Keep the intended zone and freeze the comparison time when comparing snapshots. See [Dates](dates.md) for the Carbon builder and [MiniJinja templates](templates.md) for filter arguments and escaping.
+
+## Not in this package
+
+Translation helpers `__()`, `trans_choice()` and `@lang` belong to the framework’s translation layer. Collection callbacks, `parse_url()` and view IDs are outside this formatting package.
+
+The package does not yet include a fluent `Stringable` type, general non-English number parsing and spellout, additional rounding modes, JSON decoding options, `Arr::join()`, `CarbonInterval` or `CarbonPeriod` types, or general `strtotime()` and `preg_split()` support.
 
 Community package, not affiliated with Laravel.

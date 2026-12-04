@@ -6,6 +6,8 @@ For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_f
 
 **Contents** [Measured traps](#measured-traps) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
 
+Use `js::from` or the `js_from` filter for Blade-style JavaScript, and `php::json_encode_with` or `blade_json` when you need explicit JSON flags and depth. The Carbon helpers parse dates and fractional Unix timestamps, keep offsets when requested and localize relative time with the same builder options. `number::Locale` formats file sizes and abbreviated magnitudes, and the string helpers append or prepend mixed PHP values.
+
 ## Measured traps
 
 | Input | Rust or Laravel for Rust | PHP reference and this crate |
@@ -134,25 +136,25 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
-| `carbon_diff` | 2293 | 2293 | 2293 |
-| `carbon_format` | 593 | 619 | 619 |
-| `carbon_locale` | 1867 | 1867 | 1867 |
-| `number` | 1108 | 1108 | 1108 |
-| `number_ext` | 10804 | 10804 | 10804 |
-| `php` | 1157 | 1157 | 1157 |
-| `php_json` | 852 | 852 | 852 |
-| `php_sprintf` | 1708 | 1708 | 1708 |
-| `php_strings` | 2758 | 2774 | 2774 |
+| `carbon_diff` | 2304 | 2320 | 2320 |
+| `carbon_format` | 619 | 673 | 673 |
+| `carbon_locale` | 1868 | 1868 | 1868 |
+| `number` | 1110 | 1110 | 1110 |
+| `number_ext` | 10804 | 10837 | 10837 |
+| `php` | 1158 | 1158 | 1158 |
+| `php_json` | 852 | 875 | 875 |
+| `php_sprintf` | 1709 | 1709 | 1709 |
+| `php_strings` | 2774 | 2774 | 2774 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2347 | 2349 | 2349 |
+| `str_pattern` | 2349 | 2349 | 2349 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
-| `str_transform` | 2269 | 2269 | 2269 |
-| `value` | 19 | 19 | 19 |
-| **Total** | 44207 | 44251 | 44251 |
+| `str_transform` | 2269 | 2277 | 2277 |
+| `value` | 20 | 20 | 20 |
+| **Total** | 44268 | 44402 | 44402 |
 
 ## Which helpers should I use?
 

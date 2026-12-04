@@ -11666,6 +11666,318 @@
                 "class": "JsonException",
                 "message": "Maximum stack depth exceeded"
             }
+        },
+        {
+            "id": "json_encode_with-force-object",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    [],
+                    [
+                        3
+                    ]
+                ],
+                144,
+                2
+            ],
+            "out": "{\n    \"0\": {},\n    \"1\": {\n        \"0\": 3\n    }\n}"
+        },
+        {
+            "id": "json_encode_with-numeric-strings",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    " +001 ",
+                    "1.0",
+                    "1e999",
+                    "-0.0",
+                    "7×",
+                    "9223372036854775808"
+                ],
+                1056,
+                1
+            ],
+            "out": "[1,1.0,\"1e999\",-0.0,\"7\\u00d7\",9.223372036854776e+18]"
+        },
+        {
+            "id": "json_encode_with-numeric-keys",
+            "fn": "json_encode_with",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "01",
+                            "01"
+                        ]
+                    ]
+                },
+                32,
+                1
+            ],
+            "out": "{\"01\":1}"
+        },
+        {
+            "id": "json_encode_with-partial",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    [
+                        {
+                            "t": "float",
+                            "bits": "7ff8000000000000"
+                        }
+                    ]
+                ],
+                4194816,
+                1
+            ],
+            "out": "[0,[0]]"
+        },
+        {
+            "id": "json_encode_with-recursive-partial",
+            "fn": "json_encode_with",
+            "args": [
+                null,
+                512,
+                8
+            ],
+            "out": "[null]"
+        },
+        {
+            "id": "json_encode_with-line-terminators",
+            "fn": "json_encode_with",
+            "args": [
+                "é\u2028\u2029",
+                2304,
+                0
+            ],
+            "out": "\"é\u2028\u2029\""
+        },
+        {
+            "id": "json_encode_with-line-terminators-require-unicode",
+            "fn": "json_encode_with",
+            "args": [
+                "é\u2028\u2029",
+                2048,
+                0
+            ],
+            "out": "\"\\u00e9\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_with-valid-utf8-flag",
+            "fn": "json_encode_with",
+            "args": [
+                "é",
+                3145728,
+                0
+            ],
+            "out": "\"\\u00e9\""
+        },
+        {
+            "id": "json_encode_with-negative-depth-scalar",
+            "fn": "json_encode_with",
+            "args": [
+                42,
+                0,
+                -1
+            ],
+            "out": "42"
+        },
+        {
+            "id": "json_encode_with-negative-depth-array",
+            "fn": "json_encode_with",
+            "args": [
+                [],
+                4194304,
+                -1
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Maximum stack depth exceeded"
+            }
+        },
+        {
+            "id": "json_encode_with-depth-error",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    [
+                        1
+                    ]
+                ],
+                4194304,
+                1
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Maximum stack depth exceeded"
+            }
+        },
+        {
+            "id": "json_encode_with-no-throw-error",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    }
+                ],
+                0,
+                1
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Inf and NaN cannot be JSON encoded"
+            }
+        },
+        {
+            "id": "js_from-string",
+            "fn": "js_from",
+            "args": [
+                "</script>'&\"é",
+                0,
+                512
+            ],
+            "out": "'\\u003C\\/script\\u003E\\u0027\\u0026\\u0022é'"
+        },
+        {
+            "id": "js_from-numeric-string",
+            "fn": "js_from",
+            "args": [
+                "1234",
+                32,
+                512
+            ],
+            "out": "'23'"
+        },
+        {
+            "id": "js_from-list",
+            "fn": "js_from",
+            "args": [
+                [
+                    "</script>",
+                    true,
+                    null,
+                    {
+                        "t": "float",
+                        "bits": "3ff0000000000000"
+                    }
+                ],
+                1152,
+                2
+            ],
+            "out": "JSON.parse('[\\n    \\u0022\\\\u003C\\\\\\/script\\\\u003E\\u0022,\\n    true,\\n    null,\\n    1.0\\n]')"
+        },
+        {
+            "id": "js_from-empty-array",
+            "fn": "js_from",
+            "args": [
+                [],
+                0,
+                1
+            ],
+            "out": "[]"
+        },
+        {
+            "id": "js_from-empty-force-object",
+            "fn": "js_from",
+            "args": [
+                [],
+                16,
+                1
+            ],
+            "out": "{}"
+        },
+        {
+            "id": "js_from_object-empty",
+            "fn": "js_from_object",
+            "args": [
+                [],
+                0,
+                1
+            ],
+            "out": "{}"
+        },
+        {
+            "id": "js_from_object-properties",
+            "fn": "js_from_object",
+            "args": [
+                [
+                    [
+                        "0",
+                        "é"
+                    ],
+                    [
+                        "a",
+                        [
+                            3
+                        ]
+                    ]
+                ],
+                64,
+                2
+            ],
+            "out": "JSON.parse('{\\u00220\\u0022:\\u0022é\\u0022,\\u0022a\\u0022:[3]}')"
+        },
+        {
+            "id": "js_from-bool",
+            "fn": "js_from",
+            "args": [
+                false,
+                0,
+                0
+            ],
+            "out": "false"
+        },
+        {
+            "id": "js_from-null",
+            "fn": "js_from",
+            "args": [
+                null,
+                0,
+                0
+            ],
+            "out": "null"
+        },
+        {
+            "id": "js_from-number",
+            "fn": "js_from",
+            "args": [
+                {
+                    "t": "float",
+                    "bits": "8000000000000000"
+                },
+                1024,
+                0
+            ],
+            "out": "-0.0"
+        },
+        {
+            "id": "js_from-depth-error",
+            "fn": "js_from",
+            "args": [
+                [
+                    [
+                        1
+                    ]
+                ],
+                0,
+                1
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Maximum stack depth exceeded"
+            }
         }
     ]
 }

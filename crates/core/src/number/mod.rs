@@ -194,8 +194,11 @@ pub fn file_size(bytes: impl Into<PhpNumber>) -> String {
 /// assert_eq!(file_size_with(2560, Precision::Max(2)), "2.5 KB");
 /// ```
 pub fn file_size_with(bytes: impl Into<PhpNumber>, precision: Precision) -> String {
+    format_file_size(bytes.into(), |value| format_with(value, precision))
+}
+
+fn format_file_size(mut bytes: PhpNumber, format: impl Fn(PhpNumber) -> String) -> String {
     const UNITS: [&str; 9] = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-    let mut bytes = bytes.into();
     let mut unit = 0;
 
     if bytes.as_f64().is_finite() {
@@ -204,7 +207,7 @@ pub fn file_size_with(bytes: impl Into<PhpNumber>, precision: Precision) -> Stri
             unit += 1;
         }
     }
-    format!("{} {}", format_with(bytes, precision), UNITS[unit])
+    format!("{} {}", format(bytes), UNITS[unit])
 }
 
 /// Formats a percent as `Number::percentage($number, $precision)`.
@@ -360,18 +363,31 @@ pub fn for_humans(number: impl Into<PhpNumber>, precision: i64) -> String {
 /// assert_eq!(for_humans_with(1200, Precision::Max(2), false), "1.2 thousand");
 /// ```
 pub fn for_humans_with(number: impl Into<PhpNumber>, precision: Precision, abbreviate: bool) -> String {
+    let base_precision = match precision {
+        Precision::Exact(digits) => digits,
+        Precision::Max(_) => 0,
+    };
+    summarize(number.into(), base_precision, abbreviate, |value| {
+        format_with(value, precision)
+    })
+}
+
+fn summarize(number: PhpNumber, base_precision: i64, abbreviate: bool, format: impl Fn(PhpNumber) -> String) -> String {
     let units = if abbreviate {
         ["", "K", "M", "B", "T", "Q"]
     } else {
         ["", " thousand", " million", " billion", " trillion", " quadrillion"]
     };
-    let n = number.into().as_f64();
+    let n = number.as_f64();
     if !n.is_finite() {
-        return format_with(n, precision);
+        return format(number);
     }
-    let zero_summary = || match precision {
-        Precision::Exact(digits) if digits > 0 => format_with(0, precision),
-        _ => "0".to_owned(),
+    let zero_summary = || {
+        if base_precision > 0 {
+            format(0.into())
+        } else {
+            "0".to_owned()
+        }
     };
     if n == 0.0 {
         return zero_summary();
@@ -387,14 +403,13 @@ pub fn for_humans_with(number: impl Into<PhpNumber>, precision: Precision, abbre
     let exponent = magnitude.log10().floor() as i32;
     let mut unit = (exponent / 3).clamp(0, 5) as usize;
     let mut scaled = magnitude / 10_u64.pow((unit * 3) as u32) as f64;
-    let mut rendered = format_with(scaled, precision);
+    let mut rendered = format(scaled.into());
 
-    // In the English locale, a formatted nonnegative value reaches 1000 iff its
-    // integer part has a grouping separator. Laravel parses it back to test this.
-    if unit + 1 < units.len() && rendered.contains(',') {
+    // The scaled value is below 1000. Laravel promotes the unit if rounding reaches it.
+    if unit + 1 < units.len() && rendered == format(1000.into()) {
         unit += 1;
         scaled /= 1000.0;
-        rendered = format_with(scaled, precision);
+        rendered = format(scaled.into());
     }
 
     if n < 0.0 && rendered != zero_summary() {

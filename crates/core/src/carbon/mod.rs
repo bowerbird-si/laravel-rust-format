@@ -1,15 +1,17 @@
-//! Carbon's formatting on Jiff types (`Zoned`, `Timestamp`, `civil::Date`): `format()` with PHP
+//! Carbon’s parsing and formatting on Jiff types (`Zoned`, `Timestamp`, `civil::Date`): `format()` with PHP
 //! `date()` letters, `toIso8601String()`, `toISOString()`, `toDateString()`, and
-//! `diffForHumans()` in English.
+//! `diffForHumans()` with optional localization.
 
 mod diff;
 mod dst;
 mod format;
 mod input;
+mod parse;
 
 pub use diff::*;
 pub use format::*;
 pub use input::CarbonInput;
+pub use parse::{create_from_format, create_from_format_with_now, create_from_timestamp, parse};
 
 mod calendar;
 mod locale;

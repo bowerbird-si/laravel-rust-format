@@ -16,7 +16,8 @@
 //! | [`php`] | PHP rounding, value coercion, formatting, strings, escaping and encoding |
 //! | [`str`](mod@str) | `Illuminate\Support\Str` |
 //! | [`number`] | `Illuminate\Support\Number` and ICU locales |
-//! | [`carbon`] | PHP date patterns, Carbon calendar arithmetic, localized formatting and relative time |
+//! | [`carbon`] | Carbon date parsing, PHP date patterns, calendar arithmetic, localized formatting and relative time |
+//! | [`js`] | `Illuminate\Support\Js::from` and Blade’s JavaScript directive |
 //! | [`prelude`] | Everything above, for `use laravel_rust_format_core::prelude::*;` |
 //!
 //! # Cargo features
@@ -36,6 +37,7 @@
 
 pub mod carbon;
 mod error;
+pub mod js;
 pub mod number;
 pub mod php;
 pub mod prelude;

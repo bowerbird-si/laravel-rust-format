@@ -165,6 +165,31 @@ def json_encode():
         value = struct.unpack(">d", bits.to_bytes(8, "big"))[0]
         cases.append(case("json_encode", f"random-float-{i}", floating(value), RNG.choice([0, 1024])))
     cases.extend(case("json_depth", n, n) for n in (0, 511, 512, 513))
+    cases.extend([
+        case("json_encode_with", "force-object", [[], [3]], 16 | 128, 2),
+        case("json_encode_with", "numeric-strings", [" +001 ", "1.0", "1e999", "-0.0", "7×", "9223372036854775808"], 32 | 1024, 1),
+        case("json_encode_with", "numeric-keys", {"t": "map", "v": [["01", "01"]]}, 32, 1),
+        case("json_encode_with", "partial", [floating(math.inf), [floating(math.nan)]], 512 | (1 << 22), 1),
+        case("json_encode_with", "recursive-partial", None, 512, 8),
+        case("json_encode_with", "line-terminators", "é\u2028\u2029", 256 | 2048, 0),
+        case("json_encode_with", "line-terminators-require-unicode", "é\u2028\u2029", 2048, 0),
+        case("json_encode_with", "valid-utf8-flag", "é", (1 << 20) | (1 << 21), 0),
+        case("json_encode_with", "negative-depth-scalar", 42, 0, -1),
+        case("json_encode_with", "negative-depth-array", [], 1 << 22, -1),
+        case("json_encode_with", "depth-error", [[1]], 1 << 22, 1),
+        case("json_encode_with", "no-throw-error", [floating(math.inf)], 0, 1),
+        case("js_from", "string", "</script>'&\"é", 0, 512),
+        case("js_from", "numeric-string", "1234", 32, 512),
+        case("js_from", "list", ["</script>", True, None, floating(1.0)], 1024 | 128, 2),
+        case("js_from", "empty-array", [], 0, 1),
+        case("js_from", "empty-force-object", [], 16, 1),
+        case("js_from_object", "empty", [], 0, 1),
+        case("js_from_object", "properties", [["0", "é"], ["a", [3]]], 64, 2),
+        case("js_from", "bool", False, 0, 0),
+        case("js_from", "null", None, 0, 0),
+        case("js_from", "number", floating(-0.0), 1024, 0),
+        case("js_from", "depth-error", [[1]], 0, 1),
+    ])
     save("php_json", cases)
 
 

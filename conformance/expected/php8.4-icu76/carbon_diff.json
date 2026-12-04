@@ -66836,6 +66836,427 @@
             ],
             "now": "2026-12-03T14:30:00+00:00",
             "out": "58 minutes"
+        },
+        {
+            "id": "localized-fr-explicit-join",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T12:00:00Z"
+                },
+                {
+                    "t": "date",
+                    "v": "2026-12-03T14:30:00Z"
+                },
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            2
+                        ],
+                        [
+                            "join",
+                            true
+                        ]
+                    ]
+                },
+                "fr"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "2 heures et 30 minutes avant"
+        },
+        {
+            "id": "localized-fr-clock-join",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-02T12:00:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            3
+                        ],
+                        [
+                            "join",
+                            true
+                        ]
+                    ]
+                },
+                "fr"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "il y a 1 jour, 2 heures et 30 minutes"
+        },
+        {
+            "id": "localized-fr-now",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T14:30:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "options",
+                            2
+                        ]
+                    ]
+                },
+                "fr"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "à l'instant"
+        },
+        {
+            "id": "localized-de-yesterday",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-02T14:30:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "options",
+                            4
+                        ]
+                    ]
+                },
+                "de"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "Gestern"
+        },
+        {
+            "id": "localized-es-two-day",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-05T14:30:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "options",
+                            8
+                        ]
+                    ]
+                },
+                "es"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "pasado mañana"
+        },
+        {
+            "id": "localized-ja-join",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T12:00:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            2
+                        ],
+                        [
+                            "join",
+                            true
+                        ]
+                    ]
+                },
+                "ja"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "2時間、30分前"
+        },
+        {
+            "id": "localized-ja-long",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-02T12:00:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            3
+                        ]
+                    ]
+                },
+                "ja"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1日 2時間 30分前"
+        },
+        {
+            "id": "localized-ru-article",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T14:29:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "aUnit",
+                            true
+                        ]
+                    ]
+                },
+                "ru"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "минуту назад"
+        },
+        {
+            "id": "localized-ru-multi",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T13:29:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            2
+                        ],
+                        [
+                            "join",
+                            true
+                        ]
+                    ]
+                },
+                "ru"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 час и 1 минуту назад"
+        },
+        {
+            "id": "localized-it-article",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T15:30:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "aUnit",
+                            true
+                        ]
+                    ]
+                },
+                "it"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "in un'ora"
+        },
+        {
+            "id": "localized-fi-last-declension",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-02T12:00:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            3
+                        ],
+                        [
+                            "join",
+                            true
+                        ]
+                    ]
+                },
+                "fi"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 päivä, 2 tuntia ja 30 minuuttia sitten"
+        },
+        {
+            "id": "localized-ar-absolute",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T12:00:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            2
+                        ],
+                        [
+                            "syntax",
+                            1
+                        ],
+                        [
+                            "join",
+                            true
+                        ]
+                    ]
+                },
+                "ar"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "ساعتين و 30 دقيقة"
+        },
+        {
+            "id": "localized-fr-short",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T12:00:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "short",
+                            true
+                        ],
+                        [
+                            "parts",
+                            2
+                        ],
+                        [
+                            "join",
+                            "/"
+                        ]
+                    ]
+                },
+                "fr"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "il y a 2 h/30 min"
+        },
+        {
+            "id": "localized-fr-short-millis",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T14:30:00.001Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "minimumUnit",
+                            "ms"
+                        ],
+                        [
+                            "short",
+                            true
+                        ]
+                    ]
+                },
+                "fr"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "dans 1ms"
+        },
+        {
+            "id": "localized-fr-round-skip",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T12:59:29Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "options",
+                            32
+                        ],
+                        [
+                            "skip",
+                            [
+                                "hour"
+                            ]
+                        ]
+                    ]
+                },
+                "fr"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "il y a 120 minutes"
+        },
+        {
+            "id": "localized-vi-invalid-article",
+            "fn": "diff_for_humans_localized",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-12-03T14:30:00Z"
+                },
+                null,
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "aUnit",
+                            true
+                        ]
+                    ]
+                },
+                "vi"
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": {
+                "t": "error",
+                "class": "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException",
+                "message": "Unable to choose a translation for \"{1}vài giây|]1, Inf[:count giây\" with locale \"vi\" for value \"0\". Double check that this translation has the correct plural options (e.g. \"There is one apple|There are %count% apples\")."
+            }
         }
     ]
 }

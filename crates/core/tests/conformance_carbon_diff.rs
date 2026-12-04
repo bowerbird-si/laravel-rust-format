@@ -1,7 +1,7 @@
 mod common;
 
 use common::{Case, V, run_group, unknown};
-use laravel_rust_format_core::carbon::{DiffForHumans, DiffSyntax, Relative, diff_for_humans};
+use laravel_rust_format_core::carbon::{DiffForHumans, DiffSyntax, Locale, Relative, diff_for_humans};
 
 fn syntax(value: &V) -> DiffSyntax {
     match value.int() {
@@ -59,6 +59,11 @@ fn diff(case: &Case) -> laravel_rust_format_core::Result<String> {
                 _ => vec![],
             };
             let builder = options(map, &skip);
+            let builder = if case.func == "diff_for_humans_localized" {
+                builder.locale(Locale::new(case.arg(3).str()))
+            } else {
+                builder
+            };
             if case.func == "diff_for_humans_join_callback" {
                 builder
                     .join_using(&|parts| format!("[{}]", parts.join(" | ")))
@@ -87,9 +92,16 @@ fn diff(case: &Case) -> laravel_rust_format_core::Result<String> {
 #[test]
 fn carbon_diff_matches_php() {
     run_group("carbon_diff", |case, _runtime| match case.func.as_str() {
-        "diff_for_humans" | "diff_for_humans_join_callback" => {
-            diff(case).map(V::Str).map_err(|error| error.to_string())
-        }
+        "diff_for_humans" | "diff_for_humans_join_callback" | "diff_for_humans_localized" => match diff(case) {
+            Ok(value) => Ok(V::Str(value)),
+            Err(error) if case.func == "diff_for_humans_localized" && error.message().starts_with("Carbon locale ") => {
+                Ok(V::Error {
+                    class: "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException".into(),
+                    message: error.to_string(),
+                })
+            }
+            Err(error) => Err(error.to_string()),
+        },
         _ => unknown(case),
     });
 }

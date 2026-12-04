@@ -11,6 +11,24 @@ Use `laravel_rust_format_core::carbon` for PHP date letters and Carbon’s Engli
 
 These types also work by reference. `CarbonInput::to_zoned_datetime` returns a `Result`. Jiff’s timestamp range is narrower than its civil range, so a civil date or time outside the UTC timestamp range returns an error. Formatting, comparisons, calendar properties and relative-time helpers propagate that error. Use a named zone when you need its name, its abbreviation or its daylight-saving rules.
 
+## Parse dates and timestamps
+
+```rust
+use jiff::{Timestamp, tz::TimeZone};
+use laravel_rust_format_core::carbon;
+
+let paris = TimeZone::get("Europe/Paris").unwrap();
+let date = carbon::parse("2024-02-29 12:45:00", &paris, Timestamp::UNIX_EPOCH).unwrap();
+assert_eq!(carbon::to_date_time_string_with(&date, carbon::DateTimePrecision::Minute).unwrap(), "2024-02-29 12:45");
+assert_eq!(carbon::to_iso_string_keep_offset(&date).unwrap().as_deref(), Some("2024-02-29T12:45:00.000000+01:00"));
+assert_eq!(carbon::create_from_format("!Y-m", "2024-02", &paris).unwrap().day(), 1);
+assert_eq!(carbon::create_from_timestamp(-0.25, &TimeZone::UTC).unwrap().subsec_nanosecond(), 750_000_000);
+```
+
+`parse` accepts ISO calendar dates and date-times, RFC 3339 offsets, and RFC 9557 bracketed time zones. It recognizes `now`, the empty string, `today`, `tomorrow` and `yesterday` using the supplied clock. Embedded offsets and zones take precedence over the zone argument. General `strtotime` expressions return an error. `create_from_timestamp` takes integer or float Unix seconds and rounds floats to microseconds.
+
+`create_from_format` reads numeric and named dates, clock fields, offsets and IANA zone names with PHP’s pattern letters. The supported letters are `d j D l S z F M m n X x Y y a A g h G H i s u v e O P p T U c`. Use `!` to reset fields parsed to that point and initialize missing fields to the epoch. Use `|` to apply epoch defaults only to unparsed fields. With an explicit clock, `create_from_format_with_now` can inherit omitted fields. Input with unconsumed trailing data returns the diagnostic `Trailing data`. The `+` modifier permits that suffix.
+
 ## PHP date letters
 
 Pass the PHP pattern directly to `carbon::format(date, pattern)`. PHP patterns use bare letters such as `Y-m-d`. A backslash escapes the next character, a final backslash emits a NUL byte, and unrecognized characters are copied through.
@@ -211,6 +229,17 @@ token numbers weekdays from Sunday. Locale week settings apply to `w` and `g` fa
 
 `calendar` uses the subject's time zone to interpret the comparison date. Use `Relative::To`
 for localized before/after wording or `Relative::Now` for localized ago/from-now wording.
-References are explicit and the results are independent of the system clock.
+References are explicit and the results are independent of the system clock. Select the same locale on `DiffForHumans` to combine precision, joining, tense and short forms.
+
+```rust
+use laravel_rust_format_core::carbon::{DiffForHumans, Locale, Relative};
+let other = "2024-02-29T14:30:00+00:00[UTC]".parse().unwrap();
+let earlier = jiff::civil::date(2024, 2, 29).at(12, 0, 0, 0);
+assert_eq!(
+    DiffForHumans::new().locale(Locale::new("fr")).parts(2).join()
+        .apply(earlier, Relative::To(&other)).unwrap(),
+    "2 heures et 30 minutes avant",
+);
+```
 
 Community package, not affiliated with Laravel.

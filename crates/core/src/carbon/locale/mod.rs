@@ -19,10 +19,11 @@ mod data_all;
 
 use jiff::ZonedDateTime;
 
-use super::diff::Unit;
+mod relative;
 use super::format::format_zoned;
-use super::{CarbonInput, DiffForHumans, DiffSyntax, Relative, diff_for_humans};
+use super::{CarbonInput, DiffForHumans, Relative};
 use crate::Result;
+use relative::{RelativeData, RelativeDirection};
 
 /// An installed Carbon translation, equivalent to selecting `$date->locale($code)`.
 ///
@@ -35,11 +36,12 @@ pub struct Locale(&'static str);
 
 impl Default for Locale {
     fn default() -> Self {
-        Self("en")
+        Self::ENGLISH
     }
 }
 
 impl Locale {
+    pub(super) const ENGLISH: Self = Self("en");
     /// Selects the best installed translation for a Carbon locale code.
     ///
     /// Codes are case-insensitive, and hyphens and underscores are interchangeable. An unavailable
@@ -133,7 +135,7 @@ struct LocaleData {
     week: [i32; 2],
     meridiem: &'static [&'static [(u16, &'static str)]; 2],
     ordinals: &'static [&'static Table; 6],
-    relative: &'static [[&'static Table; 7]; 4],
+    relative: &'static RelativeData,
     alt_numbers: &'static [&'static str],
     alt_powers: [&'static str; 3],
     eras: &'static [Era],
@@ -160,9 +162,10 @@ struct Table {
 
 impl Table {
     fn pattern(&self, number: i32) -> &'static str {
-        let Ok(mut index) = usize::try_from(number) else {
-            return ":number";
-        };
+        usize::try_from(number).map_or(":number", |index| self.pattern_at(index))
+    }
+
+    fn pattern_at(&self, mut index: usize) -> &'static str {
         if index >= self.indices.len() {
             if self.cycle == 0 {
                 return ":number";
@@ -866,31 +869,7 @@ fn calendar_index(date: &ZonedDateTime, reference: &ZonedDateTime) -> usize {
 /// assert_eq!(diff_for_humans_in(Locale::new("fr"), earlier, Relative::Now(now)).unwrap(), "il y a 2 heures");
 /// ```
 pub fn diff_for_humans_in(locale: Locale, date: impl CarbonInput, relative: Relative<'_>) -> Result<String> {
-    if locale == Locale::default() {
-        return diff_for_humans(date, relative);
-    }
-
-    let difference = DiffForHumans::new().difference(date, relative)?;
-    let direction = match (difference.syntax, difference.future) {
-        (DiffSyntax::RelativeToNow, false) => 0,
-        (DiffSyntax::RelativeToNow, true) => 1,
-        (DiffSyntax::RelativeToOther, false) => 2,
-        (DiffSyntax::RelativeToOther, true) => 3,
-        _ => unreachable!("the default syntax is relative to now or another date"),
-    };
-    let (unit, count) = difference.parts[0];
-    let unit = match unit {
-        Unit::Year => 0,
-        Unit::Month => 1,
-        Unit::Week => 2,
-        Unit::Day => 3,
-        Unit::Hour => 4,
-        Unit::Minute => 5,
-        Unit::Second => 6,
-        _ => unreachable!("the default minimum unit is seconds"),
-    };
-    Ok(locale.data().relative[direction][unit]
-        .render(i32::try_from(count).expect("a single interval count fits in i32")))
+    DiffForHumans::new().locale(locale).apply(date, relative)
 }
 
 #[cfg(all(test, feature = "carbon-locale-all"))]

@@ -38,7 +38,7 @@ mod sprintf;
 mod value;
 
 pub use coerce::{boolval, floatval, intval, loose_eq, strval, try_loose_eq};
-pub use json::{JsonFlags, json_encode};
+pub use json::{JsonFlags, json_encode, json_encode_with};
 pub use sprintf::{sprintf, sprintf_bytes, sprintf_bytes_with_limits, sprintf_with_limits};
 pub use value::{
     AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values, try_owned_value,

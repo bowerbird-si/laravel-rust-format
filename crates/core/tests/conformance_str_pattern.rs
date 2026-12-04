@@ -293,16 +293,15 @@ fn id_properties(case: &Case) -> Outcome {
 
 #[cfg(feature = "markdown")]
 fn render_markdown(case: &Case) -> String {
-    let options = MarkdownOptions {
-        html_input: match case.opt(1).map_or("allow", V::str) {
+    let options = MarkdownOptions::default()
+        .html_input(match case.opt(1).map_or("allow", V::str) {
             "allow" => HtmlInput::Allow,
             "escape" => HtmlInput::Escape,
             "strip" => HtmlInput::Strip,
             other => panic!("unknown HTML input mode {other}"),
-        },
-        allow_unsafe_links: case.opt(2).is_none_or(V::bool),
-        soft_break: case.opt(3).map_or("\n", V::str),
-    };
+        })
+        .allow_unsafe_links(case.opt(2).is_none_or(V::bool))
+        .soft_break(case.opt(3).map_or("\n", V::str));
     match case.func.as_str() {
         "markdown" => markdown_with(case.arg(0).str(), &options),
         "inline_markdown" => inline_markdown_with(case.arg(0).str(), &options),

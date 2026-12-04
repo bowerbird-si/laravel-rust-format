@@ -30,7 +30,9 @@
 // vi: François B, Andre Polykanine A.K.A. Menelion Elensúlë, JD Isaacks
 // zh_CN: monkeycon, François B, Jason Katz-Brown, Serhan Apaydın, Matt Johnson, JD Isaacks, Zeno Zeng, Chris Hemp, shankesgk2
 
-use super::{CalendarFormat, CalendarWeek, ContextRule, Era, LocaleData, Names, Table};
+use super::{
+    CalendarFormat, CalendarWeek, ContextRule, Era, LocaleData, Names, RelativeData, RelativeDirection, Table,
+};
 
 #[rustfmt::skip]
 pub(super) static LOCALES: &[(&str, &LocaleData)] = &[
@@ -123,1327 +125,1029 @@ static ORDINAL_27: &Table = &Table { patterns: &[":number月"], indices: &[0], c
 #[rustfmt::skip]
 static ORDINAL_28: &Table = &Table { patterns: &[":number周"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_0: &Table = &Table { patterns: &["منذ :number ثانية", "منذ سنة", "منذ سنتين", "منذ :number سنوات", "منذ :number سنة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], cycle: 100 };
+static RELATIVE_0: &Table = &Table { patterns: &[":number سنة", "سنة", "سنتين", ":number سنوات"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_1: &Table = &Table { patterns: &[":number ثانية من الآن", "سنة من الآن", "سنتين من الآن", ":number سنوات من الآن", ":number سنة من الآن"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], cycle: 100 };
+static RELATIVE_1: &Table = &Table { patterns: &[":number شهر", "شهر", "شهرين", ":number أشهر"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_2: &Table = &Table { patterns: &["قبل :number ثانية", "قبل سنة", "قبل سنتين", "قبل :number سنوات", "قبل :number سنة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], cycle: 100 };
+static RELATIVE_2: &Table = &Table { patterns: &[":number أسبوع", "أسبوع", "أسبوعين", ":number أسابيع"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_3: &Table = &Table { patterns: &["بعد :number ثانية", "بعد سنة", "بعد سنتين", "بعد :number سنوات", "بعد :number سنة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], cycle: 100 };
+static RELATIVE_3: &Table = &Table { patterns: &[":number يوم", "يوم", "يومين", ":number أيام"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_4: &Table = &Table { patterns: &["منذ :number ثانية", "منذ شهر", "منذ شهرين", "منذ :number أشهر", "منذ :number شهر"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4], cycle: 0 };
+static RELATIVE_4: &Table = &Table { patterns: &[":number ساعة", "ساعة", "ساعتين", ":number ساعات"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_5: &Table = &Table { patterns: &[":number ثانية من الآن", "شهر من الآن", "شهرين من الآن", ":number أشهر من الآن", ":number شهر من الآن"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4], cycle: 0 };
+static RELATIVE_5: &Table = &Table { patterns: &[":number دقيقة", "دقيقة", "دقيقتين", ":number دقائق"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_6: &Table = &Table { patterns: &["قبل :number ثانية", "قبل شهر", "قبل شهرين", "قبل :number أشهر", "قبل :number شهر"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4], cycle: 0 };
+static RELATIVE_6: &Table = &Table { patterns: &[":number ثانية", "ثانية", "ثانيتين", ":number ثواني"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_7: &Table = &Table { patterns: &["بعد :number ثانية", "بعد شهر", "بعد شهرين", "بعد :number أشهر", "بعد :number شهر"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4], cycle: 0 };
+static RELATIVE_7: &Table = &Table { patterns: &[":number let", ":number rok", ":number roky"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_8: &Table = &Table { patterns: &["منذ :number ثانية", "منذ أسبوع", "منذ أسبوعين", "منذ :number أسابيع"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_8: &Table = &Table { patterns: &[":number měsíců", ":number měsíc", ":number měsíce"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_9: &Table = &Table { patterns: &[":number ثانية من الآن", "أسبوع من الآن", "أسبوعين من الآن", ":number أسابيع من الآن"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_9: &Table = &Table { patterns: &[":number týdnů", ":number týden", ":number týdny"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_10: &Table = &Table { patterns: &["قبل :number ثانية", "قبل أسبوع", "قبل أسبوعين", "قبل :number أسابيع"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_10: &Table = &Table { patterns: &[":number dní", ":number den", ":number dny"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_11: &Table = &Table { patterns: &["بعد :number ثانية", "بعد أسبوع", "بعد أسبوعين", "بعد :number أسابيع"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_11: &Table = &Table { patterns: &[":number hodin", ":number hodina", ":number hodiny"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_12: &Table = &Table { patterns: &["منذ :number ثانية", "منذ يوم", "منذ يومين", "منذ :number أيام", "منذ أسبوع"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_12: &Table = &Table { patterns: &[":number minut", ":number minuta", ":number minuty"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_13: &Table = &Table { patterns: &[":number ثانية من الآن", "يوم من الآن", "يومين من الآن", ":number أيام من الآن", "أسبوع من الآن"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_13: &Table = &Table { patterns: &[":number sekund", ":number sekunda", ":number sekundy"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_14: &Table = &Table { patterns: &["قبل :number ثانية", "قبل يوم", "قبل يومين", "قبل :number أيام", "قبل أسبوع"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_14: &Table = &Table { patterns: &[":number měs."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_15: &Table = &Table { patterns: &["بعد :number ثانية", "بعد يوم", "بعد يومين", "بعد :number أيام", "بعد أسبوع"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_15: &Table = &Table { patterns: &[":number týd."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_16: &Table = &Table { patterns: &["منذ :number ثانية", "منذ ساعة", "منذ ساعتين", "منذ :number ساعات", "منذ :number ساعة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_16: &Table = &Table { patterns: &[":number hod."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_17: &Table = &Table { patterns: &[":number ثانية من الآن", "ساعة من الآن", "ساعتين من الآن", ":number ساعات من الآن", ":number ساعة من الآن"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_17: &Table = &Table { patterns: &[":number min."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_18: &Table = &Table { patterns: &["قبل :number ثانية", "قبل ساعة", "قبل ساعتين", "قبل :number ساعات", "قبل :number ساعة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_18: &Table = &Table { patterns: &[":number sek."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_19: &Table = &Table { patterns: &["بعد :number ثانية", "بعد ساعة", "بعد ساعتين", "بعد :number ساعات", "بعد :number ساعة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_19: &Table = &Table { patterns: &[":number let", "rok", ":number roky"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_20: &Table = &Table { patterns: &["منذ :number ثانية", "منذ دقيقة", "منذ دقيقتين", "منذ :number دقائق", "منذ :number دقيقة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_20: &Table = &Table { patterns: &[":number měsíců", "měsíc", ":number měsíce"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_21: &Table = &Table { patterns: &[":number ثانية من الآن", "دقيقة من الآن", "دقيقتين من الآن", ":number دقائق من الآن", ":number دقيقة من الآن"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_21: &Table = &Table { patterns: &[":number týdnů", "týden", ":number týdny"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_22: &Table = &Table { patterns: &["قبل :number ثانية", "قبل دقيقة", "قبل دقيقتين", "قبل :number دقائق", "قبل :number دقيقة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_22: &Table = &Table { patterns: &[":number dní", "den", ":number dny"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_23: &Table = &Table { patterns: &["بعد :number ثانية", "بعد دقيقة", "بعد دقيقتين", "بعد :number دقائق", "بعد :number دقيقة"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4], cycle: 1 };
+static RELATIVE_23: &Table = &Table { patterns: &[":number hodin", "hodina", ":number hodiny"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_24: &Table = &Table { patterns: &["منذ :number ثانية", "منذ ثانية", "منذ ثانيتين", "منذ :number ثواني"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0], cycle: 1 };
+static RELATIVE_24: &Table = &Table { patterns: &[":number minut", "minuta", ":number minuty"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_25: &Table = &Table { patterns: &[":number ثانية من الآن", "ثانية من الآن", "ثانيتين من الآن", ":number ثواني من الآن"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0], cycle: 1 };
+static RELATIVE_25: &Table = &Table { patterns: &[":number sekund", "pár sekund", ":number sekundy"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_26: &Table = &Table { patterns: &["قبل :number ثانية", "قبل ثانية", "قبل ثانيتين", "قبل :number ثواني"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0], cycle: 1 };
+static RELATIVE_26: &Table = &Table { patterns: &[":number lety", ":number rokem", ":number roky"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_27: &Table = &Table { patterns: &["بعد :number ثانية", "بعد ثانية", "بعد ثانيتين", "بعد :number ثواني"], indices: &[0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0], cycle: 1 };
+static RELATIVE_27: &Table = &Table { patterns: &[":number měsíci", ":number měsícem"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_28: &Table = &Table { patterns: &["před :number sekundami", "před :number rokem", "před :number roky", "před :number lety"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_28: &Table = &Table { patterns: &[":number týdny", ":number týdnem"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_29: &Table = &Table { patterns: &["za :number sekund", "za :number rok", "za :number roky", "za :number let"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_29: &Table = &Table { patterns: &[":number dny", ":number dnem"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_30: &Table = &Table { patterns: &["před :number sekundami", "před :number měsícem", "před :number měsíci"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_30: &Table = &Table { patterns: &[":number let.", ":number rok."], indices: &[0, 1, 1, 1, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_31: &Table = &Table { patterns: &["za :number sekund", "za :number měsíc", "za :number měsíce", "za :number měsíců"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_31: &Table = &Table { patterns: &[":number lety", "rokem", ":number roky"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_32: &Table = &Table { patterns: &["před :number sekundami", "před :number týdnem", "před :number týdny"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_32: &Table = &Table { patterns: &[":number měsíci", "měsícem"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_33: &Table = &Table { patterns: &["za :number sekund", "za :number týden", "za :number týdny", "za :number týdnů"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
+static RELATIVE_33: &Table = &Table { patterns: &[":number týdny", "týdnem"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_34: &Table = &Table { patterns: &["před :number sekundami", "před :number dnem", "před :number dny", "před 1 týdnem"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_34: &Table = &Table { patterns: &[":number dny", "dnem"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_35: &Table = &Table { patterns: &["za :number sekund", "za :number den", "za :number dny", "za :number dní", "za 1 týden"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
+static RELATIVE_35: &Table = &Table { patterns: &[":number år"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_36: &Table = &Table { patterns: &["před :number sekundami", "před :number hodinou", "před :number hodinami"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_36: &Table = &Table { patterns: &[":number måneder", ":number måned"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_37: &Table = &Table { patterns: &["za :number sekund", "za :number hodinu", "za :number hodiny", "za :number hodin"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_37: &Table = &Table { patterns: &[":number uger", ":number uge"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_38: &Table = &Table { patterns: &["před :number sekundami", "před :number minutou", "před :number minutami"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_38: &Table = &Table { patterns: &[":number dage", ":number dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_39: &Table = &Table { patterns: &["za :number sekund", "za :number minutu", "za :number minuty", "za :number minut"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_39: &Table = &Table { patterns: &[":number timer", ":number time"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_40: &Table = &Table { patterns: &["před :number sekundami", "před :number sekundou"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_40: &Table = &Table { patterns: &[":number minutter", ":number minut"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_41: &Table = &Table { patterns: &["za :number sekund", "za :number sekundu", "za :number sekundy"], indices: &[0, 1, 2, 2, 2, 0], cycle: 1 };
+static RELATIVE_41: &Table = &Table { patterns: &[":number sekunder", ":number sekund"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_42: &Table = &Table { patterns: &["for :number sekunder siden", "for :number år siden"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_42: &Table = &Table { patterns: &[":number mdr."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_43: &Table = &Table { patterns: &["om :number sekunder", "om :number år"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_43: &Table = &Table { patterns: &[":number u."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_44: &Table = &Table { patterns: &[":number sekunder før", ":number år før"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_44: &Table = &Table { patterns: &[":number d."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_45: &Table = &Table { patterns: &[":number sekunder efter", ":number år efter"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_45: &Table = &Table { patterns: &[":number t."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_46: &Table = &Table { patterns: &["for :number sekunder siden", "for :number måned siden", "for :number måneder siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_46: &Table = &Table { patterns: &[":number s."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_47: &Table = &Table { patterns: &["om :number sekunder", "om :number måned", "om :number måneder"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_47: &Table = &Table { patterns: &[":number år", "et år"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_48: &Table = &Table { patterns: &[":number sekunder før", ":number måned før", ":number måneder før"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_48: &Table = &Table { patterns: &[":number måneder", "en måned"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_49: &Table = &Table { patterns: &[":number sekunder efter", ":number måned efter", ":number måneder efter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_49: &Table = &Table { patterns: &[":number uger", "en uge"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_50: &Table = &Table { patterns: &["for :number sekunder siden", "for :number uge siden", "for :number uger siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_50: &Table = &Table { patterns: &[":number timer", "en time"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_51: &Table = &Table { patterns: &["om :number sekunder", "om :number uge", "om :number uger"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_51: &Table = &Table { patterns: &[":number minutter", "et minut"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_52: &Table = &Table { patterns: &[":number sekunder før", ":number uge før", ":number uger før"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_52: &Table = &Table { patterns: &[":number sekunder", "få sekunder"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_53: &Table = &Table { patterns: &[":number sekunder efter", ":number uge efter", ":number uger efter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_53: &Table = &Table { patterns: &[":number Jahre", ":number Jahr"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_54: &Table = &Table { patterns: &["for :number sekunder siden", "for :number dag siden", "for :number dage siden", "for 1 uge siden"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_54: &Table = &Table { patterns: &[":number Monate", ":number Monat"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_55: &Table = &Table { patterns: &["om :number sekunder", "om :number dag", "om :number dage", "om 1 uge"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_55: &Table = &Table { patterns: &[":number Wochen", ":number Woche"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_56: &Table = &Table { patterns: &[":number sekunder før", ":number dag før", ":number dage før", "1 uge før"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_56: &Table = &Table { patterns: &[":number Tage", ":number Tag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_57: &Table = &Table { patterns: &[":number sekunder efter", ":number dag efter", ":number dage efter", "1 uge efter"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_57: &Table = &Table { patterns: &[":number Stunden", ":number Stunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_58: &Table = &Table { patterns: &["for :number sekunder siden", "for :number time siden", "for :number timer siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_58: &Table = &Table { patterns: &[":number Minuten", ":number Minute"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_59: &Table = &Table { patterns: &["om :number sekunder", "om :number time", "om :number timer"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_59: &Table = &Table { patterns: &[":number Sekunden", ":number Sekunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_60: &Table = &Table { patterns: &[":number sekunder før", ":number time før", ":number timer før"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_60: &Table = &Table { patterns: &[":number Millisekunden", ":number Millisekunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_61: &Table = &Table { patterns: &[":number sekunder efter", ":number time efter", ":number timer efter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_61: &Table = &Table { patterns: &[":number Mikrosekunden", ":number Mikrosekunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_62: &Table = &Table { patterns: &["for :number sekunder siden", "for :number minut siden", "for :number minutter siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_62: &Table = &Table { patterns: &[":number J."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_63: &Table = &Table { patterns: &["om :number sekunder", "om :number minut", "om :number minutter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_63: &Table = &Table { patterns: &[":number Mon."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_64: &Table = &Table { patterns: &[":number sekunder før", ":number minut før", ":number minutter før"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_64: &Table = &Table { patterns: &[":number Wo."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_65: &Table = &Table { patterns: &[":number sekunder efter", ":number minut efter", ":number minutter efter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_65: &Table = &Table { patterns: &[":number Tg."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_66: &Table = &Table { patterns: &["for :number sekunder siden", "for :number sekund siden"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_66: &Table = &Table { patterns: &[":number Std."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_67: &Table = &Table { patterns: &["om :number sekunder", "om :number sekund"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_67: &Table = &Table { patterns: &[":number Min."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_68: &Table = &Table { patterns: &[":number sekunder før", ":number sekund før"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_68: &Table = &Table { patterns: &[":number Sek."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_69: &Table = &Table { patterns: &[":number sekunder efter", ":number sekund efter"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_69: &Table = &Table { patterns: &[":numberms"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_70: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Jahr", "vor :number Jahren"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_70: &Table = &Table { patterns: &[":numberµs"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_71: &Table = &Table { patterns: &["in :number Sekunden", "in :number Jahr", "in :number Jahren"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_71: &Table = &Table { patterns: &[":number Jahre", "ein Jahr"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_72: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Jahr zuvor", ":number Jahre zuvor"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_72: &Table = &Table { patterns: &[":number Monate", "ein Monat"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_73: &Table = &Table { patterns: &[":number Sekunden später", ":number Jahr später", ":number Jahre später"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_73: &Table = &Table { patterns: &[":number Wochen", "eine Woche"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_74: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Monat", "vor :number Monaten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_74: &Table = &Table { patterns: &[":number Tage", "ein Tag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_75: &Table = &Table { patterns: &["in :number Sekunden", "in :number Monat", "in :number Monaten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_75: &Table = &Table { patterns: &[":number Stunden", "eine Stunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_76: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Monat zuvor", ":number Monate zuvor"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_76: &Table = &Table { patterns: &[":number Minuten", "eine Minute"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_77: &Table = &Table { patterns: &[":number Sekunden später", ":number Monat später", ":number Monate später"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_77: &Table = &Table { patterns: &[":number Sekunden", "ein paar Sekunden"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_78: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Woche", "vor :number Wochen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_78: &Table = &Table { patterns: &[":number Millisekunden", "eine Millisekunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_79: &Table = &Table { patterns: &["in :number Sekunden", "in :number Woche", "in :number Wochen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_79: &Table = &Table { patterns: &[":number Mikrosekunden", "eine Mikrosekunde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_80: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Woche zuvor", ":number Wochen zuvor"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_80: &Table = &Table { patterns: &[":number Jahren", ":number Jahr"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_81: &Table = &Table { patterns: &[":number Sekunden später", ":number Woche später", ":number Wochen später"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_81: &Table = &Table { patterns: &[":number Monaten", ":number Monat"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_82: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Tag", "vor :number Tagen", "vor 1 Woche"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_82: &Table = &Table { patterns: &[":number Tagen", ":number Tag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_83: &Table = &Table { patterns: &["in :number Sekunden", "in :number Tag", "in :number Tagen", "in 1 Woche"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_83: &Table = &Table { patterns: &[":number Jahren", "ein Jahr"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_84: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Tag zuvor", ":number Tage zuvor", "1 Woche zuvor"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_84: &Table = &Table { patterns: &[":number Monaten", "ein Monat"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_85: &Table = &Table { patterns: &[":number Sekunden später", ":number Tag später", ":number Tage später", "1 Woche später"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_85: &Table = &Table { patterns: &[":number Tagen", "ein Tag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_86: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Stunde", "vor :number Stunden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_86: &Table = &Table { patterns: &[":number χρόνια", ":number χρόνος"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_87: &Table = &Table { patterns: &["in :number Sekunden", "in :number Stunde", "in :number Stunden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_87: &Table = &Table { patterns: &[":number μήνες", ":number μήνας"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_88: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Stunde zuvor", ":number Stunden zuvor"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_88: &Table = &Table { patterns: &[":number εβδομάδες", ":number εβδομάδα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_89: &Table = &Table { patterns: &[":number Sekunden später", ":number Stunde später", ":number Stunden später"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_89: &Table = &Table { patterns: &[":number μέρες", ":number μέρα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_90: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Minute", "vor :number Minuten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_90: &Table = &Table { patterns: &[":number ώρες", ":number ώρα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_91: &Table = &Table { patterns: &["in :number Sekunden", "in :number Minute", "in :number Minuten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_91: &Table = &Table { patterns: &[":number λεπτά", ":number λεπτό"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_92: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Minute zuvor", ":number Minuten zuvor"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_92: &Table = &Table { patterns: &[":number δευτερόλεπτα", ":number δευτερόλεπτο"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_93: &Table = &Table { patterns: &[":number Sekunden später", ":number Minute später", ":number Minuten später"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_93: &Table = &Table { patterns: &[":number χρ."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_94: &Table = &Table { patterns: &["vor :number Sekunden", "vor :number Sekunde"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_94: &Table = &Table { patterns: &[":number μήν."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_95: &Table = &Table { patterns: &["in :number Sekunden", "in :number Sekunde"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_95: &Table = &Table { patterns: &[":number εβδ."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_96: &Table = &Table { patterns: &[":number Sekunden zuvor", ":number Sekunde zuvor"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_96: &Table = &Table { patterns: &[":number μέρ."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_97: &Table = &Table { patterns: &[":number Sekunden später", ":number Sekunde später"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_97: &Table = &Table { patterns: &[":number λεπ."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_98: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number χρόνο", "πριν :number χρόνια"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_98: &Table = &Table { patterns: &[":number δευ."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_99: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number χρόνο", "σε :number χρόνια"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_99: &Table = &Table { patterns: &[":number χρόνια", "ένας χρόνος"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_100: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number χρόνος πριν", ":number χρόνια πριν"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_100: &Table = &Table { patterns: &[":number μήνες", "ένας μήνας"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_101: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number χρόνος μετά", ":number χρόνια μετά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_101: &Table = &Table { patterns: &[":number εβδομάδες", "μια εβδομάδα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_102: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number μήνα", "πριν :number μήνες"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_102: &Table = &Table { patterns: &[":number μέρες", "μία μέρα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_103: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number μήνα", "σε :number μήνες"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_103: &Table = &Table { patterns: &[":number ώρες", "μία ώρα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_104: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number μήνας πριν", ":number μήνες πριν"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_104: &Table = &Table { patterns: &[":number λεπτά", "ένα λεπτό"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_105: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number μήνας μετά", ":number μήνες μετά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_105: &Table = &Table { patterns: &[":number δευτερόλεπτα", "λίγα δευτερόλεπτα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_106: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number εβδομάδα", "πριν :number εβδομάδες"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_106: &Table = &Table { patterns: &[":number χρόνια", ":number χρόνο"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_107: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number εβδομάδα", "σε :number εβδομάδες"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_107: &Table = &Table { patterns: &[":number μήνες", ":number μήνα"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_108: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number εβδομάδα πριν", ":number εβδομάδες πριν"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_108: &Table = &Table { patterns: &[":number years", ":number year"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_109: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number εβδομάδα μετά", ":number εβδομάδες μετά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_109: &Table = &Table { patterns: &[":number months", ":number month"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_110: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number μέρα", "πριν :number μέρες", "πριν 1 εβδομάδα"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_110: &Table = &Table { patterns: &[":number weeks", ":number week"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_111: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number μέρα", "σε :number μέρες", "σε 1 εβδομάδα"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_111: &Table = &Table { patterns: &[":number days", ":number day"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_112: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number μέρα πριν", ":number μέρες πριν", "1 εβδομάδα πριν"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_112: &Table = &Table { patterns: &[":number hours", ":number hour"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_113: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number μέρα μετά", ":number μέρες μετά", "1 εβδομάδα μετά"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_113: &Table = &Table { patterns: &[":number minutes", ":number minute"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_114: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number ώρα", "πριν :number ώρες"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_114: &Table = &Table { patterns: &[":number seconds", ":number second"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_115: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number ώρα", "σε :number ώρες"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_115: &Table = &Table { patterns: &[":number milliseconds", ":number millisecond"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_116: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number ώρα πριν", ":number ώρες πριν"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_116: &Table = &Table { patterns: &[":number microseconds", ":number microsecond"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_117: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number ώρα μετά", ":number ώρες μετά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_117: &Table = &Table { patterns: &[":numberyrs", ":numberyr"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_118: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number λεπτό", "πριν :number λεπτά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_118: &Table = &Table { patterns: &[":numbermos", ":numbermo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_119: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number λεπτό", "σε :number λεπτά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_119: &Table = &Table { patterns: &[":numberw"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_120: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number λεπτό πριν", ":number λεπτά πριν"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_120: &Table = &Table { patterns: &[":numberd"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_121: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number λεπτό μετά", ":number λεπτά μετά"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_121: &Table = &Table { patterns: &[":numberh"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_122: &Table = &Table { patterns: &["πριν :number δευτερόλεπτα", "πριν :number δευτερόλεπτο"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_122: &Table = &Table { patterns: &[":numberm"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_123: &Table = &Table { patterns: &["σε :number δευτερόλεπτα", "σε :number δευτερόλεπτο"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_123: &Table = &Table { patterns: &[":numbers"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_124: &Table = &Table { patterns: &[":number δευτερόλεπτα πριν", ":number δευτερόλεπτο πριν"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_124: &Table = &Table { patterns: &[":number years", "a year"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_125: &Table = &Table { patterns: &[":number δευτερόλεπτα μετά", ":number δευτερόλεπτο μετά"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_125: &Table = &Table { patterns: &[":number months", "a month"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_126: &Table = &Table { patterns: &[":number seconds ago", ":number year ago", ":number years ago"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_126: &Table = &Table { patterns: &[":number weeks", "a week"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_127: &Table = &Table { patterns: &[":number seconds from now", ":number year from now", ":number years from now"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_127: &Table = &Table { patterns: &[":number days", "a day"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_128: &Table = &Table { patterns: &[":number seconds before", ":number year before", ":number years before"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_128: &Table = &Table { patterns: &[":number hours", "an hour"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_129: &Table = &Table { patterns: &[":number seconds after", ":number year after", ":number years after"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_129: &Table = &Table { patterns: &[":number minutes", "a minute"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_130: &Table = &Table { patterns: &[":number seconds ago", ":number month ago", ":number months ago"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_130: &Table = &Table { patterns: &["a few seconds", ":number seconds"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_131: &Table = &Table { patterns: &[":number seconds from now", ":number month from now", ":number months from now"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_131: &Table = &Table { patterns: &[":number milliseconds", "a millisecond"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_132: &Table = &Table { patterns: &[":number seconds before", ":number month before", ":number months before"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_132: &Table = &Table { patterns: &[":number microseconds", "a microsecond"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_133: &Table = &Table { patterns: &[":number seconds after", ":number month after", ":number months after"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_133: &Table = &Table { patterns: &[":number años", ":number año"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_134: &Table = &Table { patterns: &[":number seconds ago", ":number week ago", ":number weeks ago"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_134: &Table = &Table { patterns: &[":number meses", ":number mes"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_135: &Table = &Table { patterns: &[":number seconds from now", ":number week from now", ":number weeks from now"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_135: &Table = &Table { patterns: &[":number semanas", ":number semana"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_136: &Table = &Table { patterns: &[":number seconds before", ":number week before", ":number weeks before"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_136: &Table = &Table { patterns: &[":number días", ":number día"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_137: &Table = &Table { patterns: &[":number seconds after", ":number week after", ":number weeks after"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_137: &Table = &Table { patterns: &[":number horas", ":number hora"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_138: &Table = &Table { patterns: &[":number seconds ago", ":number day ago", ":number days ago", "1 week ago"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_138: &Table = &Table { patterns: &[":number minutos", ":number minuto"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_139: &Table = &Table { patterns: &[":number seconds from now", ":number day from now", ":number days from now", "1 week from now"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_139: &Table = &Table { patterns: &[":number segundos", ":number segundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_140: &Table = &Table { patterns: &[":number seconds before", ":number day before", ":number days before", "1 week before"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_140: &Table = &Table { patterns: &[":number milisegundos", ":number milisegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_141: &Table = &Table { patterns: &[":number seconds after", ":number day after", ":number days after", "1 week after"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_141: &Table = &Table { patterns: &[":number microsegundos", ":number microsegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_142: &Table = &Table { patterns: &[":number seconds ago", ":number hour ago", ":number hours ago"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_142: &Table = &Table { patterns: &[":numbersem"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_143: &Table = &Table { patterns: &[":number seconds from now", ":number hour from now", ":number hours from now"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_143: &Table = &Table { patterns: &[":number años", "un año"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_144: &Table = &Table { patterns: &[":number seconds before", ":number hour before", ":number hours before"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_144: &Table = &Table { patterns: &[":number meses", "un mes"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_145: &Table = &Table { patterns: &[":number seconds after", ":number hour after", ":number hours after"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_145: &Table = &Table { patterns: &[":number semanas", "una semana"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_146: &Table = &Table { patterns: &[":number seconds ago", ":number minute ago", ":number minutes ago"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_146: &Table = &Table { patterns: &[":number días", "un día"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_147: &Table = &Table { patterns: &[":number seconds from now", ":number minute from now", ":number minutes from now"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_147: &Table = &Table { patterns: &[":number horas", "una hora"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_148: &Table = &Table { patterns: &[":number seconds before", ":number minute before", ":number minutes before"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_148: &Table = &Table { patterns: &[":number minutos", "un minuto"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_149: &Table = &Table { patterns: &[":number seconds after", ":number minute after", ":number minutes after"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_149: &Table = &Table { patterns: &[":number segundos", "unos segundos"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_150: &Table = &Table { patterns: &[":number seconds ago", ":number second ago"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_150: &Table = &Table { patterns: &[":number milisegundos", "un milisegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_151: &Table = &Table { patterns: &[":number seconds from now", ":number second from now"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_151: &Table = &Table { patterns: &[":number microsegundos", "un microsegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_152: &Table = &Table { patterns: &[":number seconds before", ":number second before"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_152: &Table = &Table { patterns: &[":number vuotta", ":number vuosi"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_153: &Table = &Table { patterns: &[":number seconds after", ":number second after"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_153: &Table = &Table { patterns: &[":number kuukautta", ":number kuukausi"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_154: &Table = &Table { patterns: &["in :number seconds", "in :number year", "in :number years"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_154: &Table = &Table { patterns: &[":number viikkoa", ":number viikko"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_155: &Table = &Table { patterns: &["in :number seconds", "in :number month", "in :number months"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_155: &Table = &Table { patterns: &[":number päivää", ":number päivä"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_156: &Table = &Table { patterns: &["in :number seconds", "in :number week", "in :number weeks"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_156: &Table = &Table { patterns: &[":number tuntia", ":number tunti"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_157: &Table = &Table { patterns: &["in :number seconds", "in :number day", "in :number days", "in 1 week"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_157: &Table = &Table { patterns: &[":number minuuttia", ":number minuutti"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_158: &Table = &Table { patterns: &["in :number seconds", "in :number hour", "in :number hours"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_158: &Table = &Table { patterns: &[":number sekuntia", ":number sekunti"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_159: &Table = &Table { patterns: &["in :number seconds", "in :number minute", "in :number minutes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_159: &Table = &Table { patterns: &[":number v"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_160: &Table = &Table { patterns: &["in :number seconds", "in :number second"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_160: &Table = &Table { patterns: &[":number kk"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_161: &Table = &Table { patterns: &["hace :number segundos", "hace :number año", "hace :number años"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_161: &Table = &Table { patterns: &[":number vk"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_162: &Table = &Table { patterns: &["en :number segundos", "en :number año", "en :number años"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_162: &Table = &Table { patterns: &[":number pv"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_163: &Table = &Table { patterns: &[":number segundos antes", ":number año antes", ":number años antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_163: &Table = &Table { patterns: &[":number t"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_164: &Table = &Table { patterns: &[":number segundos después", ":number año después", ":number años después"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_164: &Table = &Table { patterns: &[":number min"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_165: &Table = &Table { patterns: &["hace :number segundos", "hace :number mes", "hace :number meses"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_165: &Table = &Table { patterns: &[":number s"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_166: &Table = &Table { patterns: &["en :number segundos", "en :number mes", "en :number meses"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_166: &Table = &Table { patterns: &[":number sekuntia", "muutama sekunti"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_167: &Table = &Table { patterns: &[":number segundos antes", ":number mes antes", ":number meses antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_167: &Table = &Table { patterns: &[":number vuoden"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_168: &Table = &Table { patterns: &[":number segundos después", ":number mes después", ":number meses después"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_168: &Table = &Table { patterns: &[":number kuukauden"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_169: &Table = &Table { patterns: &["hace :number segundos", "hace :number semana", "hace :number semanas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_169: &Table = &Table { patterns: &[":number viikon"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_170: &Table = &Table { patterns: &["en :number segundos", "en :number semana", "en :number semanas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_170: &Table = &Table { patterns: &[":number päivän"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_171: &Table = &Table { patterns: &[":number segundos antes", ":number semana antes", ":number semanas antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_171: &Table = &Table { patterns: &[":number tunnin"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_172: &Table = &Table { patterns: &[":number segundos después", ":number semana después", ":number semanas después"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_172: &Table = &Table { patterns: &[":number minuutin"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_173: &Table = &Table { patterns: &["hace :number segundos", "hace :number día", "hace :number días", "hace 1 semana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_173: &Table = &Table { patterns: &[":number sekunnin"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_174: &Table = &Table { patterns: &["en :number segundos", "en :number día", "en :number días", "en 1 semana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_174: &Table = &Table { patterns: &[":number an", ":number ans"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_175: &Table = &Table { patterns: &[":number segundos antes", ":number día antes", ":number días antes", "1 semana antes"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_175: &Table = &Table { patterns: &[":number mois"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_176: &Table = &Table { patterns: &[":number segundos después", ":number día después", ":number días después", "1 semana después"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_176: &Table = &Table { patterns: &[":number semaine", ":number semaines"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_177: &Table = &Table { patterns: &["hace :number segundos", "hace :number hora", "hace :number horas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_177: &Table = &Table { patterns: &[":number jour", ":number jours"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_178: &Table = &Table { patterns: &["en :number segundos", "en :number hora", "en :number horas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_178: &Table = &Table { patterns: &[":number heure", ":number heures"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_179: &Table = &Table { patterns: &[":number segundos antes", ":number hora antes", ":number horas antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_179: &Table = &Table { patterns: &[":number minute", ":number minutes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_180: &Table = &Table { patterns: &[":number segundos después", ":number hora después", ":number horas después"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_180: &Table = &Table { patterns: &[":number seconde", ":number secondes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_181: &Table = &Table { patterns: &["hace :number segundos", "hace :number minuto", "hace :number minutos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_181: &Table = &Table { patterns: &[":number milliseconde", ":number millisecondes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_182: &Table = &Table { patterns: &["en :number segundos", "en :number minuto", "en :number minutos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_182: &Table = &Table { patterns: &[":number microseconde", ":number microsecondes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_183: &Table = &Table { patterns: &[":number segundos antes", ":number minuto antes", ":number minutos antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_183: &Table = &Table { patterns: &[":number sem."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_184: &Table = &Table { patterns: &[":number segundos después", ":number minuto después", ":number minutos después"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_184: &Table = &Table { patterns: &[":number j"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_185: &Table = &Table { patterns: &["hace :number segundos", "hace :number segundo"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_185: &Table = &Table { patterns: &[":number h"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_186: &Table = &Table { patterns: &["en :number segundos", "en :number segundo"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_186: &Table = &Table { patterns: &["un an", ":number ans"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_187: &Table = &Table { patterns: &[":number segundos antes", ":number segundo antes"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_187: &Table = &Table { patterns: &["un mois", ":number mois"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_188: &Table = &Table { patterns: &[":number segundos después", ":number segundo después"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_188: &Table = &Table { patterns: &["une semaine", ":number semaines"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_189: &Table = &Table { patterns: &[":number sekuntia sitten", ":number vuosi sitten", ":number vuotta sitten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_189: &Table = &Table { patterns: &["un jour", ":number jours"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_190: &Table = &Table { patterns: &[":number sekunnin päästä", ":number vuoden päästä"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_190: &Table = &Table { patterns: &["une heure", ":number heures"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_191: &Table = &Table { patterns: &[":number sekuntia ennen", ":number vuosi ennen", ":number vuotta ennen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_191: &Table = &Table { patterns: &["une minute", ":number minutes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_192: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number vuosi sen jälkeen", ":number vuotta sen jälkeen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_192: &Table = &Table { patterns: &["quelques secondes", ":number secondes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_193: &Table = &Table { patterns: &[":number sekuntia sitten", ":number kuukausi sitten", ":number kuukautta sitten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_193: &Table = &Table { patterns: &["une milliseconde", ":number millisecondes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_194: &Table = &Table { patterns: &[":number sekunnin päästä", ":number kuukauden päästä"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_194: &Table = &Table { patterns: &["une microseconde", ":number microsecondes"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_195: &Table = &Table { patterns: &[":number sekuntia ennen", ":number kuukausi ennen", ":number kuukautta ennen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_195: &Table = &Table { patterns: &[":number שנים", "שנה", "שנתיים"], indices: &[0, 1, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_196: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number kuukausi sen jälkeen", ":number kuukautta sen jälkeen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_196: &Table = &Table { patterns: &[":number חודשים", "חודש", "חודשיים"], indices: &[0, 1, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_197: &Table = &Table { patterns: &[":number sekuntia sitten", ":number viikko sitten", ":number viikkoa sitten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_197: &Table = &Table { patterns: &[":number שבועות", "שבוע", "שבועיים"], indices: &[0, 1, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_198: &Table = &Table { patterns: &[":number sekunnin päästä", ":number viikon päästä"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_198: &Table = &Table { patterns: &[":number ימים", "יום", "יומיים"], indices: &[0, 1, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_199: &Table = &Table { patterns: &[":number sekuntia ennen", ":number viikko ennen", ":number viikkoa ennen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_199: &Table = &Table { patterns: &[":number שעות", "שעה", "שעתיים"], indices: &[0, 1, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_200: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number viikko sen jälkeen", ":number viikkoa sen jälkeen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_200: &Table = &Table { patterns: &[":number דקות", "דקה", "שתי דקות"], indices: &[0, 1, 2, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_201: &Table = &Table { patterns: &[":number sekuntia sitten", ":number päivä sitten", ":number päivää sitten", "1 viikko sitten"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_201: &Table = &Table { patterns: &[":number שניות", "שנייה"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_202: &Table = &Table { patterns: &[":number sekunnin päästä", ":number päivän päästä", "1 viikon päästä"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_202: &Table = &Table { patterns: &[":number שנ׳", "שנה"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_203: &Table = &Table { patterns: &[":number sekuntia ennen", ":number päivä ennen", ":number päivää ennen", "1 viikko ennen"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_203: &Table = &Table { patterns: &[":number חו׳", "חודש"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_204: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number päivä sen jälkeen", ":number päivää sen jälkeen", "1 viikko sen jälkeen"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_204: &Table = &Table { patterns: &[":number שב׳", "שבוע"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_205: &Table = &Table { patterns: &[":number sekuntia sitten", ":number tunti sitten", ":number tuntia sitten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_205: &Table = &Table { patterns: &[":number ימ׳", "יום"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_206: &Table = &Table { patterns: &[":number sekunnin päästä", ":number tunnin päästä"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_206: &Table = &Table { patterns: &[":number שע׳", "שעה"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_207: &Table = &Table { patterns: &[":number sekuntia ennen", ":number tunti ennen", ":number tuntia ennen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_207: &Table = &Table { patterns: &[":number דק׳", "דקה"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_208: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number tunti sen jälkeen", ":number tuntia sen jälkeen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_208: &Table = &Table { patterns: &[":number שנ׳", "שניה"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_209: &Table = &Table { patterns: &[":number sekuntia sitten", ":number minuutti sitten", ":number minuuttia sitten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_209: &Table = &Table { patterns: &[":number שניות", "כמה שניות"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_210: &Table = &Table { patterns: &[":number sekunnin päästä", ":number minuutin päästä"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_210: &Table = &Table { patterns: &["एक वर्ष", ":number वर्ष"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_211: &Table = &Table { patterns: &[":number sekuntia ennen", ":number minuutti ennen", ":number minuuttia ennen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_211: &Table = &Table { patterns: &["एक महीने", ":number महीने"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_212: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number minuutti sen jälkeen", ":number minuuttia sen jälkeen"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_212: &Table = &Table { patterns: &["1 सप्ताह", ":number सप्ताह"], indices: &[0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_213: &Table = &Table { patterns: &[":number sekuntia sitten", ":number sekunti sitten"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_213: &Table = &Table { patterns: &["एक दिन", ":number दिन"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_214: &Table = &Table { patterns: &[":number sekunnin päästä"], indices: &[0], cycle: 1 };
+static RELATIVE_214: &Table = &Table { patterns: &["एक घंटा", ":number घंटे"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_215: &Table = &Table { patterns: &[":number sekuntia ennen", ":number sekunti ennen"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_215: &Table = &Table { patterns: &["एक मिनट", ":number मिनट"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_216: &Table = &Table { patterns: &[":number sekuntia sen jälkeen", ":number sekunti sen jälkeen"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_216: &Table = &Table { patterns: &["कुछ ही क्षण", ":number सेकंड"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_217: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number an", "il y a :number ans"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_217: &Table = &Table { patterns: &["1 वर्ष", ":number वर्ष", ":number वर्षों"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_218: &Table = &Table { patterns: &["dans :number seconde", "dans :number an", "dans :number ans"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_218: &Table = &Table { patterns: &["1 माह", ":number माह", ":number महीने"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_219: &Table = &Table { patterns: &[":number seconde avant", ":number an avant", ":number ans avant"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_219: &Table = &Table { patterns: &["1 दिन", ":number दिन", ":number दिनों"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_220: &Table = &Table { patterns: &[":number seconde après", ":number an après", ":number ans après"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_220: &Table = &Table { patterns: &["1 घंटा", ":number घंटा", ":number घंटे"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_221: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number mois"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_221: &Table = &Table { patterns: &["1 मिनट", ":number मिनट", ":number मिनटों"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_222: &Table = &Table { patterns: &["dans :number seconde", "dans :number mois"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_222: &Table = &Table { patterns: &["1 सेकंड", ":number सेकंड"], indices: &[0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_223: &Table = &Table { patterns: &[":number seconde avant", ":number mois avant"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_223: &Table = &Table { patterns: &[":number tahun"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_224: &Table = &Table { patterns: &[":number seconde après", ":number mois après"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_224: &Table = &Table { patterns: &[":number bulan"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_225: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number semaine", "il y a :number semaines"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_225: &Table = &Table { patterns: &[":number minggu"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_226: &Table = &Table { patterns: &["dans :number seconde", "dans :number semaine", "dans :number semaines"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_226: &Table = &Table { patterns: &[":number hari"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_227: &Table = &Table { patterns: &[":number seconde avant", ":number semaine avant", ":number semaines avant"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_227: &Table = &Table { patterns: &[":number jam"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_228: &Table = &Table { patterns: &[":number seconde après", ":number semaine après", ":number semaines après"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_228: &Table = &Table { patterns: &[":number menit"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_229: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number jour", "il y a :number jours", "il y a 1 semaine"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_229: &Table = &Table { patterns: &[":number detik"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_230: &Table = &Table { patterns: &["dans :number seconde", "dans :number jour", "dans :number jours", "dans 1 semaine"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_230: &Table = &Table { patterns: &[":numberthn"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_231: &Table = &Table { patterns: &[":number seconde avant", ":number jour avant", ":number jours avant", "1 semaine avant"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_231: &Table = &Table { patterns: &[":numberbln"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_232: &Table = &Table { patterns: &[":number seconde après", ":number jour après", ":number jours après", "1 semaine après"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_232: &Table = &Table { patterns: &[":numbermgg"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_233: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number heure", "il y a :number heures"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_233: &Table = &Table { patterns: &[":numberhr"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_234: &Table = &Table { patterns: &["dans :number seconde", "dans :number heure", "dans :number heures"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_234: &Table = &Table { patterns: &[":numberj"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_235: &Table = &Table { patterns: &[":number seconde avant", ":number heure avant", ":number heures avant"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_235: &Table = &Table { patterns: &[":numbermnt"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_236: &Table = &Table { patterns: &[":number seconde après", ":number heure après", ":number heures après"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_236: &Table = &Table { patterns: &[":numberdt"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_237: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number minute", "il y a :number minutes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_237: &Table = &Table { patterns: &[":number tahun", "setahun"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_238: &Table = &Table { patterns: &["dans :number seconde", "dans :number minute", "dans :number minutes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_238: &Table = &Table { patterns: &[":number bulan", "sebulan"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_239: &Table = &Table { patterns: &[":number seconde avant", ":number minute avant", ":number minutes avant"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_239: &Table = &Table { patterns: &[":number minggu", "seminggu"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_240: &Table = &Table { patterns: &[":number seconde après", ":number minute après", ":number minutes après"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_240: &Table = &Table { patterns: &[":number hari", "sehari"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_241: &Table = &Table { patterns: &["il y a :number seconde", "il y a :number secondes"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_241: &Table = &Table { patterns: &[":number jam", "sejam"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_242: &Table = &Table { patterns: &["dans :number seconde", "dans :number secondes"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_242: &Table = &Table { patterns: &[":number menit", "semenit"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_243: &Table = &Table { patterns: &[":number seconde avant", ":number secondes avant"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_243: &Table = &Table { patterns: &[":number detik", "beberapa detik"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_244: &Table = &Table { patterns: &[":number seconde après", ":number secondes après"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_244: &Table = &Table { patterns: &[":number anni", ":number anno"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_245: &Table = &Table { patterns: &["לפני :number שניות", "לפני שנה", "לפני שנתיים", "לפני :number שנים"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_245: &Table = &Table { patterns: &[":number mesi", ":number mese"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_246: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד שנה מעכשיו", "בעוד שנתיים מעכשיו", "בעוד :number שנים מעכשיו"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_246: &Table = &Table { patterns: &[":number settimane", ":number settimana"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_247: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי שנה", "אחרי שנתיים", "אחרי :number שנים"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_247: &Table = &Table { patterns: &[":number giorni", ":number giorno"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_248: &Table = &Table { patterns: &["לפני :number שניות", "לפני חודש", "לפני חודשיים", "לפני :number חודשים"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_248: &Table = &Table { patterns: &[":number ore", ":number ora"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_249: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד חודש מעכשיו", "בעוד חודשיים מעכשיו", "בעוד :number חודשים מעכשיו"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_249: &Table = &Table { patterns: &[":number minuti", ":number minuto"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_250: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי חודש", "אחרי חודשיים", "אחרי :number חודשים"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_250: &Table = &Table { patterns: &[":number secondi", ":number secondo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_251: &Table = &Table { patterns: &["לפני :number שניות", "לפני שבוע", "לפני שבועיים", "לפני :number שבועות"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_251: &Table = &Table { patterns: &[":number millisecondi", ":number millisecondo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_252: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד שבוע מעכשיו", "בעוד שבועיים מעכשיו", "בעוד :number שבועות מעכשיו"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_252: &Table = &Table { patterns: &[":number microsecondi", ":number microsecondo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_253: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי שבוע", "אחרי שבועיים", "אחרי :number שבועות"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_253: &Table = &Table { patterns: &[":number set."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_254: &Table = &Table { patterns: &["לפני :number שניות", "לפני יום", "לפני יומיים", "לפני :number ימים", "לפני שבוע"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_254: &Table = &Table { patterns: &[":number gg", ":number g"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_255: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד יום מעכשיו", "בעוד יומיים מעכשיו", "בעוד :number ימים מעכשיו", "בעוד שבוע מעכשיו"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_255: &Table = &Table { patterns: &[":number sec."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_256: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי יום", "אחרי יומיים", "אחרי :number ימים", "אחרי שבוע"], indices: &[0, 1, 2, 3, 3, 3, 3, 4], cycle: 0 };
+static RELATIVE_256: &Table = &Table { patterns: &[":number anni", "un anno"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_257: &Table = &Table { patterns: &["לפני :number שניות", "לפני שעה", "לפני שעתיים", "לפני :number שעות"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_257: &Table = &Table { patterns: &[":number mesi", "un mese"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_258: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד שעה מעכשיו", "בעוד שעתיים מעכשיו", "בעוד :number שעות מעכשיו"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_258: &Table = &Table { patterns: &[":number settimane", "una settimana"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_259: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי שעה", "אחרי שעתיים", "אחרי :number שעות"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_259: &Table = &Table { patterns: &[":number giorni", "un giorno"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_260: &Table = &Table { patterns: &["לפני :number שניות", "לפני דקה", "לפני שתי דקות", "לפני :number דקות"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_260: &Table = &Table { patterns: &[":number ore", "un'ora"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_261: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד דקה מעכשיו", "בעוד שתי דקות מעכשיו", "בעוד :number דקות מעכשיו"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_261: &Table = &Table { patterns: &[":number minuti", "un minuto"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_262: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי דקה", "אחרי שתי דקות", "אחרי :number דקות"], indices: &[0, 1, 2, 3], cycle: 1 };
+static RELATIVE_262: &Table = &Table { patterns: &[":number secondi", "alcuni secondi"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_263: &Table = &Table { patterns: &["לפני :number שניות", "לפני שנייה"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_263: &Table = &Table { patterns: &[":number millisecondi", "un millisecondo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_264: &Table = &Table { patterns: &["בעוד :number שניות מעכשיו", "בעוד שנייה מעכשיו"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_264: &Table = &Table { patterns: &[":number microsecondi", "un microsecondo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_265: &Table = &Table { patterns: &["אחרי :number שניות", "אחרי שנייה"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_265: &Table = &Table { patterns: &[":number年"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_266: &Table = &Table { patterns: &["कुछ ही क्षण पहले", "एक वर्ष पहले", ":number वर्ष पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_266: &Table = &Table { patterns: &[":numberヶ月"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_267: &Table = &Table { patterns: &["कुछ ही क्षण में", "एक वर्ष में", ":number वर्ष में"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_267: &Table = &Table { patterns: &[":number週間"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_268: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", "एक वर्ष के पहले", ":number वर्ष के पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_268: &Table = &Table { patterns: &[":number日"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_269: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", "एक वर्ष के बाद", ":number वर्ष के बाद"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_269: &Table = &Table { patterns: &[":number時間"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_270: &Table = &Table { patterns: &["कुछ ही क्षण पहले", "एक महीने पहले", ":number महीने पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_270: &Table = &Table { patterns: &[":number分"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_271: &Table = &Table { patterns: &["कुछ ही क्षण में", "एक महीने में", ":number महीने में"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_271: &Table = &Table { patterns: &[":number秒"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_272: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", "एक महीने के पहले", ":number महीने के पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_272: &Table = &Table { patterns: &[":number秒", "数秒"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_273: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", "एक महीने के बाद", ":number महीने के बाद"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_273: &Table = &Table { patterns: &[":number년"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_274: &Table = &Table { patterns: &["कुछ ही क्षण पहले", ":number सप्ताह पहले"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_274: &Table = &Table { patterns: &[":number개월"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_275: &Table = &Table { patterns: &["कुछ ही क्षण में", ":number सप्ताह में"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_275: &Table = &Table { patterns: &[":number주"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_276: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", ":number सप्ताह के पहले"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_276: &Table = &Table { patterns: &[":number일"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_277: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", ":number सप्ताह के बाद"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_277: &Table = &Table { patterns: &[":number시간"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_278: &Table = &Table { patterns: &["कुछ ही क्षण पहले", "एक दिन पहले", ":number दिन पहले", "1 सप्ताह पहले"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_278: &Table = &Table { patterns: &[":number분"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_279: &Table = &Table { patterns: &["कुछ ही क्षण में", "एक दिन में", ":number दिन में", "1 सप्ताह में"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_279: &Table = &Table { patterns: &[":number초"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_280: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", "एक दिन के पहले", ":number दिन के पहले", "1 सप्ताह के पहले"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_280: &Table = &Table { patterns: &[":number주일"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_281: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", "एक दिन के बाद", ":number दिन के बाद", "1 सप्ताह के बाद"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_281: &Table = &Table { patterns: &[":number년", "일년"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_282: &Table = &Table { patterns: &["कुछ ही क्षण पहले", "एक घंटा पहले", ":number घंटे पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_282: &Table = &Table { patterns: &[":number개월", "한달"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_283: &Table = &Table { patterns: &["कुछ ही क्षण में", "एक घंटा में", ":number घंटे में"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_283: &Table = &Table { patterns: &[":number 주", "일주일"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_284: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", "एक घंटा के पहले", ":number घंटे के पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_284: &Table = &Table { patterns: &[":number일", "하루"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_285: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", "एक घंटा के बाद", ":number घंटे के बाद"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_285: &Table = &Table { patterns: &[":number시간", "한시간"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_286: &Table = &Table { patterns: &["कुछ ही क्षण पहले", "एक मिनट पहले", ":number मिनट पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_286: &Table = &Table { patterns: &[":number분", "일분"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_287: &Table = &Table { patterns: &["कुछ ही क्षण में", "एक मिनट में", ":number मिनट में"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_287: &Table = &Table { patterns: &[":number초", "몇초"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_288: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", "एक मिनट के पहले", ":number मिनट के पहले"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_288: &Table = &Table { patterns: &[":number uker", ":number uke"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_289: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", "एक मिनट के बाद", ":number मिनट के बाद"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_289: &Table = &Table { patterns: &[":number dager", ":number dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_290: &Table = &Table { patterns: &["कुछ ही क्षण पहले", ":number सेकंड पहले"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_290: &Table = &Table { patterns: &[":number minutter", ":number minutt"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_291: &Table = &Table { patterns: &["कुछ ही क्षण में", ":number सेकंड में"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_291: &Table = &Table { patterns: &[":number md."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_292: &Table = &Table { patterns: &["कुछ ही क्षण के पहले", ":number सेकंड के पहले"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_292: &Table = &Table { patterns: &[":number sek"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_293: &Table = &Table { patterns: &["कुछ ही क्षण के बाद", ":number सेकंड के बाद"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVE_293: &Table = &Table { patterns: &[":number år", "ett år"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_294: &Table = &Table { patterns: &[":number detik yang lalu", ":number tahun yang lalu"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_294: &Table = &Table { patterns: &[":number uker", "en uke"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_295: &Table = &Table { patterns: &[":number detik dari sekarang", ":number tahun dari sekarang"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_295: &Table = &Table { patterns: &[":number dager", "en dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_296: &Table = &Table { patterns: &[":number detik sebelumnya", ":number tahun sebelumnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_296: &Table = &Table { patterns: &[":number minutter", "ett minutt"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_297: &Table = &Table { patterns: &[":number detik setelahnya", ":number tahun setelahnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_297: &Table = &Table { patterns: &[":number sekunder", "noen sekunder"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_298: &Table = &Table { patterns: &[":number detik yang lalu", ":number bulan yang lalu"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_298: &Table = &Table { patterns: &[":number jaar"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_299: &Table = &Table { patterns: &[":number detik dari sekarang", ":number bulan dari sekarang"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_299: &Table = &Table { patterns: &[":number maanden", ":number maand"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_300: &Table = &Table { patterns: &[":number detik sebelumnya", ":number bulan sebelumnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_300: &Table = &Table { patterns: &[":number weken", ":number week"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_301: &Table = &Table { patterns: &[":number detik setelahnya", ":number bulan setelahnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_301: &Table = &Table { patterns: &[":number dagen", ":number dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_302: &Table = &Table { patterns: &[":number detik yang lalu", ":number minggu yang lalu"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_302: &Table = &Table { patterns: &[":number uur"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_303: &Table = &Table { patterns: &[":number detik dari sekarang", ":number minggu dari sekarang"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_303: &Table = &Table { patterns: &[":number minuten", ":number minuut"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_304: &Table = &Table { patterns: &[":number detik sebelumnya", ":number minggu sebelumnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_304: &Table = &Table { patterns: &[":number seconden", ":number seconde"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_305: &Table = &Table { patterns: &[":number detik setelahnya", ":number minggu setelahnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_305: &Table = &Table { patterns: &[":numbermnd"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_306: &Table = &Table { patterns: &[":number detik yang lalu", ":number hari yang lalu", "1 minggu yang lalu"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_306: &Table = &Table { patterns: &[":numberu"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_307: &Table = &Table { patterns: &[":number detik dari sekarang", ":number hari dari sekarang", "1 minggu dari sekarang"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_307: &Table = &Table { patterns: &[":numbermin"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_308: &Table = &Table { patterns: &[":number detik sebelumnya", ":number hari sebelumnya", "1 minggu sebelumnya"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_308: &Table = &Table { patterns: &[":number jaar", "een jaar"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_309: &Table = &Table { patterns: &[":number detik setelahnya", ":number hari setelahnya", "1 minggu setelahnya"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_309: &Table = &Table { patterns: &[":number maanden", "een maand"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_310: &Table = &Table { patterns: &[":number detik yang lalu", ":number jam yang lalu"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_310: &Table = &Table { patterns: &[":number weken", "een week"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_311: &Table = &Table { patterns: &[":number detik dari sekarang", ":number jam dari sekarang"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_311: &Table = &Table { patterns: &[":number dagen", "een dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_312: &Table = &Table { patterns: &[":number detik sebelumnya", ":number jam sebelumnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_312: &Table = &Table { patterns: &[":number uur", "een uur"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_313: &Table = &Table { patterns: &[":number detik setelahnya", ":number jam setelahnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_313: &Table = &Table { patterns: &[":number minuten", "een minuut"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_314: &Table = &Table { patterns: &[":number detik yang lalu", ":number menit yang lalu"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_314: &Table = &Table { patterns: &[":number seconden", "een paar seconden"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_315: &Table = &Table { patterns: &[":number detik dari sekarang", ":number menit dari sekarang"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_315: &Table = &Table { patterns: &[":number lat", ":number rok", ":number lata"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_316: &Table = &Table { patterns: &[":number detik sebelumnya", ":number menit sebelumnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_316: &Table = &Table { patterns: &[":number miesięcy", ":number miesiąc", ":number miesiące"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_317: &Table = &Table { patterns: &[":number detik setelahnya", ":number menit setelahnya"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_317: &Table = &Table { patterns: &[":number tygodni", ":number tydzień", ":number tygodnie"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_318: &Table = &Table { patterns: &[":number detik yang lalu"], indices: &[0], cycle: 1 };
+static RELATIVE_318: &Table = &Table { patterns: &[":number dni", ":number dzień"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_319: &Table = &Table { patterns: &[":number detik dari sekarang"], indices: &[0], cycle: 1 };
+static RELATIVE_319: &Table = &Table { patterns: &[":number godzin", ":number godzina", ":number godziny"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_320: &Table = &Table { patterns: &[":number detik sebelumnya"], indices: &[0], cycle: 1 };
+static RELATIVE_320: &Table = &Table { patterns: &[":number minut", ":number minuta", ":number minuty"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_321: &Table = &Table { patterns: &[":number detik setelahnya"], indices: &[0], cycle: 1 };
+static RELATIVE_321: &Table = &Table { patterns: &[":number sekund", ":number sekunda", ":number sekundy"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_322: &Table = &Table { patterns: &[":number secondi fa", ":number anno fa", ":number anni fa"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_322: &Table = &Table { patterns: &[":number l", ":number r"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_323: &Table = &Table { patterns: &["tra :number secondi", "tra :number anno", "tra :number anni"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_323: &Table = &Table { patterns: &[":number mies."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_324: &Table = &Table { patterns: &[":number secondi prima", ":number anno prima", ":number anni prima"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_324: &Table = &Table { patterns: &[":number tyg."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_325: &Table = &Table { patterns: &[":number secondi dopo", ":number anno dopo", ":number anni dopo"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_325: &Table = &Table { patterns: &[":number d"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_326: &Table = &Table { patterns: &[":number secondi fa", ":number mese fa", ":number mesi fa"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_326: &Table = &Table { patterns: &[":number godz."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_327: &Table = &Table { patterns: &["tra :number secondi", "tra :number mese", "tra :number mesi"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_327: &Table = &Table { patterns: &[":number lat", "rok", ":number lata"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_328: &Table = &Table { patterns: &[":number secondi prima", ":number mese prima", ":number mesi prima"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_328: &Table = &Table { patterns: &[":number miesięcy", "miesiąc", ":number miesiące"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_329: &Table = &Table { patterns: &[":number secondi dopo", ":number mese dopo", ":number mesi dopo"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_329: &Table = &Table { patterns: &[":number tygodni", "tydzień", ":number tygodnie"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_330: &Table = &Table { patterns: &[":number secondi fa", ":number settimana fa", ":number settimane fa"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_330: &Table = &Table { patterns: &[":number dni", "dzień"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_331: &Table = &Table { patterns: &["tra :number secondi", "tra :number settimana", "tra :number settimane"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_331: &Table = &Table { patterns: &[":number godzin", "godzina", ":number godziny"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_332: &Table = &Table { patterns: &[":number secondi prima", ":number settimana prima", ":number settimane prima"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_332: &Table = &Table { patterns: &[":number minut", "minuta", ":number minuty"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_333: &Table = &Table { patterns: &[":number secondi dopo", ":number settimana dopo", ":number settimane dopo"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_333: &Table = &Table { patterns: &[":number sekund", "kilka sekund", ":number sekundy"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_334: &Table = &Table { patterns: &[":number secondi fa", ":number giorno fa", ":number giorni fa", "1 settimana fa"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_334: &Table = &Table { patterns: &[":number anos", ":number ano"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_335: &Table = &Table { patterns: &["tra :number secondi", "tra :number giorno", "tra :number giorni", "tra 1 settimana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_335: &Table = &Table { patterns: &[":number meses", ":number mês"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_336: &Table = &Table { patterns: &[":number secondi prima", ":number giorno prima", ":number giorni prima", "1 settimana prima"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_336: &Table = &Table { patterns: &[":number dias", ":number dia"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_337: &Table = &Table { patterns: &[":number secondi dopo", ":number giorno dopo", ":number giorni dopo", "1 settimana dopo"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_337: &Table = &Table { patterns: &[":number milissegundos", ":number milissegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_338: &Table = &Table { patterns: &[":number secondi fa", ":number ora fa", ":number ore fa"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_338: &Table = &Table { patterns: &[":number microssegundos", ":number microssegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_339: &Table = &Table { patterns: &["tra :number secondi", "tra :number ora", "tra :number ore"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_339: &Table = &Table { patterns: &[":numbera"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_340: &Table = &Table { patterns: &[":number secondi prima", ":number ora prima", ":number ore prima"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_340: &Table = &Table { patterns: &[":number anos", "um ano"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_341: &Table = &Table { patterns: &[":number secondi dopo", ":number ora dopo", ":number ore dopo"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_341: &Table = &Table { patterns: &[":number meses", "um mês"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_342: &Table = &Table { patterns: &[":number secondi fa", ":number minuto fa", ":number minuti fa"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_342: &Table = &Table { patterns: &[":number semanas", "uma semana"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_343: &Table = &Table { patterns: &["tra :number secondi", "tra :number minuto", "tra :number minuti"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_343: &Table = &Table { patterns: &[":number dias", "um dia"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_344: &Table = &Table { patterns: &[":number secondi prima", ":number minuto prima", ":number minuti prima"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_344: &Table = &Table { patterns: &[":number horas", "uma hora"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_345: &Table = &Table { patterns: &[":number secondi dopo", ":number minuto dopo", ":number minuti dopo"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_345: &Table = &Table { patterns: &[":number minutos", "um minuto"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_346: &Table = &Table { patterns: &[":number secondi fa", ":number secondo fa"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_346: &Table = &Table { patterns: &[":number segundos", "alguns segundos"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_347: &Table = &Table { patterns: &["tra :number secondi", "tra :number secondo"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_347: &Table = &Table { patterns: &[":number milissegundos", "um milissegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_348: &Table = &Table { patterns: &[":number secondi prima", ":number secondo prima"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_348: &Table = &Table { patterns: &[":number microssegundos", "um microssegundo"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_349: &Table = &Table { patterns: &[":number secondi dopo", ":number secondo dopo"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_349: &Table = &Table { patterns: &[":number ano", ":number anos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_350: &Table = &Table { patterns: &[":number秒前", ":number年前"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_350: &Table = &Table { patterns: &[":number mês", ":number meses"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_351: &Table = &Table { patterns: &[":number秒後", ":number年後"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_351: &Table = &Table { patterns: &[":number semana", ":number semanas"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_352: &Table = &Table { patterns: &[":number秒前", ":numberヶ月前"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_352: &Table = &Table { patterns: &[":number dia", ":number dias"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_353: &Table = &Table { patterns: &[":number秒後", ":numberヶ月後"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_353: &Table = &Table { patterns: &[":number hora", ":number horas"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_354: &Table = &Table { patterns: &[":number秒前", ":number週間前"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_354: &Table = &Table { patterns: &[":number minuto", ":number minutos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_355: &Table = &Table { patterns: &[":number秒後", ":number週間後"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_355: &Table = &Table { patterns: &[":number segundo", ":number segundos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_356: &Table = &Table { patterns: &[":number秒前", ":number日前", "1週間前"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_356: &Table = &Table { patterns: &[":number milissegundo", ":number milissegundos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_357: &Table = &Table { patterns: &[":number秒後", ":number日後", "1週間後"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_357: &Table = &Table { patterns: &[":number microssegundo", ":number microssegundos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_358: &Table = &Table { patterns: &[":number秒前", ":number時間前"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_358: &Table = &Table { patterns: &["um ano", ":number anos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_359: &Table = &Table { patterns: &[":number秒後", ":number時間後"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_359: &Table = &Table { patterns: &["um mês", ":number meses"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_360: &Table = &Table { patterns: &[":number秒前", ":number分前"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_360: &Table = &Table { patterns: &["uma semana", ":number semanas"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_361: &Table = &Table { patterns: &[":number秒後", ":number分後"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_361: &Table = &Table { patterns: &["um dia", ":number dias"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_362: &Table = &Table { patterns: &[":number秒前"], indices: &[0], cycle: 1 };
+static RELATIVE_362: &Table = &Table { patterns: &["uma hora", ":number horas"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_363: &Table = &Table { patterns: &[":number秒後"], indices: &[0], cycle: 1 };
+static RELATIVE_363: &Table = &Table { patterns: &["um minuto", ":number minutos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_364: &Table = &Table { patterns: &[":number초 전", ":number년 전"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_364: &Table = &Table { patterns: &["alguns segundos", ":number segundos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_365: &Table = &Table { patterns: &[":number초 후", ":number년 후"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_365: &Table = &Table { patterns: &["um milissegundo", ":number milissegundos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_366: &Table = &Table { patterns: &[":number초 전", ":number개월 전"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_366: &Table = &Table { patterns: &["um microssegundo", ":number microssegundos"], indices: &[0, 0, 1], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_367: &Table = &Table { patterns: &[":number초 후", ":number개월 후"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_367: &Table = &Table { patterns: &[":number лет", ":number год", ":number года"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_368: &Table = &Table { patterns: &[":number초 전", ":number주 전"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_368: &Table = &Table { patterns: &[":number месяцев", ":number месяц", ":number месяца"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_369: &Table = &Table { patterns: &[":number초 후", ":number주 후"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_369: &Table = &Table { patterns: &[":number недель", ":number неделя", ":number недели"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_370: &Table = &Table { patterns: &[":number초 전", ":number일 전", "1주 전"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_370: &Table = &Table { patterns: &[":number дней", ":number день", ":number дня"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_371: &Table = &Table { patterns: &[":number초 후", ":number일 후", "1주 후"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
+static RELATIVE_371: &Table = &Table { patterns: &[":number часов", ":number час", ":number часа"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_372: &Table = &Table { patterns: &[":number초 전", ":number시간 전"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_372: &Table = &Table { patterns: &[":number минут", ":number минута", ":number минуты"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_373: &Table = &Table { patterns: &[":number초 후", ":number시간 후"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_373: &Table = &Table { patterns: &[":number секунд", ":number секунда", ":number секунды"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_374: &Table = &Table { patterns: &[":number초 전", ":number분 전"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_374: &Table = &Table { patterns: &[":number миллисекунд", ":number миллисекунда", ":number миллисекунды"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_375: &Table = &Table { patterns: &[":number초 후", ":number분 후"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_375: &Table = &Table { patterns: &[":number микросекунд", ":number микросекунда", ":number микросекунды"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_376: &Table = &Table { patterns: &[":number초 전"], indices: &[0], cycle: 1 };
+static RELATIVE_376: &Table = &Table { patterns: &[":number л.", ":number г."], indices: &[0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_377: &Table = &Table { patterns: &[":number초 후"], indices: &[0], cycle: 1 };
+static RELATIVE_377: &Table = &Table { patterns: &[":number мес."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_378: &Table = &Table { patterns: &[":number sekunder siden", ":number år siden"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_378: &Table = &Table { patterns: &[":number нед."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_379: &Table = &Table { patterns: &[":number sekunder etter", ":number år etter"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_379: &Table = &Table { patterns: &[":number д."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_380: &Table = &Table { patterns: &[":number sekunder siden", ":number måned siden", ":number måneder siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_380: &Table = &Table { patterns: &[":number ч."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_381: &Table = &Table { patterns: &[":number sekunder etter", ":number måned etter", ":number måneder etter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_381: &Table = &Table { patterns: &[":number мин."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_382: &Table = &Table { patterns: &[":number sekunder siden", ":number uke siden", ":number uker siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_382: &Table = &Table { patterns: &[":number сек."], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_383: &Table = &Table { patterns: &["om :number sekunder", "om :number uke", "om :number uker"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_383: &Table = &Table { patterns: &[":number мс"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_384: &Table = &Table { patterns: &[":number sekunder før", ":number uke før", ":number uker før"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_384: &Table = &Table { patterns: &[":number лет", "год", ":number года", ":number год"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_385: &Table = &Table { patterns: &[":number sekunder etter", ":number uke etter", ":number uker etter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_385: &Table = &Table { patterns: &[":number месяцев", "месяц", ":number месяца", ":number месяц"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_386: &Table = &Table { patterns: &[":number sekunder siden", ":number dag siden", ":number dager siden", "1 uke siden"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_386: &Table = &Table { patterns: &[":number недель", "неделя", ":number недели", ":number неделю"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_387: &Table = &Table { patterns: &["om :number sekunder", "om :number dag", "om :number dager", "om 1 uke"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_387: &Table = &Table { patterns: &[":number дней", "день", ":number дня", ":number день"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_388: &Table = &Table { patterns: &[":number sekunder før", ":number dag før", ":number dager før", "1 uke før"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_388: &Table = &Table { patterns: &[":number часов", "час", ":number часа", ":number час"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_389: &Table = &Table { patterns: &[":number sekunder etter", ":number dag etter", ":number dager etter", "1 uke etter"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_389: &Table = &Table { patterns: &[":number минут", "минута", ":number минуты", ":number минута"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_390: &Table = &Table { patterns: &[":number sekunder siden", ":number time siden", ":number timer siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_390: &Table = &Table { patterns: &[":number секунд", "несколько секунд", ":number секунды", ":number секунду"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_391: &Table = &Table { patterns: &[":number sekunder etter", ":number time etter", ":number timer etter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_391: &Table = &Table { patterns: &[":number миллисекунд", "миллисекунда", ":number миллисекунды", ":number миллисекунда"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_392: &Table = &Table { patterns: &[":number sekunder siden", ":number minutt siden", ":number minutter siden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_392: &Table = &Table { patterns: &[":number микросекунд", "микросекунда", ":number микросекунды", ":number микросекунда"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_393: &Table = &Table { patterns: &["om :number sekunder", "om :number minutt", "om :number minutter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_393: &Table = &Table { patterns: &[":number månader", ":number månad"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_394: &Table = &Table { patterns: &[":number sekunder før", ":number minutt før", ":number minutter før"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_394: &Table = &Table { patterns: &[":number veckor", ":number vecka"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_395: &Table = &Table { patterns: &[":number sekunder etter", ":number minutt etter", ":number minutter etter"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_395: &Table = &Table { patterns: &[":number dagar", ":number dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_396: &Table = &Table { patterns: &[":number sekunder siden", ":number sekund siden"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_396: &Table = &Table { patterns: &[":number timmar", ":number timme"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_397: &Table = &Table { patterns: &[":number sekunder etter", ":number sekund etter"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_397: &Table = &Table { patterns: &[":number minuter", ":number minut"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_398: &Table = &Table { patterns: &[":number seconden geleden", ":number jaar geleden"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_398: &Table = &Table { patterns: &[":number mån"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_399: &Table = &Table { patterns: &["over :number seconden", "over :number jaar"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_399: &Table = &Table { patterns: &[":number dgr"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_400: &Table = &Table { patterns: &[":number seconden eerder", ":number jaar eerder"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_400: &Table = &Table { patterns: &[":number tim"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_401: &Table = &Table { patterns: &[":number seconden later", ":number jaar later"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_401: &Table = &Table { patterns: &[":number månader", "en månad"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_402: &Table = &Table { patterns: &[":number seconden geleden", ":number maand geleden", ":number maanden geleden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_402: &Table = &Table { patterns: &[":number veckor", "en vecka"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_403: &Table = &Table { patterns: &["over :number seconden", "over :number maand", "over :number maanden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_403: &Table = &Table { patterns: &[":number dagar", "en dag"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_404: &Table = &Table { patterns: &[":number seconden eerder", ":number maand eerder", ":number maanden eerder"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_404: &Table = &Table { patterns: &[":number timmar", "en timme"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_405: &Table = &Table { patterns: &[":number seconden later", ":number maand later", ":number maanden later"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_405: &Table = &Table { patterns: &[":number minuter", "en minut"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_406: &Table = &Table { patterns: &[":number seconden geleden", ":number week geleden", ":number weken geleden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_406: &Table = &Table { patterns: &[":number sekunder", "några sekunder"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_407: &Table = &Table { patterns: &["over :number seconden", "over :number week", "over :number weken"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_407: &Table = &Table { patterns: &[":number ปี"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_408: &Table = &Table { patterns: &[":number seconden eerder", ":number week eerder", ":number weken eerder"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_408: &Table = &Table { patterns: &[":number เดือน"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_409: &Table = &Table { patterns: &[":number seconden later", ":number week later", ":number weken later"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_409: &Table = &Table { patterns: &[":number สัปดาห์"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_410: &Table = &Table { patterns: &[":number seconden geleden", ":number dag geleden", ":number dagen geleden", "1 week geleden"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_410: &Table = &Table { patterns: &[":number วัน"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_411: &Table = &Table { patterns: &["over :number seconden", "over :number dag", "over :number dagen", "over 1 week"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_411: &Table = &Table { patterns: &[":number ชั่วโมง"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_412: &Table = &Table { patterns: &[":number seconden eerder", ":number dag eerder", ":number dagen eerder", "1 week eerder"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_412: &Table = &Table { patterns: &[":number นาที"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_413: &Table = &Table { patterns: &[":number seconden later", ":number dag later", ":number dagen later", "1 week later"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_413: &Table = &Table { patterns: &[":number วินาที"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_414: &Table = &Table { patterns: &[":number seconden geleden", ":number uur geleden"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_414: &Table = &Table { patterns: &[":number วินาที", "ไม่กี่วินาที"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_415: &Table = &Table { patterns: &["over :number seconden", "over :number uur"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_415: &Table = &Table { patterns: &[":number yıl"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_416: &Table = &Table { patterns: &[":number seconden eerder", ":number uur eerder"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_416: &Table = &Table { patterns: &[":number ay"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_417: &Table = &Table { patterns: &[":number seconden later", ":number uur later"], indices: &[0, 1], cycle: 1 };
+static RELATIVE_417: &Table = &Table { patterns: &[":number hafta"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_418: &Table = &Table { patterns: &[":number seconden geleden", ":number minuut geleden", ":number minuten geleden"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_418: &Table = &Table { patterns: &[":number gün"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_419: &Table = &Table { patterns: &["over :number seconden", "over :number minuut", "over :number minuten"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_419: &Table = &Table { patterns: &[":number saat"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_420: &Table = &Table { patterns: &[":number seconden eerder", ":number minuut eerder", ":number minuten eerder"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_420: &Table = &Table { patterns: &[":number dakika"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_421: &Table = &Table { patterns: &[":number seconden later", ":number minuut later", ":number minuten later"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_421: &Table = &Table { patterns: &[":number saniye"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_422: &Table = &Table { patterns: &[":number seconden geleden", ":number seconde geleden"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_422: &Table = &Table { patterns: &[":numbery"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_423: &Table = &Table { patterns: &["over :number seconden", "over :number seconde"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_423: &Table = &Table { patterns: &[":numberay"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_424: &Table = &Table { patterns: &[":number seconden eerder", ":number seconde eerder"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_424: &Table = &Table { patterns: &[":numberg"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_425: &Table = &Table { patterns: &[":number seconden later", ":number seconde later"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_425: &Table = &Table { patterns: &[":numbersa"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_426: &Table = &Table { patterns: &[":number sekund temu", ":number rok temu", ":number lata temu", ":number lat temu"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVE_426: &Table = &Table { patterns: &[":numberdk"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_427: &Table = &Table { patterns: &["za :number sekund", "za :number rok", "za :number lata", "za :number lat"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVE_427: &Table = &Table { patterns: &[":numbersn"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_428: &Table = &Table { patterns: &[":number sekund przed", ":number rok przed", ":number lata przed", ":number lat przed"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVE_428: &Table = &Table { patterns: &[":number yıl", "bir yıl"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_429: &Table = &Table { patterns: &[":number sekund po", ":number rok po", ":number lata po", ":number lat po"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVE_429: &Table = &Table { patterns: &[":number ay", "bir ay"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_430: &Table = &Table { patterns: &[":number sekund temu", ":number miesiąc temu", ":number miesiące temu", ":number miesięcy temu"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_430: &Table = &Table { patterns: &[":number hafta", "bir hafta"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_431: &Table = &Table { patterns: &["za :number sekund", "za :number miesiąc", "za :number miesiące", "za :number miesięcy"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_431: &Table = &Table { patterns: &[":number gün", "bir gün"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_432: &Table = &Table { patterns: &[":number sekund przed", ":number miesiąc przed", ":number miesiące przed", ":number miesięcy przed"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_432: &Table = &Table { patterns: &[":number saat", "bir saat"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_433: &Table = &Table { patterns: &[":number sekund po", ":number miesiąc po", ":number miesiące po", ":number miesięcy po"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVE_433: &Table = &Table { patterns: &[":number dakika", "bir dakika"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_434: &Table = &Table { patterns: &[":number sekund temu", ":number tydzień temu", ":number tygodnie temu", ":number tygodni temu"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
+static RELATIVE_434: &Table = &Table { patterns: &[":number saniye", "birkaç saniye"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_435: &Table = &Table { patterns: &["za :number sekund", "za :number tydzień", "za :number tygodnie", "za :number tygodni"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
+static RELATIVE_435: &Table = &Table { patterns: &[":number років", ":number рік", ":number роки"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_436: &Table = &Table { patterns: &[":number sekund przed", ":number tydzień przed", ":number tygodnie przed", ":number tygodni przed"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
+static RELATIVE_436: &Table = &Table { patterns: &[":number місяців", ":number місяць", ":number місяці"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_437: &Table = &Table { patterns: &[":number sekund po", ":number tydzień po", ":number tygodnie po", ":number tygodni po"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
+static RELATIVE_437: &Table = &Table { patterns: &[":number тижнів", ":number тиждень", ":number тижні"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_438: &Table = &Table { patterns: &[":number sekund temu", ":number dzień temu", ":number dni temu", "1 tydzień temu"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_438: &Table = &Table { patterns: &[":number днів", ":number день", ":number дні"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_439: &Table = &Table { patterns: &["za :number sekund", "za :number dzień", "za :number dni", "za 1 tydzień"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_439: &Table = &Table { patterns: &[":number годин", ":number година", ":number години"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_440: &Table = &Table { patterns: &[":number sekund przed", ":number dzień przed", ":number dni przed", "1 tydzień przed"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_440: &Table = &Table { patterns: &[":number хвилин", ":number хвилина", ":number хвилини"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_441: &Table = &Table { patterns: &[":number sekund po", ":number dzień po", ":number dni po", "1 tydzień po"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_441: &Table = &Table { patterns: &[":number секунд", ":number секунда", ":number секунди"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_442: &Table = &Table { patterns: &[":number sekund temu", ":number godzina temu", ":number godziny temu", ":number godzin temu"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_442: &Table = &Table { patterns: &[":numberрр", ":numberр"], indices: &[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_443: &Table = &Table { patterns: &["za :number sekund", "za :number godzinę", "za :number godziny", "za :number godzin"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_443: &Table = &Table { patterns: &[":numberм"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_444: &Table = &Table { patterns: &[":number sekund przed", ":number godzina przed", ":number godziny przed", ":number godzin przed"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_444: &Table = &Table { patterns: &[":numberт"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_445: &Table = &Table { patterns: &[":number sekund po", ":number godzina po", ":number godziny po", ":number godzin po"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_445: &Table = &Table { patterns: &[":numberд"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_446: &Table = &Table { patterns: &[":number sekund temu", ":number minuta temu", ":number minuty temu", ":number minut temu"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_446: &Table = &Table { patterns: &[":numberг"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_447: &Table = &Table { patterns: &["za :number sekund", "za :number minutę", "za :number minuty", "za :number minut"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_447: &Table = &Table { patterns: &[":numberхв"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_448: &Table = &Table { patterns: &[":number sekund przed", ":number minuta przed", ":number minuty przed", ":number minut przed"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_448: &Table = &Table { patterns: &[":numberсек"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_449: &Table = &Table { patterns: &[":number sekund po", ":number minuta po", ":number minuty po", ":number minut po"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2], cycle: 10 };
+static RELATIVE_449: &Table = &Table { patterns: &[":number років", "рік", ":number роки", ":number рік"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_450: &Table = &Table { patterns: &[":number sekund temu", ":number sekunda temu", ":number sekundy temu"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2], cycle: 10 };
+static RELATIVE_450: &Table = &Table { patterns: &[":number місяців", "місяць", ":number місяці", ":number місяць"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_451: &Table = &Table { patterns: &["za :number sekund", "za :number sekundę", "za :number sekundy"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2], cycle: 10 };
+static RELATIVE_451: &Table = &Table { patterns: &[":number тижнів", "тиждень", ":number тижні", ":number тиждень"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_452: &Table = &Table { patterns: &[":number sekund przed", ":number sekunda przed", ":number sekundy przed"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2], cycle: 10 };
+static RELATIVE_452: &Table = &Table { patterns: &[":number днів", "день", ":number дні", ":number день"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_453: &Table = &Table { patterns: &[":number sekund po", ":number sekunda po", ":number sekundy po"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2], cycle: 10 };
+static RELATIVE_453: &Table = &Table { patterns: &[":number годин", "година", ":number години", ":number година"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_454: &Table = &Table { patterns: &["há :number segundos", "há :number ano", "há :number anos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_454: &Table = &Table { patterns: &[":number хвилин", "хвилина", ":number хвилини", ":number хвилина"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_455: &Table = &Table { patterns: &["em :number segundos", "em :number ano", "em :number anos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_455: &Table = &Table { patterns: &[":number секунд", "декілька секунд", ":number секунди", ":number секунда"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_456: &Table = &Table { patterns: &[":number segundos antes", ":number ano antes", ":number anos antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_456: &Table = &Table { patterns: &[":number годин", ":number годину", ":number години"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_457: &Table = &Table { patterns: &[":number segundos depois", ":number ano depois", ":number anos depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_457: &Table = &Table { patterns: &[":number хвилин", ":number хвилину", ":number хвилини"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_458: &Table = &Table { patterns: &["há :number segundos", "há :number mês", "há :number meses"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_458: &Table = &Table { patterns: &[":number секунд", ":number секунду", ":number секунди"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_459: &Table = &Table { patterns: &["em :number segundos", "em :number mês", "em :number meses"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_459: &Table = &Table { patterns: &[":number годин", "годину", ":number години", ":number годину"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_460: &Table = &Table { patterns: &[":number segundos antes", ":number mês antes", ":number meses antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_460: &Table = &Table { patterns: &[":number хвилин", "хвилину", ":number хвилини", ":number хвилину"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_461: &Table = &Table { patterns: &[":number segundos depois", ":number mês depois", ":number meses depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_461: &Table = &Table { patterns: &[":number секунд", "декілька секунд", ":number секунди", ":number секунду"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 3], cycle: 100 };
 #[rustfmt::skip]
-static RELATIVE_462: &Table = &Table { patterns: &["há :number segundos", "há :number semana", "há :number semanas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_462: &Table = &Table { patterns: &[":number năm"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_463: &Table = &Table { patterns: &["em :number segundos", "em :number semana", "em :number semanas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_463: &Table = &Table { patterns: &[":number tháng"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_464: &Table = &Table { patterns: &[":number segundos depois", ":number semana depois", ":number semanas depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_464: &Table = &Table { patterns: &[":number tuần"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_465: &Table = &Table { patterns: &["há :number segundos", "há :number dia", "há :number dias", "há 1 semana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_465: &Table = &Table { patterns: &[":number ngày"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_466: &Table = &Table { patterns: &["em :number segundos", "em :number dia", "em :number dias", "em 1 semana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_466: &Table = &Table { patterns: &[":number giờ"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_467: &Table = &Table { patterns: &[":number segundos antes", ":number dia antes", ":number dias antes", "1 semana antes"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_467: &Table = &Table { patterns: &[":number phút"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_468: &Table = &Table { patterns: &[":number segundos depois", ":number dia depois", ":number dias depois", "1 semana depois"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVE_468: &Table = &Table { patterns: &[":number giây"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_469: &Table = &Table { patterns: &["há :number segundos", "há :number hora", "há :number horas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_469: &Table = &Table { patterns: &["￾", "một năm", ":number năm"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_470: &Table = &Table { patterns: &["em :number segundos", "em :number hora", "em :number horas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_470: &Table = &Table { patterns: &["￾", "một tháng", ":number tháng"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_471: &Table = &Table { patterns: &[":number segundos depois", ":number hora depois", ":number horas depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_471: &Table = &Table { patterns: &["￾", "một tuần", ":number tuần"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_472: &Table = &Table { patterns: &["há :number segundos", "há :number minuto", "há :number minutos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_472: &Table = &Table { patterns: &["￾", "một ngày", ":number ngày"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_473: &Table = &Table { patterns: &["em :number segundos", "em :number minuto", "em :number minutos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_473: &Table = &Table { patterns: &["￾", "một giờ", ":number giờ"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_474: &Table = &Table { patterns: &[":number segundos depois", ":number minuto depois", ":number minutos depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_474: &Table = &Table { patterns: &["￾", "một phút", ":number phút"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_475: &Table = &Table { patterns: &["há :number segundos", "há :number segundo"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_475: &Table = &Table { patterns: &["￾", "vài giây", ":number giây"], indices: &[0, 1, 2], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_476: &Table = &Table { patterns: &["em :number segundos", "em :number segundo"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_476: &Table = &Table { patterns: &[":number:optional-space年"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_477: &Table = &Table { patterns: &[":number segundos depois", ":number segundo depois"], indices: &[0, 1, 0], cycle: 1 };
+static RELATIVE_477: &Table = &Table { patterns: &[":number:optional-space个月"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_478: &Table = &Table { patterns: &["há :number segundo", "há :number ano", "há :number anos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_478: &Table = &Table { patterns: &[":number:optional-space周"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_479: &Table = &Table { patterns: &["em :number segundo", "em :number ano", "em :number anos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_479: &Table = &Table { patterns: &[":number:optional-space天"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_480: &Table = &Table { patterns: &[":number segundo antes", ":number ano antes", ":number anos antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_480: &Table = &Table { patterns: &[":number:optional-space小时"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_481: &Table = &Table { patterns: &[":number segundo depois", ":number ano depois", ":number anos depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_481: &Table = &Table { patterns: &[":number:optional-space分钟"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_482: &Table = &Table { patterns: &["há :number segundo", "há :number mês", "há :number meses"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_482: &Table = &Table { patterns: &[":number:optional-space秒"], indices: &[0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_483: &Table = &Table { patterns: &["em :number segundo", "em :number mês", "em :number meses"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVE_483: &Table = &Table { patterns: &[":number:optional-space秒", "几秒"], indices: &[0, 1, 0], cycle: 1 };
 #[rustfmt::skip]
-static RELATIVE_484: &Table = &Table { patterns: &[":number segundo antes", ":number mês antes", ":number meses antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_0: &RelativeData = &RelativeData { units: &[("year", RELATIVE_0), ("month", RELATIVE_1), ("week", RELATIVE_2), ("day", RELATIVE_3), ("hour", RELATIVE_4), ("minute", RELATIVE_5), ("second", RELATIVE_6), ("a_year", RELATIVE_0), ("a_month", RELATIVE_1), ("a_week", RELATIVE_2), ("a_day", RELATIVE_3), ("a_hour", RELATIVE_4), ("a_minute", RELATIVE_5), ("a_second", RELATIVE_6)], join: ["، ", " و "], directions: [RelativeDirection::Pattern("منذ :time"), RelativeDirection::Pattern(":time من الآن"), RelativeDirection::Pattern("قبل :time"), RelativeDirection::Pattern("بعد :time")], last_only: [false, false, false, false], special: ["الآن", "أمس", "غداً", "قبل الأمس", "بعد غد"] };
 #[rustfmt::skip]
-static RELATIVE_485: &Table = &Table { patterns: &[":number segundo depois", ":number mês depois", ":number meses depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_1: &RelativeData = &RelativeData { units: &[("year", RELATIVE_7), ("month", RELATIVE_8), ("week", RELATIVE_9), ("day", RELATIVE_10), ("hour", RELATIVE_11), ("minute", RELATIVE_12), ("second", RELATIVE_13), ("y", RELATIVE_7), ("m", RELATIVE_14), ("w", RELATIVE_15), ("d", RELATIVE_10), ("h", RELATIVE_16), ("min", RELATIVE_17), ("s", RELATIVE_18), ("a_year", RELATIVE_19), ("a_month", RELATIVE_20), ("a_week", RELATIVE_21), ("a_day", RELATIVE_22), ("a_hour", RELATIVE_23), ("a_minute", RELATIVE_24), ("a_second", RELATIVE_25), ("year_ago", RELATIVE_26), ("month_ago", RELATIVE_27), ("week_ago", RELATIVE_28), ("day_ago", RELATIVE_29), ("y_ago", RELATIVE_30), ("a_year_ago", RELATIVE_31), ("a_month_ago", RELATIVE_32), ("a_week_ago", RELATIVE_33), ("a_day_ago", RELATIVE_34), ("year_before", RELATIVE_26), ("month_before", RELATIVE_27), ("week_before", RELATIVE_28), ("day_before", RELATIVE_29), ("y_before", RELATIVE_30), ("a_year_before", RELATIVE_31), ("a_month_before", RELATIVE_32), ("a_week_before", RELATIVE_33), ("a_day_before", RELATIVE_34)], join: [", ", " a "], directions: [RelativeDirection::Callback("cs"), RelativeDirection::Callback("cs"), RelativeDirection::Callback("cs"), RelativeDirection::Callback("cs")], last_only: [false, false, false, false], special: ["nyní", "včera", "zítra", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_486: &Table = &Table { patterns: &["há :number segundo", "há :number semana", "há :number semanas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_2: &RelativeData = &RelativeData { units: &[("year", RELATIVE_35), ("month", RELATIVE_36), ("week", RELATIVE_37), ("day", RELATIVE_38), ("hour", RELATIVE_39), ("minute", RELATIVE_40), ("second", RELATIVE_41), ("y", RELATIVE_35), ("m", RELATIVE_42), ("w", RELATIVE_43), ("d", RELATIVE_44), ("h", RELATIVE_45), ("min", RELATIVE_17), ("s", RELATIVE_46), ("a_year", RELATIVE_47), ("a_month", RELATIVE_48), ("a_week", RELATIVE_49), ("a_day", RELATIVE_38), ("a_hour", RELATIVE_50), ("a_minute", RELATIVE_51), ("a_second", RELATIVE_52)], join: [", ", " og "], directions: [RelativeDirection::Pattern("for :time siden"), RelativeDirection::Pattern("om :time"), RelativeDirection::Pattern(":time før"), RelativeDirection::Pattern(":time efter")], last_only: [false, false, false, false], special: ["nu", "i går", "i morgen", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_487: &Table = &Table { patterns: &["em :number segundo", "em :number semana", "em :number semanas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_3: &RelativeData = &RelativeData { units: &[("year", RELATIVE_53), ("month", RELATIVE_54), ("week", RELATIVE_55), ("day", RELATIVE_56), ("hour", RELATIVE_57), ("minute", RELATIVE_58), ("second", RELATIVE_59), ("millisecond", RELATIVE_60), ("microsecond", RELATIVE_61), ("y", RELATIVE_62), ("m", RELATIVE_63), ("w", RELATIVE_64), ("d", RELATIVE_65), ("h", RELATIVE_66), ("min", RELATIVE_67), ("s", RELATIVE_68), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_71), ("a_month", RELATIVE_72), ("a_week", RELATIVE_73), ("a_day", RELATIVE_74), ("a_hour", RELATIVE_75), ("a_minute", RELATIVE_76), ("a_second", RELATIVE_77), ("a_millisecond", RELATIVE_78), ("a_microsecond", RELATIVE_79), ("year_ago", RELATIVE_80), ("month_ago", RELATIVE_81), ("week_ago", RELATIVE_55), ("day_ago", RELATIVE_82), ("a_year_ago", RELATIVE_83), ("a_month_ago", RELATIVE_84), ("a_week_ago", RELATIVE_73), ("a_day_ago", RELATIVE_85), ("year_from_now", RELATIVE_80), ("month_from_now", RELATIVE_81), ("week_from_now", RELATIVE_55), ("day_from_now", RELATIVE_82), ("a_year_from_now", RELATIVE_83), ("a_month_from_now", RELATIVE_84), ("a_week_from_now", RELATIVE_73), ("a_day_from_now", RELATIVE_85)], join: [", ", " und "], directions: [RelativeDirection::Pattern("vor :time"), RelativeDirection::Pattern("in :time"), RelativeDirection::Pattern(":time zuvor"), RelativeDirection::Pattern(":time später")], last_only: [false, false, false, false], special: ["Gerade eben", "Gestern", "Morgen", "Vorgestern", "Übermorgen"] };
 #[rustfmt::skip]
-static RELATIVE_488: &Table = &Table { patterns: &[":number segundo antes", ":number semana antes", ":number semanas antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_4: &RelativeData = &RelativeData { units: &[("year", RELATIVE_86), ("month", RELATIVE_87), ("week", RELATIVE_88), ("day", RELATIVE_89), ("hour", RELATIVE_90), ("minute", RELATIVE_91), ("second", RELATIVE_92), ("y", RELATIVE_93), ("m", RELATIVE_94), ("w", RELATIVE_95), ("d", RELATIVE_96), ("h", RELATIVE_90), ("min", RELATIVE_97), ("s", RELATIVE_98), ("a_year", RELATIVE_99), ("a_month", RELATIVE_100), ("a_week", RELATIVE_101), ("a_day", RELATIVE_102), ("a_hour", RELATIVE_103), ("a_minute", RELATIVE_104), ("a_second", RELATIVE_105), ("year_ago", RELATIVE_106), ("month_ago", RELATIVE_107), ("year_from_now", RELATIVE_106), ("month_from_now", RELATIVE_107)], join: [", ", " και "], directions: [RelativeDirection::Pattern("πριν :time"), RelativeDirection::Pattern("σε :time"), RelativeDirection::Pattern(":time πριν"), RelativeDirection::Pattern(":time μετά")], last_only: [false, false, false, false], special: ["τώρα", "χθες", "αύριο", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_489: &Table = &Table { patterns: &[":number segundo depois", ":number semana depois", ":number semanas depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_5: &RelativeData = &RelativeData { units: &[("year", RELATIVE_108), ("month", RELATIVE_109), ("week", RELATIVE_110), ("day", RELATIVE_111), ("hour", RELATIVE_112), ("minute", RELATIVE_113), ("second", RELATIVE_114), ("millisecond", RELATIVE_115), ("microsecond", RELATIVE_116), ("y", RELATIVE_117), ("m", RELATIVE_118), ("w", RELATIVE_119), ("d", RELATIVE_120), ("h", RELATIVE_121), ("min", RELATIVE_122), ("s", RELATIVE_123), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_124), ("a_month", RELATIVE_125), ("a_week", RELATIVE_126), ("a_day", RELATIVE_127), ("a_hour", RELATIVE_128), ("a_minute", RELATIVE_129), ("a_second", RELATIVE_130), ("a_millisecond", RELATIVE_131), ("a_microsecond", RELATIVE_132)], join: [", ", " and "], directions: [RelativeDirection::Pattern(":time ago"), RelativeDirection::Pattern(":time from now"), RelativeDirection::Pattern(":time before"), RelativeDirection::Pattern(":time after")], last_only: [false, false, false, false], special: ["just now", "yesterday", "tomorrow", "before yesterday", "after tomorrow"] };
 #[rustfmt::skip]
-static RELATIVE_490: &Table = &Table { patterns: &["há :number segundo", "há :number dia", "há :number dias", "há 1 semana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVES_6: &RelativeData = &RelativeData { units: &[("year", RELATIVE_108), ("month", RELATIVE_109), ("week", RELATIVE_110), ("day", RELATIVE_111), ("hour", RELATIVE_112), ("minute", RELATIVE_113), ("second", RELATIVE_114), ("millisecond", RELATIVE_115), ("microsecond", RELATIVE_116), ("y", RELATIVE_117), ("m", RELATIVE_118), ("w", RELATIVE_119), ("d", RELATIVE_120), ("h", RELATIVE_121), ("min", RELATIVE_122), ("s", RELATIVE_123), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_124), ("a_month", RELATIVE_125), ("a_week", RELATIVE_126), ("a_day", RELATIVE_127), ("a_hour", RELATIVE_128), ("a_minute", RELATIVE_129), ("a_second", RELATIVE_130), ("a_millisecond", RELATIVE_131), ("a_microsecond", RELATIVE_132)], join: [", ", " and "], directions: [RelativeDirection::Pattern(":time ago"), RelativeDirection::Pattern("in :time"), RelativeDirection::Pattern(":time before"), RelativeDirection::Pattern(":time after")], last_only: [false, false, false, false], special: ["just now", "yesterday", "tomorrow", "before yesterday", "after tomorrow"] };
 #[rustfmt::skip]
-static RELATIVE_491: &Table = &Table { patterns: &["em :number segundo", "em :number dia", "em :number dias", "em 1 semana"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVES_7: &RelativeData = &RelativeData { units: &[("year", RELATIVE_133), ("month", RELATIVE_134), ("week", RELATIVE_135), ("day", RELATIVE_136), ("hour", RELATIVE_137), ("minute", RELATIVE_138), ("second", RELATIVE_139), ("millisecond", RELATIVE_140), ("microsecond", RELATIVE_141), ("y", RELATIVE_133), ("m", RELATIVE_134), ("w", RELATIVE_142), ("d", RELATIVE_120), ("h", RELATIVE_121), ("min", RELATIVE_122), ("s", RELATIVE_123), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_143), ("a_month", RELATIVE_144), ("a_week", RELATIVE_145), ("a_day", RELATIVE_146), ("a_hour", RELATIVE_147), ("a_minute", RELATIVE_148), ("a_second", RELATIVE_149), ("a_millisecond", RELATIVE_150), ("a_microsecond", RELATIVE_151)], join: [", ", " y "], directions: [RelativeDirection::Pattern("hace :time"), RelativeDirection::Pattern("en :time"), RelativeDirection::Pattern(":time antes"), RelativeDirection::Pattern(":time después")], last_only: [false, false, false, false], special: ["ahora mismo", "ayer", "mañana", "anteayer", "pasado mañana"] };
 #[rustfmt::skip]
-static RELATIVE_492: &Table = &Table { patterns: &[":number segundo antes", ":number dia antes", ":number dias antes", "1 semana antes"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVES_8: &RelativeData = &RelativeData { units: &[("year", RELATIVE_152), ("month", RELATIVE_153), ("week", RELATIVE_154), ("day", RELATIVE_155), ("hour", RELATIVE_156), ("minute", RELATIVE_157), ("second", RELATIVE_158), ("y", RELATIVE_159), ("m", RELATIVE_160), ("w", RELATIVE_161), ("d", RELATIVE_162), ("h", RELATIVE_163), ("min", RELATIVE_164), ("s", RELATIVE_165), ("a_second", RELATIVE_166), ("year_from_now", RELATIVE_167), ("month_from_now", RELATIVE_168), ("week_from_now", RELATIVE_169), ("day_from_now", RELATIVE_170), ("hour_from_now", RELATIVE_171), ("minute_from_now", RELATIVE_172), ("second_from_now", RELATIVE_173)], join: [", ", " ja "], directions: [RelativeDirection::Pattern(":time sitten"), RelativeDirection::Pattern(":time päästä"), RelativeDirection::Pattern(":time ennen"), RelativeDirection::Pattern(":time sen jälkeen")], last_only: [false, false, false, false], special: ["nyt", "eilen", "huomenna", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_493: &Table = &Table { patterns: &[":number segundo depois", ":number dia depois", ":number dias depois", "1 semana depois"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
+static RELATIVES_9: &RelativeData = &RelativeData { units: &[("year", RELATIVE_174), ("month", RELATIVE_175), ("week", RELATIVE_176), ("day", RELATIVE_177), ("hour", RELATIVE_178), ("minute", RELATIVE_179), ("second", RELATIVE_180), ("millisecond", RELATIVE_181), ("microsecond", RELATIVE_182), ("y", RELATIVE_174), ("m", RELATIVE_175), ("w", RELATIVE_183), ("d", RELATIVE_184), ("h", RELATIVE_185), ("min", RELATIVE_164), ("s", RELATIVE_165), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_186), ("a_month", RELATIVE_187), ("a_week", RELATIVE_188), ("a_day", RELATIVE_189), ("a_hour", RELATIVE_190), ("a_minute", RELATIVE_191), ("a_second", RELATIVE_192), ("a_millisecond", RELATIVE_193), ("a_microsecond", RELATIVE_194)], join: [", ", " et "], directions: [RelativeDirection::Pattern("il y a :time"), RelativeDirection::Pattern("dans :time"), RelativeDirection::Pattern(":time avant"), RelativeDirection::Pattern(":time après")], last_only: [false, false, false, false], special: ["à l'instant", "hier", "demain", "avant-hier", "après-demain"] };
 #[rustfmt::skip]
-static RELATIVE_494: &Table = &Table { patterns: &["há :number segundo", "há :number hora", "há :number horas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_10: &RelativeData = &RelativeData { units: &[("year", RELATIVE_195), ("month", RELATIVE_196), ("week", RELATIVE_197), ("day", RELATIVE_198), ("hour", RELATIVE_199), ("minute", RELATIVE_200), ("second", RELATIVE_201), ("y", RELATIVE_202), ("m", RELATIVE_203), ("w", RELATIVE_204), ("d", RELATIVE_205), ("h", RELATIVE_206), ("min", RELATIVE_207), ("s", RELATIVE_208), ("a_second", RELATIVE_209)], join: [", ", " ו -"], directions: [RelativeDirection::Pattern("לפני :time"), RelativeDirection::Pattern("בעוד :time מעכשיו"), RelativeDirection::Pattern("לפני :time"), RelativeDirection::Pattern("אחרי :time")], last_only: [false, false, false, false], special: ["עכשיו", "אתמול", "מחר", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_495: &Table = &Table { patterns: &["em :number segundo", "em :number hora", "em :number horas"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_11: &RelativeData = &RelativeData { units: &[("year", RELATIVE_210), ("month", RELATIVE_211), ("week", RELATIVE_212), ("day", RELATIVE_213), ("hour", RELATIVE_214), ("minute", RELATIVE_215), ("second", RELATIVE_216), ("y", RELATIVE_217), ("m", RELATIVE_218), ("w", RELATIVE_212), ("d", RELATIVE_219), ("h", RELATIVE_220), ("min", RELATIVE_221), ("s", RELATIVE_222)], join: [", ", " और "], directions: [RelativeDirection::Pattern(":time पहले"), RelativeDirection::Pattern(":time में"), RelativeDirection::Pattern(":time के पहले"), RelativeDirection::Pattern(":time के बाद")], last_only: [false, false, false, false], special: ["अब", "कल", "कल", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_496: &Table = &Table { patterns: &[":number segundo antes", ":number hora antes", ":number horas antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_12: &RelativeData = &RelativeData { units: &[("year", RELATIVE_223), ("month", RELATIVE_224), ("week", RELATIVE_225), ("day", RELATIVE_226), ("hour", RELATIVE_227), ("minute", RELATIVE_228), ("second", RELATIVE_229), ("y", RELATIVE_230), ("m", RELATIVE_231), ("w", RELATIVE_232), ("d", RELATIVE_233), ("h", RELATIVE_234), ("min", RELATIVE_235), ("s", RELATIVE_236), ("a_year", RELATIVE_237), ("a_month", RELATIVE_238), ("a_week", RELATIVE_239), ("a_day", RELATIVE_240), ("a_hour", RELATIVE_241), ("a_minute", RELATIVE_242), ("a_second", RELATIVE_243)], join: [", ", " dan "], directions: [RelativeDirection::Pattern(":time yang lalu"), RelativeDirection::Pattern(":time dari sekarang"), RelativeDirection::Pattern(":time sebelumnya"), RelativeDirection::Pattern(":time setelahnya")], last_only: [false, false, false, false], special: ["sekarang", "kemarin", "besok", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_497: &Table = &Table { patterns: &[":number segundo depois", ":number hora depois", ":number horas depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_13: &RelativeData = &RelativeData { units: &[("year", RELATIVE_244), ("month", RELATIVE_245), ("week", RELATIVE_246), ("day", RELATIVE_247), ("hour", RELATIVE_248), ("minute", RELATIVE_249), ("second", RELATIVE_250), ("millisecond", RELATIVE_251), ("microsecond", RELATIVE_252), ("y", RELATIVE_244), ("m", RELATIVE_245), ("w", RELATIVE_253), ("d", RELATIVE_254), ("h", RELATIVE_185), ("min", RELATIVE_17), ("s", RELATIVE_255), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_256), ("a_month", RELATIVE_257), ("a_week", RELATIVE_258), ("a_day", RELATIVE_259), ("a_hour", RELATIVE_260), ("a_minute", RELATIVE_261), ("a_second", RELATIVE_262), ("a_millisecond", RELATIVE_263), ("a_microsecond", RELATIVE_264)], join: [", ", " e "], directions: [RelativeDirection::Pattern(":time fa"), RelativeDirection::Callback("it"), RelativeDirection::Pattern(":time prima"), RelativeDirection::Pattern(":time dopo")], last_only: [false, false, false, false], special: ["proprio ora", "ieri", "domani", "l'altro ieri", "dopodomani"] };
 #[rustfmt::skip]
-static RELATIVE_498: &Table = &Table { patterns: &["há :number segundo", "há :number minuto", "há :number minutos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_14: &RelativeData = &RelativeData { units: &[("year", RELATIVE_265), ("month", RELATIVE_266), ("week", RELATIVE_267), ("day", RELATIVE_268), ("hour", RELATIVE_269), ("minute", RELATIVE_270), ("second", RELATIVE_271), ("y", RELATIVE_265), ("m", RELATIVE_266), ("w", RELATIVE_267), ("d", RELATIVE_268), ("h", RELATIVE_269), ("min", RELATIVE_270), ("s", RELATIVE_271), ("a_second", RELATIVE_272)], join: ["、", "、"], directions: [RelativeDirection::Pattern(":time前"), RelativeDirection::Pattern(":time後"), RelativeDirection::Pattern(":time前"), RelativeDirection::Pattern(":time後")], last_only: [false, false, false, false], special: ["今", "昨日", "明日", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_499: &Table = &Table { patterns: &["em :number segundo", "em :number minuto", "em :number minutos"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_15: &RelativeData = &RelativeData { units: &[("year", RELATIVE_273), ("month", RELATIVE_274), ("week", RELATIVE_275), ("day", RELATIVE_276), ("hour", RELATIVE_277), ("minute", RELATIVE_278), ("second", RELATIVE_279), ("y", RELATIVE_273), ("m", RELATIVE_274), ("w", RELATIVE_280), ("d", RELATIVE_276), ("h", RELATIVE_277), ("min", RELATIVE_278), ("s", RELATIVE_279), ("a_year", RELATIVE_281), ("a_month", RELATIVE_282), ("a_week", RELATIVE_283), ("a_day", RELATIVE_284), ("a_hour", RELATIVE_285), ("a_minute", RELATIVE_286), ("a_second", RELATIVE_287)], join: [" ", " "], directions: [RelativeDirection::Pattern(":time 전"), RelativeDirection::Pattern(":time 후"), RelativeDirection::Pattern(":time 전"), RelativeDirection::Pattern(":time 후")], last_only: [false, false, false, false], special: ["지금", "어제", "내일", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_500: &Table = &Table { patterns: &[":number segundo antes", ":number minuto antes", ":number minutos antes"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_16: &RelativeData = &RelativeData { units: &[("year", RELATIVE_35), ("month", RELATIVE_36), ("week", RELATIVE_288), ("day", RELATIVE_289), ("hour", RELATIVE_39), ("minute", RELATIVE_290), ("second", RELATIVE_41), ("y", RELATIVE_35), ("m", RELATIVE_291), ("w", RELATIVE_43), ("d", RELATIVE_44), ("h", RELATIVE_163), ("min", RELATIVE_164), ("s", RELATIVE_292), ("a_year", RELATIVE_293), ("a_month", RELATIVE_48), ("a_week", RELATIVE_294), ("a_day", RELATIVE_295), ("a_hour", RELATIVE_50), ("a_minute", RELATIVE_296), ("a_second", RELATIVE_297)], join: [", ", " og "], directions: [RelativeDirection::Pattern(":time siden"), RelativeDirection::Pattern("om :time"), RelativeDirection::Pattern(":time før"), RelativeDirection::Pattern(":time etter")], last_only: [false, false, false, false], special: ["akkurat nå", "i går", "i morgen", "i forgårs", "i overmorgen"] };
 #[rustfmt::skip]
-static RELATIVE_501: &Table = &Table { patterns: &[":number segundo depois", ":number minuto depois", ":number minutos depois"], indices: &[0, 1, 2], cycle: 1 };
+static RELATIVES_17: &RelativeData = &RelativeData { units: &[("year", RELATIVE_298), ("month", RELATIVE_299), ("week", RELATIVE_300), ("day", RELATIVE_301), ("hour", RELATIVE_302), ("minute", RELATIVE_303), ("second", RELATIVE_304), ("y", RELATIVE_234), ("m", RELATIVE_305), ("w", RELATIVE_119), ("d", RELATIVE_120), ("h", RELATIVE_306), ("min", RELATIVE_307), ("s", RELATIVE_123), ("a_year", RELATIVE_308), ("a_month", RELATIVE_309), ("a_week", RELATIVE_310), ("a_day", RELATIVE_311), ("a_hour", RELATIVE_312), ("a_minute", RELATIVE_313), ("a_second", RELATIVE_314)], join: [", ", " en "], directions: [RelativeDirection::Pattern(":time geleden"), RelativeDirection::Pattern("over :time"), RelativeDirection::Pattern(":time eerder"), RelativeDirection::Pattern(":time later")], last_only: [false, false, false, false], special: ["nu", "gisteren", "morgen", "eergisteren", "overmorgen"] };
 #[rustfmt::skip]
-static RELATIVE_502: &Table = &Table { patterns: &["há :number segundo", "há :number segundos"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVES_18: &RelativeData = &RelativeData { units: &[("year", RELATIVE_315), ("month", RELATIVE_316), ("week", RELATIVE_317), ("day", RELATIVE_318), ("hour", RELATIVE_319), ("minute", RELATIVE_320), ("second", RELATIVE_321), ("y", RELATIVE_322), ("m", RELATIVE_323), ("w", RELATIVE_324), ("d", RELATIVE_325), ("h", RELATIVE_326), ("min", RELATIVE_164), ("s", RELATIVE_18), ("a_year", RELATIVE_327), ("a_month", RELATIVE_328), ("a_week", RELATIVE_329), ("a_day", RELATIVE_330), ("a_hour", RELATIVE_331), ("a_minute", RELATIVE_332), ("a_second", RELATIVE_333)], join: [", ", " i "], directions: [RelativeDirection::Pattern(":time temu"), RelativeDirection::Callback("pl"), RelativeDirection::Pattern(":time przed"), RelativeDirection::Pattern(":time po")], last_only: [false, false, false, false], special: ["teraz", "wczoraj", "jutro", "przedwczoraj", "pojutrze"] };
 #[rustfmt::skip]
-static RELATIVE_503: &Table = &Table { patterns: &["em :number segundo", "em :number segundos"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVES_19: &RelativeData = &RelativeData { units: &[("year", RELATIVE_334), ("month", RELATIVE_335), ("week", RELATIVE_135), ("day", RELATIVE_336), ("hour", RELATIVE_137), ("minute", RELATIVE_138), ("second", RELATIVE_139), ("millisecond", RELATIVE_337), ("microsecond", RELATIVE_338), ("y", RELATIVE_339), ("m", RELATIVE_122), ("w", RELATIVE_142), ("d", RELATIVE_120), ("h", RELATIVE_121), ("min", RELATIVE_307), ("s", RELATIVE_123), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_340), ("a_month", RELATIVE_341), ("a_week", RELATIVE_342), ("a_day", RELATIVE_343), ("a_hour", RELATIVE_344), ("a_minute", RELATIVE_345), ("a_second", RELATIVE_346), ("a_millisecond", RELATIVE_347), ("a_microsecond", RELATIVE_348)], join: [", ", " e "], directions: [RelativeDirection::Pattern("há :time"), RelativeDirection::Pattern("em :time"), RelativeDirection::Pattern(":time antes"), RelativeDirection::Pattern(":time depois")], last_only: [false, false, false, false], special: ["agora", "ontem", "amanhã", "anteontem", "depois de amanhã"] };
 #[rustfmt::skip]
-static RELATIVE_504: &Table = &Table { patterns: &[":number segundo antes", ":number segundos antes"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVES_20: &RelativeData = &RelativeData { units: &[("year", RELATIVE_349), ("month", RELATIVE_350), ("week", RELATIVE_351), ("day", RELATIVE_352), ("hour", RELATIVE_353), ("minute", RELATIVE_354), ("second", RELATIVE_355), ("millisecond", RELATIVE_356), ("microsecond", RELATIVE_357), ("y", RELATIVE_339), ("m", RELATIVE_122), ("w", RELATIVE_142), ("d", RELATIVE_120), ("h", RELATIVE_121), ("min", RELATIVE_307), ("s", RELATIVE_123), ("ms", RELATIVE_69), ("µs", RELATIVE_70), ("a_year", RELATIVE_358), ("a_month", RELATIVE_359), ("a_week", RELATIVE_360), ("a_day", RELATIVE_361), ("a_hour", RELATIVE_362), ("a_minute", RELATIVE_363), ("a_second", RELATIVE_364), ("a_millisecond", RELATIVE_365), ("a_microsecond", RELATIVE_366)], join: [", ", " e "], directions: [RelativeDirection::Pattern("há :time"), RelativeDirection::Pattern("em :time"), RelativeDirection::Pattern(":time antes"), RelativeDirection::Pattern(":time depois")], last_only: [false, false, false, false], special: ["agora", "ontem", "amanhã", "anteontem", "depois de amanhã"] };
 #[rustfmt::skip]
-static RELATIVE_505: &Table = &Table { patterns: &[":number segundo depois", ":number segundos depois"], indices: &[0, 0, 1], cycle: 1 };
+static RELATIVES_21: &RelativeData = &RelativeData { units: &[("year", RELATIVE_367), ("month", RELATIVE_368), ("week", RELATIVE_369), ("day", RELATIVE_370), ("hour", RELATIVE_371), ("minute", RELATIVE_372), ("second", RELATIVE_373), ("millisecond", RELATIVE_374), ("microsecond", RELATIVE_375), ("y", RELATIVE_376), ("m", RELATIVE_377), ("w", RELATIVE_378), ("d", RELATIVE_379), ("h", RELATIVE_380), ("min", RELATIVE_381), ("s", RELATIVE_382), ("ms", RELATIVE_383), ("a_year", RELATIVE_384), ("a_month", RELATIVE_385), ("a_week", RELATIVE_386), ("a_day", RELATIVE_387), ("a_hour", RELATIVE_388), ("a_minute", RELATIVE_389), ("a_second", RELATIVE_390), ("a_millisecond", RELATIVE_391), ("a_microsecond", RELATIVE_392)], join: [", ", " и "], directions: [RelativeDirection::Callback("ru"), RelativeDirection::Callback("ru"), RelativeDirection::Callback("ru"), RelativeDirection::Callback("ru")], last_only: [false, false, false, false], special: ["только что", "вчера", "завтра", "позавчера", "послезавтра"] };
 #[rustfmt::skip]
-static RELATIVE_506: &Table = &Table { patterns: &[":number секунд назад", ":number год назад", ":number года назад", ":number лет назад"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVES_22: &RelativeData = &RelativeData { units: &[("year", RELATIVE_35), ("month", RELATIVE_393), ("week", RELATIVE_394), ("day", RELATIVE_395), ("hour", RELATIVE_396), ("minute", RELATIVE_397), ("second", RELATIVE_41), ("y", RELATIVE_35), ("m", RELATIVE_398), ("w", RELATIVE_159), ("d", RELATIVE_399), ("h", RELATIVE_400), ("min", RELATIVE_164), ("s", RELATIVE_165), ("a_year", RELATIVE_293), ("a_month", RELATIVE_401), ("a_week", RELATIVE_402), ("a_day", RELATIVE_403), ("a_hour", RELATIVE_404), ("a_minute", RELATIVE_405), ("a_second", RELATIVE_406)], join: [", ", " och "], directions: [RelativeDirection::Pattern("för :time sedan"), RelativeDirection::Pattern("om :time"), RelativeDirection::Pattern(":time före"), RelativeDirection::Pattern(":time efter")], last_only: [false, false, false, false], special: ["nu", "i går", "i morgon", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_507: &Table = &Table { patterns: &["через :number секунд", "через :number год", "через :number года", "через :number лет"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVES_23: &RelativeData = &RelativeData { units: &[("year", RELATIVE_407), ("month", RELATIVE_408), ("week", RELATIVE_409), ("day", RELATIVE_410), ("hour", RELATIVE_411), ("minute", RELATIVE_412), ("second", RELATIVE_413), ("y", RELATIVE_407), ("m", RELATIVE_408), ("w", RELATIVE_409), ("d", RELATIVE_410), ("h", RELATIVE_411), ("min", RELATIVE_412), ("s", RELATIVE_413), ("a_second", RELATIVE_414)], join: [", ", " และ "], directions: [RelativeDirection::Pattern(":timeที่แล้ว"), RelativeDirection::Pattern("อีก :time"), RelativeDirection::Pattern(":timeก่อน"), RelativeDirection::Pattern(":timeหลังจากนี้")], last_only: [false, false, false, false], special: ["ขณะนี้", "เมื่อวาน", "พรุ่งนี้", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_508: &Table = &Table { patterns: &[":number секунд до", ":number год до", ":number года до", ":number лет до"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVES_24: &RelativeData = &RelativeData { units: &[("year", RELATIVE_415), ("month", RELATIVE_416), ("week", RELATIVE_417), ("day", RELATIVE_418), ("hour", RELATIVE_419), ("minute", RELATIVE_420), ("second", RELATIVE_421), ("y", RELATIVE_422), ("m", RELATIVE_423), ("w", RELATIVE_121), ("d", RELATIVE_424), ("h", RELATIVE_425), ("min", RELATIVE_426), ("s", RELATIVE_427), ("a_year", RELATIVE_428), ("a_month", RELATIVE_429), ("a_week", RELATIVE_430), ("a_day", RELATIVE_431), ("a_hour", RELATIVE_432), ("a_minute", RELATIVE_433), ("a_second", RELATIVE_434)], join: [", ", " ve "], directions: [RelativeDirection::Pattern(":time önce"), RelativeDirection::Pattern(":time sonra"), RelativeDirection::Pattern(":time önce"), RelativeDirection::Pattern(":time sonra")], last_only: [false, false, false, false], special: ["şimdi", "dün", "yarın", "evvelsi gün", "öbür gün"] };
 #[rustfmt::skip]
-static RELATIVE_509: &Table = &Table { patterns: &[":number секунд после", ":number год после", ":number года после", ":number лет после"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
+static RELATIVES_25: &RelativeData = &RelativeData { units: &[("year", RELATIVE_435), ("month", RELATIVE_436), ("week", RELATIVE_437), ("day", RELATIVE_438), ("hour", RELATIVE_439), ("minute", RELATIVE_440), ("second", RELATIVE_441), ("y", RELATIVE_442), ("m", RELATIVE_443), ("w", RELATIVE_444), ("d", RELATIVE_445), ("h", RELATIVE_446), ("min", RELATIVE_447), ("s", RELATIVE_448), ("a_year", RELATIVE_449), ("a_month", RELATIVE_450), ("a_week", RELATIVE_451), ("a_day", RELATIVE_452), ("a_hour", RELATIVE_453), ("a_minute", RELATIVE_454), ("a_second", RELATIVE_455), ("hour_ago", RELATIVE_456), ("minute_ago", RELATIVE_457), ("second_ago", RELATIVE_458), ("a_hour_ago", RELATIVE_459), ("a_minute_ago", RELATIVE_460), ("a_second_ago", RELATIVE_461), ("hour_from_now", RELATIVE_456), ("minute_from_now", RELATIVE_457), ("second_from_now", RELATIVE_458), ("a_hour_from_now", RELATIVE_459), ("a_minute_from_now", RELATIVE_460), ("a_second_from_now", RELATIVE_461), ("hour_before", RELATIVE_456), ("minute_before", RELATIVE_457), ("second_before", RELATIVE_458), ("a_hour_before", RELATIVE_459), ("a_minute_before", RELATIVE_460), ("a_second_before", RELATIVE_461), ("hour_after", RELATIVE_456), ("minute_after", RELATIVE_457), ("second_after", RELATIVE_458), ("a_hour_after", RELATIVE_459), ("a_minute_after", RELATIVE_460), ("a_second_after", RELATIVE_461)], join: [", ", " i "], directions: [RelativeDirection::Pattern(":time тому"), RelativeDirection::Pattern("за :time"), RelativeDirection::Pattern(":time до"), RelativeDirection::Pattern(":time після")], last_only: [false, false, false, false], special: ["щойно", "вчора", "завтра", "позавчора", "післязавтра"] };
 #[rustfmt::skip]
-static RELATIVE_510: &Table = &Table { patterns: &[":number секунд назад", ":number месяц назад", ":number месяца назад", ":number месяцев назад"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
+static RELATIVES_26: &RelativeData = &RelativeData { units: &[("year", RELATIVE_462), ("month", RELATIVE_463), ("week", RELATIVE_464), ("day", RELATIVE_465), ("hour", RELATIVE_466), ("minute", RELATIVE_467), ("second", RELATIVE_468), ("y", RELATIVE_462), ("m", RELATIVE_463), ("w", RELATIVE_464), ("d", RELATIVE_465), ("h", RELATIVE_466), ("min", RELATIVE_467), ("s", RELATIVE_468), ("a_year", RELATIVE_469), ("a_month", RELATIVE_470), ("a_week", RELATIVE_471), ("a_day", RELATIVE_472), ("a_hour", RELATIVE_473), ("a_minute", RELATIVE_474), ("a_second", RELATIVE_475)], join: [", ", " và "], directions: [RelativeDirection::Pattern(":time trước"), RelativeDirection::Pattern(":time tới"), RelativeDirection::Pattern(":time trước"), RelativeDirection::Pattern(":time sau")], last_only: [false, false, false, false], special: ["bây giờ", "Hôm qua", "Ngày mai", "", ""] };
 #[rustfmt::skip]
-static RELATIVE_511: &Table = &Table { patterns: &["через :number секунд", "через :number месяц", "через :number месяца", "через :number месяцев"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_512: &Table = &Table { patterns: &[":number секунд до", ":number месяц до", ":number месяца до", ":number месяцев до"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_513: &Table = &Table { patterns: &[":number секунд после", ":number месяц после", ":number месяца после", ":number месяцев после"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_514: &Table = &Table { patterns: &[":number секунд назад", ":number неделю назад", ":number недели назад", ":number недель назад"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_515: &Table = &Table { patterns: &["через :number секунд", "через :number неделю", "через :number недели", "через :number недель"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_516: &Table = &Table { patterns: &[":number секунд до", ":number неделю до", ":number недели до", ":number недель до"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_517: &Table = &Table { patterns: &[":number секунд после", ":number неделю после", ":number недели после", ":number недель после"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_518: &Table = &Table { patterns: &[":number секунд назад", ":number день назад", ":number дня назад", ":number дней назад", "1 неделю назад"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_519: &Table = &Table { patterns: &["через :number секунд", "через :number день", "через :number дня", "через :number дней", "через 1 неделю"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_520: &Table = &Table { patterns: &[":number секунд до", ":number день до", ":number дня до", ":number дней до", "1 неделю до"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_521: &Table = &Table { patterns: &[":number секунд после", ":number день после", ":number дня после", ":number дней после", "1 неделю после"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_522: &Table = &Table { patterns: &[":number секунд назад", ":number час назад", ":number часа назад", ":number часов назад"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_523: &Table = &Table { patterns: &["через :number секунд", "через :number час", "через :number часа", "через :number часов"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_524: &Table = &Table { patterns: &[":number секунд до", ":number час до", ":number часа до", ":number часов до"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_525: &Table = &Table { patterns: &[":number секунд после", ":number час после", ":number часа после", ":number часов после"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_526: &Table = &Table { patterns: &[":number секунд назад", ":number минуту назад", ":number минуты назад", ":number минут назад"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_527: &Table = &Table { patterns: &["через :number секунд", "через :number минуту", "через :number минуты", "через :number минут"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_528: &Table = &Table { patterns: &[":number секунд до", ":number минуту до", ":number минуты до", ":number минут до"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_529: &Table = &Table { patterns: &[":number секунд после", ":number минуту после", ":number минуты после", ":number минут после"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_530: &Table = &Table { patterns: &[":number секунд назад", ":number секунду назад", ":number секунды назад"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_531: &Table = &Table { patterns: &["через :number секунд", "через :number секунду", "через :number секунды"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_532: &Table = &Table { patterns: &[":number секунд до", ":number секунду до", ":number секунды до"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_533: &Table = &Table { patterns: &[":number секунд после", ":number секунду после", ":number секунды после"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_534: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number år sedan"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_535: &Table = &Table { patterns: &[":number sekunder före", ":number år före"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_536: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number månad sedan", "för :number månader sedan"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_537: &Table = &Table { patterns: &["om :number sekunder", "om :number månad", "om :number månader"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_538: &Table = &Table { patterns: &[":number sekunder före", ":number månad före", ":number månader före"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_539: &Table = &Table { patterns: &[":number sekunder efter", ":number månad efter", ":number månader efter"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_540: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number vecka sedan", "för :number veckor sedan"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_541: &Table = &Table { patterns: &["om :number sekunder", "om :number vecka", "om :number veckor"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_542: &Table = &Table { patterns: &[":number sekunder före", ":number vecka före", ":number veckor före"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_543: &Table = &Table { patterns: &[":number sekunder efter", ":number vecka efter", ":number veckor efter"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_544: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number dag sedan", "för :number dagar sedan", "för 1 vecka sedan"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_545: &Table = &Table { patterns: &["om :number sekunder", "om :number dag", "om :number dagar", "om 1 vecka"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_546: &Table = &Table { patterns: &[":number sekunder före", ":number dag före", ":number dagar före", "1 vecka före"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_547: &Table = &Table { patterns: &[":number sekunder efter", ":number dag efter", ":number dagar efter", "1 vecka efter"], indices: &[0, 1, 2, 2, 2, 2, 2, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_548: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number timme sedan", "för :number timmar sedan"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_549: &Table = &Table { patterns: &["om :number sekunder", "om :number timme", "om :number timmar"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_550: &Table = &Table { patterns: &[":number sekunder före", ":number timme före", ":number timmar före"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_551: &Table = &Table { patterns: &[":number sekunder efter", ":number timme efter", ":number timmar efter"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_552: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number minut sedan", "för :number minuter sedan"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_553: &Table = &Table { patterns: &["om :number sekunder", "om :number minut", "om :number minuter"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_554: &Table = &Table { patterns: &[":number sekunder före", ":number minut före", ":number minuter före"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_555: &Table = &Table { patterns: &[":number sekunder efter", ":number minut efter", ":number minuter efter"], indices: &[0, 1, 2], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_556: &Table = &Table { patterns: &["för :number sekunder sedan", "för :number sekund sedan"], indices: &[0, 1, 0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_557: &Table = &Table { patterns: &[":number sekunder före", ":number sekund före"], indices: &[0, 1, 0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_558: &Table = &Table { patterns: &[":number วินาทีที่แล้ว", ":number ปีที่แล้ว"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_559: &Table = &Table { patterns: &["อีก :number วินาที", "อีก :number ปี"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_560: &Table = &Table { patterns: &[":number วินาทีก่อน", ":number ปีก่อน"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_561: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้", ":number ปีหลังจากนี้"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_562: &Table = &Table { patterns: &[":number วินาทีที่แล้ว", ":number เดือนที่แล้ว"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_563: &Table = &Table { patterns: &["อีก :number วินาที", "อีก :number เดือน"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_564: &Table = &Table { patterns: &[":number วินาทีก่อน", ":number เดือนก่อน"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_565: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้", ":number เดือนหลังจากนี้"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_566: &Table = &Table { patterns: &[":number วินาทีที่แล้ว", ":number สัปดาห์ที่แล้ว"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_567: &Table = &Table { patterns: &["อีก :number วินาที", "อีก :number สัปดาห์"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_568: &Table = &Table { patterns: &[":number วินาทีก่อน", ":number สัปดาห์ก่อน"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_569: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้", ":number สัปดาห์หลังจากนี้"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_570: &Table = &Table { patterns: &[":number วินาทีที่แล้ว", ":number วันที่แล้ว", "1 สัปดาห์ที่แล้ว"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_571: &Table = &Table { patterns: &["อีก :number วินาที", "อีก :number วัน", "อีก 1 สัปดาห์"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_572: &Table = &Table { patterns: &[":number วินาทีก่อน", ":number วันก่อน", "1 สัปดาห์ก่อน"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_573: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้", ":number วันหลังจากนี้", "1 สัปดาห์หลังจากนี้"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_574: &Table = &Table { patterns: &[":number วินาทีที่แล้ว", ":number ชั่วโมงที่แล้ว"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_575: &Table = &Table { patterns: &["อีก :number วินาที", "อีก :number ชั่วโมง"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_576: &Table = &Table { patterns: &[":number วินาทีก่อน", ":number ชั่วโมงก่อน"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_577: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้", ":number ชั่วโมงหลังจากนี้"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_578: &Table = &Table { patterns: &[":number วินาทีที่แล้ว", ":number นาทีที่แล้ว"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_579: &Table = &Table { patterns: &["อีก :number วินาที", "อีก :number นาที"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_580: &Table = &Table { patterns: &[":number วินาทีก่อน", ":number นาทีก่อน"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_581: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้", ":number นาทีหลังจากนี้"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_582: &Table = &Table { patterns: &[":number วินาทีที่แล้ว"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_583: &Table = &Table { patterns: &["อีก :number วินาที"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_584: &Table = &Table { patterns: &[":number วินาทีก่อน"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_585: &Table = &Table { patterns: &[":number วินาทีหลังจากนี้"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_586: &Table = &Table { patterns: &[":number saniye önce", ":number yıl önce"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_587: &Table = &Table { patterns: &[":number saniye sonra", ":number yıl sonra"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_588: &Table = &Table { patterns: &[":number saniye önce", ":number ay önce"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_589: &Table = &Table { patterns: &[":number saniye sonra", ":number ay sonra"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_590: &Table = &Table { patterns: &[":number saniye önce", ":number hafta önce"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_591: &Table = &Table { patterns: &[":number saniye sonra", ":number hafta sonra"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_592: &Table = &Table { patterns: &[":number saniye önce", ":number gün önce", "1 hafta önce"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_593: &Table = &Table { patterns: &[":number saniye sonra", ":number gün sonra", "1 hafta sonra"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_594: &Table = &Table { patterns: &[":number saniye önce", ":number saat önce"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_595: &Table = &Table { patterns: &[":number saniye sonra", ":number saat sonra"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_596: &Table = &Table { patterns: &[":number saniye önce", ":number dakika önce"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_597: &Table = &Table { patterns: &[":number saniye sonra", ":number dakika sonra"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_598: &Table = &Table { patterns: &[":number saniye önce"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_599: &Table = &Table { patterns: &[":number saniye sonra"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_600: &Table = &Table { patterns: &[":number секунд тому", ":number рік тому", ":number роки тому", ":number років тому"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
-#[rustfmt::skip]
-static RELATIVE_601: &Table = &Table { patterns: &["за :number секунд", "за :number рік", "за :number роки", "за :number років"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
-#[rustfmt::skip]
-static RELATIVE_602: &Table = &Table { patterns: &[":number секунд до", ":number рік до", ":number роки до", ":number років до"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
-#[rustfmt::skip]
-static RELATIVE_603: &Table = &Table { patterns: &[":number секунд після", ":number рік після", ":number роки після", ":number років після"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3], cycle: 100 };
-#[rustfmt::skip]
-static RELATIVE_604: &Table = &Table { patterns: &[":number секунд тому", ":number місяць тому", ":number місяці тому", ":number місяців тому"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_605: &Table = &Table { patterns: &["за :number секунд", "за :number місяць", "за :number місяці", "за :number місяців"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_606: &Table = &Table { patterns: &[":number секунд до", ":number місяць до", ":number місяці до", ":number місяців до"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_607: &Table = &Table { patterns: &[":number секунд після", ":number місяць після", ":number місяці після", ":number місяців після"], indices: &[0, 1, 2, 2, 2, 3], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_608: &Table = &Table { patterns: &[":number секунд тому", ":number тиждень тому", ":number тижні тому", ":number тижнів тому"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_609: &Table = &Table { patterns: &["за :number секунд", "за :number тиждень", "за :number тижні", "за :number тижнів"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_610: &Table = &Table { patterns: &[":number секунд до", ":number тиждень до", ":number тижні до", ":number тижнів до"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_611: &Table = &Table { patterns: &[":number секунд після", ":number тиждень після", ":number тижні після", ":number тижнів після"], indices: &[0, 1, 2, 2, 2, 3, 3], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_612: &Table = &Table { patterns: &[":number секунд тому", ":number день тому", ":number дні тому", ":number днів тому", "1 тиждень тому"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_613: &Table = &Table { patterns: &["за :number секунд", "за :number день", "за :number дні", "за :number днів", "за 1 тиждень"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_614: &Table = &Table { patterns: &[":number секунд до", ":number день до", ":number дні до", ":number днів до", "1 тиждень до"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_615: &Table = &Table { patterns: &[":number секунд після", ":number день після", ":number дні після", ":number днів після", "1 тиждень після"], indices: &[0, 1, 2, 2, 2, 3, 3, 4], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_616: &Table = &Table { patterns: &[":number секунд тому", ":number годину тому", ":number години тому", ":number годин тому"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_617: &Table = &Table { patterns: &["за :number секунд", "за :number годину", "за :number години", "за :number годин"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_618: &Table = &Table { patterns: &[":number секунд до", ":number годину до", ":number години до", ":number годин до"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_619: &Table = &Table { patterns: &[":number секунд після", ":number годину після", ":number години після", ":number годин після"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_620: &Table = &Table { patterns: &[":number секунд тому", ":number хвилину тому", ":number хвилини тому", ":number хвилин тому"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_621: &Table = &Table { patterns: &["за :number секунд", "за :number хвилину", "за :number хвилини", "за :number хвилин"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_622: &Table = &Table { patterns: &[":number секунд до", ":number хвилину до", ":number хвилини до", ":number хвилин до"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_623: &Table = &Table { patterns: &[":number секунд після", ":number хвилину після", ":number хвилини після", ":number хвилин після"], indices: &[0, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_624: &Table = &Table { patterns: &[":number секунд тому", ":number секунду тому", ":number секунди тому"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_625: &Table = &Table { patterns: &["за :number секунд", "за :number секунду", "за :number секунди"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_626: &Table = &Table { patterns: &[":number секунд до", ":number секунду до", ":number секунди до"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_627: &Table = &Table { patterns: &[":number секунд після", ":number секунду після", ":number секунди після"], indices: &[0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2], cycle: 10 };
-#[rustfmt::skip]
-static RELATIVE_628: &Table = &Table { patterns: &[":number giây trước", ":number năm trước"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_629: &Table = &Table { patterns: &[":number giây tới", ":number năm tới"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_630: &Table = &Table { patterns: &[":number giây sau", ":number năm sau"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_631: &Table = &Table { patterns: &[":number giây trước", ":number tháng trước"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_632: &Table = &Table { patterns: &[":number giây tới", ":number tháng tới"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_633: &Table = &Table { patterns: &[":number giây sau", ":number tháng sau"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_634: &Table = &Table { patterns: &[":number giây trước", ":number tuần trước"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_635: &Table = &Table { patterns: &[":number giây tới", ":number tuần tới"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_636: &Table = &Table { patterns: &[":number giây sau", ":number tuần sau"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_637: &Table = &Table { patterns: &[":number giây trước", ":number ngày trước", "1 tuần trước"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_638: &Table = &Table { patterns: &[":number giây tới", ":number ngày tới", "1 tuần tới"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_639: &Table = &Table { patterns: &[":number giây sau", ":number ngày sau", "1 tuần sau"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_640: &Table = &Table { patterns: &[":number giây trước", ":number giờ trước"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_641: &Table = &Table { patterns: &[":number giây tới", ":number giờ tới"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_642: &Table = &Table { patterns: &[":number giây sau", ":number giờ sau"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_643: &Table = &Table { patterns: &[":number giây trước", ":number phút trước"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_644: &Table = &Table { patterns: &[":number giây tới", ":number phút tới"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_645: &Table = &Table { patterns: &[":number giây sau", ":number phút sau"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_646: &Table = &Table { patterns: &[":number giây trước"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_647: &Table = &Table { patterns: &[":number giây tới"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_648: &Table = &Table { patterns: &[":number giây sau"], indices: &[0], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_649: &Table = &Table { patterns: &[":number秒后", ":number年后"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_650: &Table = &Table { patterns: &[":number秒前", ":number个月前"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_651: &Table = &Table { patterns: &[":number秒后", ":number个月后"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_652: &Table = &Table { patterns: &[":number秒前", ":number周前"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_653: &Table = &Table { patterns: &[":number秒后", ":number周后"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_654: &Table = &Table { patterns: &[":number秒前", ":number天前", "1周前"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_655: &Table = &Table { patterns: &[":number秒后", ":number天后", "1周后"], indices: &[0, 1, 1, 1, 1, 1, 1, 2], cycle: 0 };
-#[rustfmt::skip]
-static RELATIVE_656: &Table = &Table { patterns: &[":number秒前", ":number小时前"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_657: &Table = &Table { patterns: &[":number秒后", ":number小时后"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_658: &Table = &Table { patterns: &[":number秒前", ":number分钟前"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_659: &Table = &Table { patterns: &[":number秒后", ":number分钟后"], indices: &[0, 1], cycle: 1 };
-#[rustfmt::skip]
-static RELATIVE_660: &Table = &Table { patterns: &[":number秒后"], indices: &[0], cycle: 1 };
+static RELATIVES_27: &RelativeData = &RelativeData { units: &[("year", RELATIVE_476), ("month", RELATIVE_477), ("week", RELATIVE_478), ("day", RELATIVE_479), ("hour", RELATIVE_480), ("minute", RELATIVE_481), ("second", RELATIVE_482), ("y", RELATIVE_476), ("m", RELATIVE_477), ("w", RELATIVE_478), ("d", RELATIVE_479), ("h", RELATIVE_480), ("min", RELATIVE_481), ("s", RELATIVE_482), ("a_second", RELATIVE_483)], join: ["", ""], directions: [RelativeDirection::Pattern(":time前"), RelativeDirection::Pattern(":time后"), RelativeDirection::Pattern(":time前"), RelativeDirection::Pattern(":time后")], last_only: [false, false, false, false], special: ["现在", "昨天", "明天", "", ""] };
 #[rustfmt::skip]
 static FORMATS_0: &[&str; 10] = &["HH:mm", "HH:mm:ss", "D/M/YYYY", "D MMMM YYYY", "D MMMM YYYY HH:mm", "dddd D MMMM YYYY HH:mm", "D/M/YYYY", "D MMM YYYY", "D MMM YYYY HH:mm", "ddd D MMM YYYY HH:mm"];
 #[rustfmt::skip]
@@ -1666,62 +1370,6 @@ static ORDINALS_11: &[&Table; 6] = &[ORDINAL_0, ORDINAL_24, ORDINAL_25, ORDINAL_
 static ORDINALS_12: &[&Table; 6] = &[ORDINAL_17, ORDINAL_18, ORDINAL_18, ORDINAL_18, ORDINAL_18, ORDINAL_0];
 #[rustfmt::skip]
 static ORDINALS_13: &[&Table; 6] = &[ORDINAL_11, ORDINAL_11, ORDINAL_27, ORDINAL_28, ORDINAL_28, ORDINAL_0];
-#[rustfmt::skip]
-static RELATIVES_0: &[[&Table; 7]; 4] = &[[RELATIVE_0, RELATIVE_4, RELATIVE_8, RELATIVE_12, RELATIVE_16, RELATIVE_20, RELATIVE_24], [RELATIVE_1, RELATIVE_5, RELATIVE_9, RELATIVE_13, RELATIVE_17, RELATIVE_21, RELATIVE_25], [RELATIVE_2, RELATIVE_6, RELATIVE_10, RELATIVE_14, RELATIVE_18, RELATIVE_22, RELATIVE_26], [RELATIVE_3, RELATIVE_7, RELATIVE_11, RELATIVE_15, RELATIVE_19, RELATIVE_23, RELATIVE_27]];
-#[rustfmt::skip]
-static RELATIVES_1: &[[&Table; 7]; 4] = &[[RELATIVE_28, RELATIVE_30, RELATIVE_32, RELATIVE_34, RELATIVE_36, RELATIVE_38, RELATIVE_40], [RELATIVE_29, RELATIVE_31, RELATIVE_33, RELATIVE_35, RELATIVE_37, RELATIVE_39, RELATIVE_41], [RELATIVE_28, RELATIVE_30, RELATIVE_32, RELATIVE_34, RELATIVE_36, RELATIVE_38, RELATIVE_40], [RELATIVE_29, RELATIVE_31, RELATIVE_33, RELATIVE_35, RELATIVE_37, RELATIVE_39, RELATIVE_41]];
-#[rustfmt::skip]
-static RELATIVES_2: &[[&Table; 7]; 4] = &[[RELATIVE_42, RELATIVE_46, RELATIVE_50, RELATIVE_54, RELATIVE_58, RELATIVE_62, RELATIVE_66], [RELATIVE_43, RELATIVE_47, RELATIVE_51, RELATIVE_55, RELATIVE_59, RELATIVE_63, RELATIVE_67], [RELATIVE_44, RELATIVE_48, RELATIVE_52, RELATIVE_56, RELATIVE_60, RELATIVE_64, RELATIVE_68], [RELATIVE_45, RELATIVE_49, RELATIVE_53, RELATIVE_57, RELATIVE_61, RELATIVE_65, RELATIVE_69]];
-#[rustfmt::skip]
-static RELATIVES_3: &[[&Table; 7]; 4] = &[[RELATIVE_70, RELATIVE_74, RELATIVE_78, RELATIVE_82, RELATIVE_86, RELATIVE_90, RELATIVE_94], [RELATIVE_71, RELATIVE_75, RELATIVE_79, RELATIVE_83, RELATIVE_87, RELATIVE_91, RELATIVE_95], [RELATIVE_72, RELATIVE_76, RELATIVE_80, RELATIVE_84, RELATIVE_88, RELATIVE_92, RELATIVE_96], [RELATIVE_73, RELATIVE_77, RELATIVE_81, RELATIVE_85, RELATIVE_89, RELATIVE_93, RELATIVE_97]];
-#[rustfmt::skip]
-static RELATIVES_4: &[[&Table; 7]; 4] = &[[RELATIVE_98, RELATIVE_102, RELATIVE_106, RELATIVE_110, RELATIVE_114, RELATIVE_118, RELATIVE_122], [RELATIVE_99, RELATIVE_103, RELATIVE_107, RELATIVE_111, RELATIVE_115, RELATIVE_119, RELATIVE_123], [RELATIVE_100, RELATIVE_104, RELATIVE_108, RELATIVE_112, RELATIVE_116, RELATIVE_120, RELATIVE_124], [RELATIVE_101, RELATIVE_105, RELATIVE_109, RELATIVE_113, RELATIVE_117, RELATIVE_121, RELATIVE_125]];
-#[rustfmt::skip]
-static RELATIVES_5: &[[&Table; 7]; 4] = &[[RELATIVE_126, RELATIVE_130, RELATIVE_134, RELATIVE_138, RELATIVE_142, RELATIVE_146, RELATIVE_150], [RELATIVE_127, RELATIVE_131, RELATIVE_135, RELATIVE_139, RELATIVE_143, RELATIVE_147, RELATIVE_151], [RELATIVE_128, RELATIVE_132, RELATIVE_136, RELATIVE_140, RELATIVE_144, RELATIVE_148, RELATIVE_152], [RELATIVE_129, RELATIVE_133, RELATIVE_137, RELATIVE_141, RELATIVE_145, RELATIVE_149, RELATIVE_153]];
-#[rustfmt::skip]
-static RELATIVES_6: &[[&Table; 7]; 4] = &[[RELATIVE_126, RELATIVE_130, RELATIVE_134, RELATIVE_138, RELATIVE_142, RELATIVE_146, RELATIVE_150], [RELATIVE_154, RELATIVE_155, RELATIVE_156, RELATIVE_157, RELATIVE_158, RELATIVE_159, RELATIVE_160], [RELATIVE_128, RELATIVE_132, RELATIVE_136, RELATIVE_140, RELATIVE_144, RELATIVE_148, RELATIVE_152], [RELATIVE_129, RELATIVE_133, RELATIVE_137, RELATIVE_141, RELATIVE_145, RELATIVE_149, RELATIVE_153]];
-#[rustfmt::skip]
-static RELATIVES_7: &[[&Table; 7]; 4] = &[[RELATIVE_161, RELATIVE_165, RELATIVE_169, RELATIVE_173, RELATIVE_177, RELATIVE_181, RELATIVE_185], [RELATIVE_162, RELATIVE_166, RELATIVE_170, RELATIVE_174, RELATIVE_178, RELATIVE_182, RELATIVE_186], [RELATIVE_163, RELATIVE_167, RELATIVE_171, RELATIVE_175, RELATIVE_179, RELATIVE_183, RELATIVE_187], [RELATIVE_164, RELATIVE_168, RELATIVE_172, RELATIVE_176, RELATIVE_180, RELATIVE_184, RELATIVE_188]];
-#[rustfmt::skip]
-static RELATIVES_8: &[[&Table; 7]; 4] = &[[RELATIVE_189, RELATIVE_193, RELATIVE_197, RELATIVE_201, RELATIVE_205, RELATIVE_209, RELATIVE_213], [RELATIVE_190, RELATIVE_194, RELATIVE_198, RELATIVE_202, RELATIVE_206, RELATIVE_210, RELATIVE_214], [RELATIVE_191, RELATIVE_195, RELATIVE_199, RELATIVE_203, RELATIVE_207, RELATIVE_211, RELATIVE_215], [RELATIVE_192, RELATIVE_196, RELATIVE_200, RELATIVE_204, RELATIVE_208, RELATIVE_212, RELATIVE_216]];
-#[rustfmt::skip]
-static RELATIVES_9: &[[&Table; 7]; 4] = &[[RELATIVE_217, RELATIVE_221, RELATIVE_225, RELATIVE_229, RELATIVE_233, RELATIVE_237, RELATIVE_241], [RELATIVE_218, RELATIVE_222, RELATIVE_226, RELATIVE_230, RELATIVE_234, RELATIVE_238, RELATIVE_242], [RELATIVE_219, RELATIVE_223, RELATIVE_227, RELATIVE_231, RELATIVE_235, RELATIVE_239, RELATIVE_243], [RELATIVE_220, RELATIVE_224, RELATIVE_228, RELATIVE_232, RELATIVE_236, RELATIVE_240, RELATIVE_244]];
-#[rustfmt::skip]
-static RELATIVES_10: &[[&Table; 7]; 4] = &[[RELATIVE_245, RELATIVE_248, RELATIVE_251, RELATIVE_254, RELATIVE_257, RELATIVE_260, RELATIVE_263], [RELATIVE_246, RELATIVE_249, RELATIVE_252, RELATIVE_255, RELATIVE_258, RELATIVE_261, RELATIVE_264], [RELATIVE_245, RELATIVE_248, RELATIVE_251, RELATIVE_254, RELATIVE_257, RELATIVE_260, RELATIVE_263], [RELATIVE_247, RELATIVE_250, RELATIVE_253, RELATIVE_256, RELATIVE_259, RELATIVE_262, RELATIVE_265]];
-#[rustfmt::skip]
-static RELATIVES_11: &[[&Table; 7]; 4] = &[[RELATIVE_266, RELATIVE_270, RELATIVE_274, RELATIVE_278, RELATIVE_282, RELATIVE_286, RELATIVE_290], [RELATIVE_267, RELATIVE_271, RELATIVE_275, RELATIVE_279, RELATIVE_283, RELATIVE_287, RELATIVE_291], [RELATIVE_268, RELATIVE_272, RELATIVE_276, RELATIVE_280, RELATIVE_284, RELATIVE_288, RELATIVE_292], [RELATIVE_269, RELATIVE_273, RELATIVE_277, RELATIVE_281, RELATIVE_285, RELATIVE_289, RELATIVE_293]];
-#[rustfmt::skip]
-static RELATIVES_12: &[[&Table; 7]; 4] = &[[RELATIVE_294, RELATIVE_298, RELATIVE_302, RELATIVE_306, RELATIVE_310, RELATIVE_314, RELATIVE_318], [RELATIVE_295, RELATIVE_299, RELATIVE_303, RELATIVE_307, RELATIVE_311, RELATIVE_315, RELATIVE_319], [RELATIVE_296, RELATIVE_300, RELATIVE_304, RELATIVE_308, RELATIVE_312, RELATIVE_316, RELATIVE_320], [RELATIVE_297, RELATIVE_301, RELATIVE_305, RELATIVE_309, RELATIVE_313, RELATIVE_317, RELATIVE_321]];
-#[rustfmt::skip]
-static RELATIVES_13: &[[&Table; 7]; 4] = &[[RELATIVE_322, RELATIVE_326, RELATIVE_330, RELATIVE_334, RELATIVE_338, RELATIVE_342, RELATIVE_346], [RELATIVE_323, RELATIVE_327, RELATIVE_331, RELATIVE_335, RELATIVE_339, RELATIVE_343, RELATIVE_347], [RELATIVE_324, RELATIVE_328, RELATIVE_332, RELATIVE_336, RELATIVE_340, RELATIVE_344, RELATIVE_348], [RELATIVE_325, RELATIVE_329, RELATIVE_333, RELATIVE_337, RELATIVE_341, RELATIVE_345, RELATIVE_349]];
-#[rustfmt::skip]
-static RELATIVES_14: &[[&Table; 7]; 4] = &[[RELATIVE_350, RELATIVE_352, RELATIVE_354, RELATIVE_356, RELATIVE_358, RELATIVE_360, RELATIVE_362], [RELATIVE_351, RELATIVE_353, RELATIVE_355, RELATIVE_357, RELATIVE_359, RELATIVE_361, RELATIVE_363], [RELATIVE_350, RELATIVE_352, RELATIVE_354, RELATIVE_356, RELATIVE_358, RELATIVE_360, RELATIVE_362], [RELATIVE_351, RELATIVE_353, RELATIVE_355, RELATIVE_357, RELATIVE_359, RELATIVE_361, RELATIVE_363]];
-#[rustfmt::skip]
-static RELATIVES_15: &[[&Table; 7]; 4] = &[[RELATIVE_364, RELATIVE_366, RELATIVE_368, RELATIVE_370, RELATIVE_372, RELATIVE_374, RELATIVE_376], [RELATIVE_365, RELATIVE_367, RELATIVE_369, RELATIVE_371, RELATIVE_373, RELATIVE_375, RELATIVE_377], [RELATIVE_364, RELATIVE_366, RELATIVE_368, RELATIVE_370, RELATIVE_372, RELATIVE_374, RELATIVE_376], [RELATIVE_365, RELATIVE_367, RELATIVE_369, RELATIVE_371, RELATIVE_373, RELATIVE_375, RELATIVE_377]];
-#[rustfmt::skip]
-static RELATIVES_16: &[[&Table; 7]; 4] = &[[RELATIVE_378, RELATIVE_380, RELATIVE_382, RELATIVE_386, RELATIVE_390, RELATIVE_392, RELATIVE_396], [RELATIVE_43, RELATIVE_47, RELATIVE_383, RELATIVE_387, RELATIVE_59, RELATIVE_393, RELATIVE_67], [RELATIVE_44, RELATIVE_48, RELATIVE_384, RELATIVE_388, RELATIVE_60, RELATIVE_394, RELATIVE_68], [RELATIVE_379, RELATIVE_381, RELATIVE_385, RELATIVE_389, RELATIVE_391, RELATIVE_395, RELATIVE_397]];
-#[rustfmt::skip]
-static RELATIVES_17: &[[&Table; 7]; 4] = &[[RELATIVE_398, RELATIVE_402, RELATIVE_406, RELATIVE_410, RELATIVE_414, RELATIVE_418, RELATIVE_422], [RELATIVE_399, RELATIVE_403, RELATIVE_407, RELATIVE_411, RELATIVE_415, RELATIVE_419, RELATIVE_423], [RELATIVE_400, RELATIVE_404, RELATIVE_408, RELATIVE_412, RELATIVE_416, RELATIVE_420, RELATIVE_424], [RELATIVE_401, RELATIVE_405, RELATIVE_409, RELATIVE_413, RELATIVE_417, RELATIVE_421, RELATIVE_425]];
-#[rustfmt::skip]
-static RELATIVES_18: &[[&Table; 7]; 4] = &[[RELATIVE_426, RELATIVE_430, RELATIVE_434, RELATIVE_438, RELATIVE_442, RELATIVE_446, RELATIVE_450], [RELATIVE_427, RELATIVE_431, RELATIVE_435, RELATIVE_439, RELATIVE_443, RELATIVE_447, RELATIVE_451], [RELATIVE_428, RELATIVE_432, RELATIVE_436, RELATIVE_440, RELATIVE_444, RELATIVE_448, RELATIVE_452], [RELATIVE_429, RELATIVE_433, RELATIVE_437, RELATIVE_441, RELATIVE_445, RELATIVE_449, RELATIVE_453]];
-#[rustfmt::skip]
-static RELATIVES_19: &[[&Table; 7]; 4] = &[[RELATIVE_454, RELATIVE_458, RELATIVE_462, RELATIVE_465, RELATIVE_469, RELATIVE_472, RELATIVE_475], [RELATIVE_455, RELATIVE_459, RELATIVE_463, RELATIVE_466, RELATIVE_470, RELATIVE_473, RELATIVE_476], [RELATIVE_456, RELATIVE_460, RELATIVE_171, RELATIVE_467, RELATIVE_179, RELATIVE_183, RELATIVE_187], [RELATIVE_457, RELATIVE_461, RELATIVE_464, RELATIVE_468, RELATIVE_471, RELATIVE_474, RELATIVE_477]];
-#[rustfmt::skip]
-static RELATIVES_20: &[[&Table; 7]; 4] = &[[RELATIVE_478, RELATIVE_482, RELATIVE_486, RELATIVE_490, RELATIVE_494, RELATIVE_498, RELATIVE_502], [RELATIVE_479, RELATIVE_483, RELATIVE_487, RELATIVE_491, RELATIVE_495, RELATIVE_499, RELATIVE_503], [RELATIVE_480, RELATIVE_484, RELATIVE_488, RELATIVE_492, RELATIVE_496, RELATIVE_500, RELATIVE_504], [RELATIVE_481, RELATIVE_485, RELATIVE_489, RELATIVE_493, RELATIVE_497, RELATIVE_501, RELATIVE_505]];
-#[rustfmt::skip]
-static RELATIVES_21: &[[&Table; 7]; 4] = &[[RELATIVE_506, RELATIVE_510, RELATIVE_514, RELATIVE_518, RELATIVE_522, RELATIVE_526, RELATIVE_530], [RELATIVE_507, RELATIVE_511, RELATIVE_515, RELATIVE_519, RELATIVE_523, RELATIVE_527, RELATIVE_531], [RELATIVE_508, RELATIVE_512, RELATIVE_516, RELATIVE_520, RELATIVE_524, RELATIVE_528, RELATIVE_532], [RELATIVE_509, RELATIVE_513, RELATIVE_517, RELATIVE_521, RELATIVE_525, RELATIVE_529, RELATIVE_533]];
-#[rustfmt::skip]
-static RELATIVES_22: &[[&Table; 7]; 4] = &[[RELATIVE_534, RELATIVE_536, RELATIVE_540, RELATIVE_544, RELATIVE_548, RELATIVE_552, RELATIVE_556], [RELATIVE_43, RELATIVE_537, RELATIVE_541, RELATIVE_545, RELATIVE_549, RELATIVE_553, RELATIVE_67], [RELATIVE_535, RELATIVE_538, RELATIVE_542, RELATIVE_546, RELATIVE_550, RELATIVE_554, RELATIVE_557], [RELATIVE_45, RELATIVE_539, RELATIVE_543, RELATIVE_547, RELATIVE_551, RELATIVE_555, RELATIVE_69]];
-#[rustfmt::skip]
-static RELATIVES_23: &[[&Table; 7]; 4] = &[[RELATIVE_558, RELATIVE_562, RELATIVE_566, RELATIVE_570, RELATIVE_574, RELATIVE_578, RELATIVE_582], [RELATIVE_559, RELATIVE_563, RELATIVE_567, RELATIVE_571, RELATIVE_575, RELATIVE_579, RELATIVE_583], [RELATIVE_560, RELATIVE_564, RELATIVE_568, RELATIVE_572, RELATIVE_576, RELATIVE_580, RELATIVE_584], [RELATIVE_561, RELATIVE_565, RELATIVE_569, RELATIVE_573, RELATIVE_577, RELATIVE_581, RELATIVE_585]];
-#[rustfmt::skip]
-static RELATIVES_24: &[[&Table; 7]; 4] = &[[RELATIVE_586, RELATIVE_588, RELATIVE_590, RELATIVE_592, RELATIVE_594, RELATIVE_596, RELATIVE_598], [RELATIVE_587, RELATIVE_589, RELATIVE_591, RELATIVE_593, RELATIVE_595, RELATIVE_597, RELATIVE_599], [RELATIVE_586, RELATIVE_588, RELATIVE_590, RELATIVE_592, RELATIVE_594, RELATIVE_596, RELATIVE_598], [RELATIVE_587, RELATIVE_589, RELATIVE_591, RELATIVE_593, RELATIVE_595, RELATIVE_597, RELATIVE_599]];
-#[rustfmt::skip]
-static RELATIVES_25: &[[&Table; 7]; 4] = &[[RELATIVE_600, RELATIVE_604, RELATIVE_608, RELATIVE_612, RELATIVE_616, RELATIVE_620, RELATIVE_624], [RELATIVE_601, RELATIVE_605, RELATIVE_609, RELATIVE_613, RELATIVE_617, RELATIVE_621, RELATIVE_625], [RELATIVE_602, RELATIVE_606, RELATIVE_610, RELATIVE_614, RELATIVE_618, RELATIVE_622, RELATIVE_626], [RELATIVE_603, RELATIVE_607, RELATIVE_611, RELATIVE_615, RELATIVE_619, RELATIVE_623, RELATIVE_627]];
-#[rustfmt::skip]
-static RELATIVES_26: &[[&Table; 7]; 4] = &[[RELATIVE_628, RELATIVE_631, RELATIVE_634, RELATIVE_637, RELATIVE_640, RELATIVE_643, RELATIVE_646], [RELATIVE_629, RELATIVE_632, RELATIVE_635, RELATIVE_638, RELATIVE_641, RELATIVE_644, RELATIVE_647], [RELATIVE_628, RELATIVE_631, RELATIVE_634, RELATIVE_637, RELATIVE_640, RELATIVE_643, RELATIVE_646], [RELATIVE_630, RELATIVE_633, RELATIVE_636, RELATIVE_639, RELATIVE_642, RELATIVE_645, RELATIVE_648]];
-#[rustfmt::skip]
-static RELATIVES_27: &[[&Table; 7]; 4] = &[[RELATIVE_350, RELATIVE_650, RELATIVE_652, RELATIVE_654, RELATIVE_656, RELATIVE_658, RELATIVE_362], [RELATIVE_649, RELATIVE_651, RELATIVE_653, RELATIVE_655, RELATIVE_657, RELATIVE_659, RELATIVE_660], [RELATIVE_350, RELATIVE_650, RELATIVE_652, RELATIVE_654, RELATIVE_656, RELATIVE_658, RELATIVE_362], [RELATIVE_649, RELATIVE_651, RELATIVE_653, RELATIVE_655, RELATIVE_657, RELATIVE_659, RELATIVE_660]];
 #[rustfmt::skip]
 static NUMBERS_0: &[&str] = &[];
 #[rustfmt::skip]

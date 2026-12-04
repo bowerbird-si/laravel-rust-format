@@ -59,6 +59,16 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         php_map.insert(php::PhpKey::String(key.into()), value);
     }
 
+    let mut script_list = php::PhpArray::default();
+    script_list
+        .append(php::PhpValue::String(script_payload.into()))
+        .unwrap();
+    let mut nested = php::PhpArray::default();
+    for number in [1, 2] {
+        let mut inner = php::PhpArray::default();
+        inner.append(php::PhpValue::Int(number)).unwrap();
+        nested.append(php::PhpValue::Array(inner)).unwrap();
+    }
     let french_date = carbon::Locale::new("fr");
     let french_number = number::Locale::new("fr", number::IcuData::default()).unwrap();
     let core_output = [
@@ -132,10 +142,7 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         str::markdown("**hello**"),
         str::inline_markdown_with(
             "**hello**<br>",
-            &str::MarkdownOptions {
-                html_input: str::HtmlInput::Strip,
-                ..Default::default()
-            },
+            &str::MarkdownOptions::default().html_input(str::HtmlInput::Strip),
         ),
         number::Locale::new("en_IN", number::IcuData::default())
             .unwrap()
@@ -187,6 +194,35 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         str::replace_many(&["a", "b"], str::Replacements::Each(&["b", "c"]), "aba", true),
         str::replace_matches_many(&["/x/", "/y/"], &["z"], "x-y", -1).unwrap(),
         carbon::format(Timestamp::UNIX_EPOCH.in_tz("Europe/Brussels").unwrap(), "Y-m-d H:i e").unwrap(),
+        str::append(
+            "item ",
+            &[php::PhpValue::Int(7), php::PhpValue::Bool(true), php::PhpValue::Null],
+        ),
+        str::prepend("end", &["first ", "second "]),
+        french_number.file_size(2560, number::Precision::Exact(1)),
+        french_number.abbreviate(1250, 0, Some(2)),
+        french_number.for_humans(1250, 2, None),
+        number::currency(1234.5, "USD").unwrap(),
+        carbon::format(
+            carbon::parse(
+                "2024-02-29 12:45:07",
+                &jiff::tz::TimeZone::get("Europe/Paris").unwrap(),
+                Timestamp::UNIX_EPOCH,
+            )
+            .unwrap(),
+            "Y-m-d H:i T",
+        )
+        .unwrap(),
+        carbon::to_date_string(carbon::create_from_format("!Y-m", "2024-02", &jiff::tz::TimeZone::UTC).unwrap())
+            .unwrap(),
+        carbon::to_date_time_string_with(&zoned, carbon::DateTimePrecision::Minute).unwrap(),
+        carbon::to_iso_string_keep_offset(&zoned).unwrap().unwrap(),
+        carbon::DiffForHumans::new()
+            .locale(french_date)
+            .parts(2)
+            .join()
+            .apply(&zoned, carbon::Relative::To(&other))
+            .unwrap(),
     ];
 
     let mut generated = String::from("<ul>\n");
@@ -202,6 +238,9 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         generated.push_str(&format!("  <li>{escaped}</li>\n"));
     }
     for raw in [
+        laravel_rust_format::js::from(&script_list, php::JsonFlags::NONE, 512).unwrap(),
+        "{}".into(),
+        php::json_encode_with(&nested, php::JsonFlags::PRETTY_PRINT, 4).unwrap(),
         php::json_encode(script_payload, php::JsonFlags::BLADE).unwrap(),
         php::e(markup).unwrap(),
     ] {
@@ -424,7 +463,7 @@ fn reports_argument_errors_before_running_expensive_formatters() {
         ),
         ("php_sprintf", "{{ '%!'|php_sprintf(unexpected=1) }}"),
         ("php_date", "{{ php_date('Y', unexpected=1) }}"),
-        ("blade_json", "{{ none|blade_json(flags=0) }}"),
+        ("blade_json", "{{ none|blade_json(0, 512, 0) }}"),
         #[cfg(feature = "markdown")]
         ("str_markdown", "{{ '**text**'|str_markdown('allow', true, ' ', 0) }}"),
     ] {
@@ -435,7 +474,8 @@ fn reports_argument_errors_before_running_expensive_formatters() {
     for (name, template) in [
         ("carbon_format", "{{ '2025-01-01'|carbon_format }}"),
         ("str_replace", "{{ 'a'|str_replace(['a', 2], 'b') }}"),
-        ("php_json_encode", "{{ 'a'|php_json_encode(flags=16) }}"),
+        ("php_json_encode", "{{ [1]|php_json_encode(depth=0) }}"),
+        ("js_from", "{{ [1]|js_from(depth=0) }}"),
         ("now", "{{ now() }}"),
         ("time", "{{ time() }}"),
     ] {
@@ -526,11 +566,12 @@ fn uses_tz_on_every_carbon_filter() {
 }
 
 #[test]
-fn emits_raw_blade_json_and_php_html_escaping_only_for_the_explicit_filters() {
+fn emits_raw_blade_json_javascript_and_php_html_escaping() {
     let mut env = environment(&FormattingConfig::default());
-    env.add_template("escape.html", r#"<script>const data = {{ payload|blade_json }};</script><div data-json='{{ payload|blade_json }}' data-standard="{{ payload|php_json_encode }}">{{ html|php_e(double_encode=false) }}</div>"#).unwrap();
+    env.add_template("escape.html", r#"<script>const data = {{ payload|blade_json }}; const js = {{ payload|js_from }};</script><div data-json='{{ payload|blade_json }}' data-standard="{{ payload|php_json_encode }}">{{ html|php_e(double_encode=false) }}</div>"#).unwrap();
     let payload = "</script>\u{2028}'\"&";
     let blade = php::json_encode(payload, php::JsonFlags::BLADE).unwrap();
+    let js = laravel_rust_format::js::from(payload, php::JsonFlags::NONE, 512).unwrap();
     let escaped = php::e_with("&amp; < > \" '", false).unwrap();
     let rendered = env
         .get_template("escape.html")
@@ -538,13 +579,16 @@ fn emits_raw_blade_json_and_php_html_escaping_only_for_the_explicit_filters() {
         .render(context! { payload, html => "&amp; < > \" '" })
         .unwrap();
     assert!(rendered.starts_with(&format!(
-        "<script>const data = {blade};</script><div data-json='{blade}' "
+        "<script>const data = {blade}; const js = {js};</script><div data-json='{blade}' "
     )));
     assert!(rendered.contains("data-standard=\"&quot;"), "{rendered}");
     assert!(rendered.ends_with(&format!(">{escaped}</div>")));
     assert_eq!(
-        env.render_str("{{ none|php_json_encode }}|{{ none|blade_json }}", ())
-            .unwrap(),
-        "null|null"
+        env.render_str(
+            "{{ none|php_json_encode }}|{{ none|blade_json }}|{{ none|js_from }}",
+            ()
+        )
+        .unwrap(),
+        "null|null|null"
     );
 }

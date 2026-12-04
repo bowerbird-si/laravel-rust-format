@@ -236,6 +236,56 @@ impl Locale<'_> {
         Locale { currency, ..self }
     }
 
+    /// Laravel's `Number::fileSize($bytes, $precision, $maxPrecision)` in this locale.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::number::{IcuData, Locale, Precision};
+    /// let fr = Locale::new("fr", IcuData::Icu76).unwrap();
+    /// assert_eq!(fr.file_size(2560, Precision::Exact(1)), "2,5 KB");
+    /// ```
+    pub fn file_size(&self, bytes: impl Into<PhpNumber>, precision: Precision) -> String {
+        super::format_file_size(bytes.into(), |value| self.format(value, Some(precision)))
+    }
+
+    /// Laravel's `Number::abbreviate($number, $precision, $maxPrecision)` in this locale.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::number::{IcuData, Locale};
+    /// let fr = Locale::new("fr", IcuData::Icu76).unwrap();
+    /// assert_eq!(fr.abbreviate(1250, 0, Some(2)), "1,25K");
+    /// ```
+    pub fn abbreviate(&self, number: impl Into<PhpNumber>, precision: i64, max_precision: Option<i64>) -> String {
+        self.summarize(number, precision, max_precision, true)
+    }
+
+    /// Laravel's `Number::forHumans($number, $precision, $maxPrecision)` in this locale. For
+    /// `forHumans(..., abbreviate: true)`, use [`Locale::abbreviate`].
+    ///
+    /// The locale controls the decimal formatting. Laravel uses the same unit names in all locales.
+    /// When both precisions are passed, the base precision also controls whether zero is localized.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::number::{IcuData, Locale};
+    /// let fr = Locale::new("fr", IcuData::Icu76).unwrap();
+    /// assert_eq!(fr.for_humans(1250, 2, None), "1,25 thousand");
+    /// ```
+    pub fn for_humans(&self, number: impl Into<PhpNumber>, precision: i64, max_precision: Option<i64>) -> String {
+        self.summarize(number, precision, max_precision, false)
+    }
+
+    fn summarize(
+        &self,
+        number: impl Into<PhpNumber>,
+        precision: i64,
+        max_precision: Option<i64>,
+        abbreviate: bool,
+    ) -> String {
+        let digits = max_precision.map_or(Precision::Exact(precision), Precision::Max);
+        super::summarize(number.into(), precision, abbreviate, |value| {
+            self.format(value, Some(digits))
+        })
+    }
+
     /// Formats a decimal as `Number::format($number, $precision, $maxPrecision, $locale)`.
     ///
     /// ~~~

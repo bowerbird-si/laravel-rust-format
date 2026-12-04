@@ -122,6 +122,16 @@ Padding, repetition, masking and word wrapping return `Result` and report output
 
 Default trimming includes Laravel's invisible characters. A supplied charlist uses PHP's byte rules and supports ranges such as `a..z`. The `_with` trim functions take byte slices because a charlist can remove part of a UTF-8 encoding. Base64 decoding also returns bytes.
 
+`append` and `prepend` mirror Laravel’s fluent string concatenation helpers. Parts retain their argument order and use `php::strval`, so `false` and `null` append no bytes and `true` appends `"1"`.
+
+```rust
+use laravel_rust_format_core::{php::PhpValue, str};
+assert_eq!(str::append("item ", &[PhpValue::Int(7), PhpValue::Bool(true)]), "item 71");
+assert_eq!(str::prepend("end", &["first ", "second "]), "first second end");
+```
+
+Use `str::pad_both_with_limits`, `pad_left_with_limits`, `pad_right_with_limits` and `repeat_with_limits` with `php::Limits` to check the output size before allocating.
+
 ## Regex, Markdown and identifiers
 
 Import the helpers from `laravel_rust_format_core::str`. Regex support is always available. The default `markdown` and `random` features enable the Markdown and identifier APIs, respectively.
@@ -140,7 +150,7 @@ assert_eq!(replace_matches_with_limit("/x/", "y", "xxx", 1).unwrap(), "yxx");
 ```
 
 `markdown` renders GFM blocks. `inline_markdown` renders inline formatting with ordinary block
-markers left as text. It can still render GFM tables. Both expose `MarkdownOptions` for `html_input`,
+markers left as text. It can still render GFM tables. Configure either renderer with `MarkdownOptions::default()` and the builder methods `html_input`,
 `allow_unsafe_links` and `renderer.soft_break`. Like Laravel, the default allows raw HTML with the
 GFM tag filter applied and allows unsafe link schemes. These helpers render HTML and do not provide
 a general HTML sanitizer.
@@ -165,5 +175,9 @@ let mut fixture = StrGenerator::new(|bytes: &mut [u8]| { bytes.fill(0); Ok(()) }
 assert_eq!(fixture.random(3).unwrap(), "AAA");
 assert_eq!(fixture.uuid().unwrap(), "00000000-0000-4000-8000-000000000000");
 ```
+
+## Regex budgets
+
+Compile a delimited PHP PCRE pattern once with `str::Pattern::new`. Use `Pattern::with_limits` to pass a `RegexLimits` policy. Its defaults allow 16 KiB of pattern text, 8 MiB of subject text, one million PCRE2 match operations per engine call, a depth of 1,000, an 8 MiB match heap and at most 100,000 matches per helper call. Replacement lists share a match count and budget each stage. Pattern directives can lower the engine limits. A replacement callback controls its own allocations. Use `str::try_is_with` or `str::try_is_any_with` for fallible wildcard predicates.
 
 Community package, not affiliated with Laravel.

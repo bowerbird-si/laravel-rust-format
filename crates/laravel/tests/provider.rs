@@ -43,12 +43,12 @@ async fn provider_registers_filters_and_uses_config_and_the_test_clock() {
     app.travel_to(published).freeze_time();
     assert_eq!(
         app.scope(render).await.trim_end(),
-        "¥12|2026-12-03 17:00 Asia/Tokyo|just now|17:00 Asia/Tokyo|2026-12-03 17:00|09:00|08:00|000000"
+        "¥12|2026-12-03 17:00 Asia/Tokyo|just now|17:00 Asia/Tokyo|2026-12-03 17:00|09:00|08:00|000000|à l&#039;instant|¥12|¥12|2024-02-29 17:00|2026-12-03 00:00"
     );
     app.travel(2.hours());
     assert_eq!(
         app.scope(render).await.trim_end(),
-        "¥12|2026-12-03 17:00 Asia/Tokyo|2 hours ago|19:00 Asia/Tokyo|2026-12-03 19:00|11:00|10:00|000000"
+        "¥12|2026-12-03 17:00 Asia/Tokyo|2 hours ago|19:00 Asia/Tokyo|2026-12-03 19:00|11:00|10:00|000000|il y a 2 heures|¥12|¥12|2024-02-29 19:00|2026-12-03 00:00"
     );
 }
 

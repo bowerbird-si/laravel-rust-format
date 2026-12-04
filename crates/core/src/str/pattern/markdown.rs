@@ -13,7 +13,7 @@ use std::{borrow::Cow, fmt, fmt::Write as _, sync::LazyLock};
 ///
 /// ```
 /// use laravel_rust_format_core::str::{HtmlInput, MarkdownOptions, markdown_with};
-/// let options = MarkdownOptions { html_input: HtmlInput::Escape, ..Default::default() };
+/// let options = MarkdownOptions::default().html_input(HtmlInput::Escape);
 /// assert_eq!(markdown_with("a <b>x</b>", &options), "<p>a &lt;b&gt;x&lt;/b&gt;</p>\n");
 /// ```
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -32,10 +32,11 @@ pub enum HtmlInput {
 ///
 /// ```
 /// use laravel_rust_format_core::str::{MarkdownOptions, markdown_with};
-/// let options = MarkdownOptions { allow_unsafe_links: false, ..Default::default() };
+/// let options = MarkdownOptions::default().allow_unsafe_links(false);
 /// assert_eq!(markdown_with("[x](javascript:foo)", &options), "<p><a>x</a></p>\n");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct MarkdownOptions<'a> {
     /// How to handle raw HTML in the source.
     pub html_input: HtmlInput,
@@ -52,6 +53,41 @@ impl Default for MarkdownOptions<'_> {
             allow_unsafe_links: true,
             soft_break: "\n",
         }
+    }
+}
+
+impl<'a> MarkdownOptions<'a> {
+    /// Sets the League CommonMark `html_input` option in `Str::markdown`.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::str::{HtmlInput, MarkdownOptions};
+    /// assert_eq!(MarkdownOptions::default().html_input(HtmlInput::Strip).html_input, HtmlInput::Strip);
+    /// ```
+    pub fn html_input(mut self, html_input: HtmlInput) -> Self {
+        self.html_input = html_input;
+        self
+    }
+
+    /// Sets the League CommonMark `allow_unsafe_links` option in `Str::markdown`.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::str::MarkdownOptions;
+    /// assert!(!MarkdownOptions::default().allow_unsafe_links(false).allow_unsafe_links);
+    /// ```
+    pub fn allow_unsafe_links(mut self, allow: bool) -> Self {
+        self.allow_unsafe_links = allow;
+        self
+    }
+
+    /// Sets the League CommonMark `renderer.soft_break` option in `Str::markdown`.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::str::MarkdownOptions;
+    /// assert_eq!(MarkdownOptions::default().soft_break("<br>").soft_break, "<br>");
+    /// ```
+    pub fn soft_break(mut self, soft_break: &'a str) -> Self {
+        self.soft_break = soft_break;
+        self
     }
 }
 
@@ -72,7 +108,7 @@ pub fn markdown(input: &str) -> String {
 ///
 /// ```
 /// use laravel_rust_format_core::str::{MarkdownOptions, markdown_with};
-/// let options = MarkdownOptions { soft_break: "<br />", ..Default::default() };
+/// let options = MarkdownOptions::default().soft_break("<br />");
 /// assert_eq!(markdown_with("a\nb", &options), "<p>a<br />b</p>\n");
 /// ```
 pub fn markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
@@ -99,7 +135,7 @@ pub fn inline_markdown(input: &str) -> String {
 ///
 /// ```
 /// use laravel_rust_format_core::str::{HtmlInput, MarkdownOptions, inline_markdown_with};
-/// let options = MarkdownOptions { html_input: HtmlInput::Strip, ..Default::default() };
+/// let options = MarkdownOptions::default().html_input(HtmlInput::Strip);
 /// assert_eq!(inline_markdown_with("<b>Hello</b>", &options), "Hello\n");
 /// ```
 pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {

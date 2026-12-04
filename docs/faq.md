@@ -40,4 +40,12 @@ MiniJinja escapes the generated tags. Use `safe` only for HTML you trust. For th
 
 Check the formatter family first. Then compare the raw string, including non-breaking spaces, minus signs and any trailing bytes. Check PHP, ICU, Unicode and tzdata versions against the fixture header. If the formatter matches and the rendered page differs, check template escaping. [Parity](parity.md)
 
+## How do I port Blade’s `@js` directive?
+
+Use `js_from` to produce the Laravel JavaScript expression in a script element. Use `php_json_encode` with HTML autoescaping to store JSON in an HTML attribute. [Template encoder options](templates.md#php-functions)
+
+## How do I parse month-only input?
+
+Use `carbon::create_from_format("!Y-m", "2024-02", &zone)` or pipe the text to `carbon_create_from_format("!Y-m")` in MiniJinja. The reset modifier fills in the first day of the month at midnight. [Dates](dates.md#parse-dates-and-timestamps)
+
 Community package, not affiliated with Laravel.

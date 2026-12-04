@@ -12,6 +12,32 @@ use laravel_rust_format_core::carbon;
 #[test]
 fn carbon_format_matches_php() {
     run_group("carbon_format", |case, _runtime| {
+        let inspect = |date| carbon::format(date, "Y-m-d H:i:s.u P U");
+        let zone = |index| TimeZone::get(case.arg(index).str()).expect("fixture time zone");
+        match case.func.as_str() {
+            "parse_date" => {
+                let parsed = carbon::parse(case.arg(0).str(), &zone(1), case.now_zoned()).and_then(inspect);
+                return Ok(parsed.map_or(V::Bool(false), V::Str));
+            }
+            "create_from_format" => {
+                let format = case.arg(0).str();
+                let parsed = if format.contains(['!', '|']) {
+                    carbon::create_from_format(format, case.arg(1).str(), &zone(2))
+                } else {
+                    carbon::create_from_format_with_now(format, case.arg(1).str(), &zone(2), case.now_zoned())
+                };
+                return Ok(V::Str(
+                    parsed.and_then(inspect).unwrap_or_else(|error| error.to_string()),
+                ));
+            }
+            "create_from_timestamp" => {
+                return carbon::create_from_timestamp(case.arg(0).number(), &zone(1))
+                    .and_then(inspect)
+                    .map(V::Str)
+                    .map_err(|error| error.to_string());
+            }
+            _ => {}
+        }
         let date = zoned(case.arg(0));
         let value = match case.func.as_str() {
             "format" => carbon::format(date, case.arg(1).str()),
@@ -20,6 +46,20 @@ fn carbon_format_matches_php() {
                 return Ok(carbon::to_iso_string(date)
                     .map_err(|error| error.to_string())?
                     .map_or(V::Null, V::Str));
+            }
+            "to_iso_string_keep_offset" => {
+                return carbon::to_iso_string_keep_offset(date)
+                    .map(|value| value.map_or(V::Null, V::Str))
+                    .map_err(|error| error.to_string());
+            }
+            "to_date_time_string_with" => {
+                return Ok(V::Str(
+                    case.arg(1)
+                        .str()
+                        .parse()
+                        .and_then(|precision| carbon::to_date_time_string_with(date, precision))
+                        .unwrap_or_else(|error| error.to_string()),
+                ));
             }
             "to_date_string" => carbon::to_date_string(date),
             "to_time_string" => carbon::to_time_string(date),

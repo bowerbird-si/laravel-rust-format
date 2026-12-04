@@ -851,6 +851,29 @@
         {"id": "json_depth-0","fn": "json_depth","args": [0]},
         {"id": "json_depth-511","fn": "json_depth","args": [511]},
         {"id": "json_depth-512","fn": "json_depth","args": [512]},
-        {"id": "json_depth-513","fn": "json_depth","args": [513]}
+        {"id": "json_depth-513","fn": "json_depth","args": [513]},
+        {"id": "json_encode_with-force-object","fn": "json_encode_with","args": [[[],[3]],144,2]},
+        {"id": "json_encode_with-numeric-strings","fn": "json_encode_with","args": [[" +001 ","1.0","1e999","-0.0","7×","9223372036854775808"],1056,1]},
+        {"id": "json_encode_with-numeric-keys","fn": "json_encode_with","args": [{"t": "map","v": [["01","01"]]},32,1]},
+        {"id": "json_encode_with-partial","fn": "json_encode_with","args": [[{"t": "float","bits": "7ff0000000000000"},[{"t": "float","bits": "7ff8000000000000"}]],4194816,1]},
+        {"id": "json_encode_with-recursive-partial","fn": "json_encode_with","args": [null,512,8]},
+        {"id": "json_encode_with-line-terminators","fn": "json_encode_with","args": ["é  ",2304,0]},
+        {"id": "json_encode_with-line-terminators-require-unicode","fn": "json_encode_with","args": ["é  ",2048,0]},
+        {"id": "json_encode_with-valid-utf8-flag","fn": "json_encode_with","args": ["é",3145728,0]},
+        {"id": "json_encode_with-negative-depth-scalar","fn": "json_encode_with","args": [42,0,-1]},
+        {"id": "json_encode_with-negative-depth-array","fn": "json_encode_with","args": [[],4194304,-1]},
+        {"id": "json_encode_with-depth-error","fn": "json_encode_with","args": [[[1]],4194304,1]},
+        {"id": "json_encode_with-no-throw-error","fn": "json_encode_with","args": [[{"t": "float","bits": "7ff0000000000000"}],0,1]},
+        {"id": "js_from-string","fn": "js_from","args": ["</script>'&\"é",0,512]},
+        {"id": "js_from-numeric-string","fn": "js_from","args": ["1234",32,512]},
+        {"id": "js_from-list","fn": "js_from","args": [["</script>",true,null,{"t": "float","bits": "3ff0000000000000"}],1152,2]},
+        {"id": "js_from-empty-array","fn": "js_from","args": [[],0,1]},
+        {"id": "js_from-empty-force-object","fn": "js_from","args": [[],16,1]},
+        {"id": "js_from_object-empty","fn": "js_from_object","args": [[],0,1]},
+        {"id": "js_from_object-properties","fn": "js_from_object","args": [[["0","é"],["a",[3]]],64,2]},
+        {"id": "js_from-bool","fn": "js_from","args": [false,0,0]},
+        {"id": "js_from-null","fn": "js_from","args": [null,0,0]},
+        {"id": "js_from-number","fn": "js_from","args": [{"t": "float","bits": "8000000000000000"},1024,0]},
+        {"id": "js_from-depth-error","fn": "js_from","args": [[[1]],0,1]}
     ]
 }

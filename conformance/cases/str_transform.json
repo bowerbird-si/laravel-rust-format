@@ -20016,6 +20016,98 @@
       "id": "flush_cache-2269",
       "fn": "flush_cache",
       "args": []
+    },
+    {
+      "id": "append-2270",
+      "fn": "append",
+      "args": [
+        "猫"
+      ]
+    },
+    {
+      "id": "append-2271",
+      "fn": "append",
+      "args": [
+        "chat",
+        "🐈",
+        12,
+        1.5,
+        true,
+        false,
+        null,
+        " fin"
+      ]
+    },
+    {
+      "id": "append-2272",
+      "fn": "append",
+      "args": [
+        "x",
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "id": "append-2273",
+      "fn": "append",
+      "args": [
+        "",
+        [
+          4
+        ],
+        ".",
+        {
+          "t": "float",
+          "v": "-0"
+        }
+      ]
+    },
+    {
+      "id": "prepend-2274",
+      "fn": "prepend",
+      "args": [
+        "猫"
+      ]
+    },
+    {
+      "id": "prepend-2275",
+      "fn": "prepend",
+      "args": [
+        "chat",
+        "🐈",
+        12,
+        1.5,
+        true,
+        false,
+        null,
+        " fin"
+      ]
+    },
+    {
+      "id": "prepend-2276",
+      "fn": "prepend",
+      "args": [
+        "x",
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "id": "prepend-2277",
+      "fn": "prepend",
+      "args": [
+        "",
+        [
+          4
+        ],
+        ".",
+        {
+          "t": "float",
+          "v": "-0"
+        }
+      ]
     }
   ]
 }

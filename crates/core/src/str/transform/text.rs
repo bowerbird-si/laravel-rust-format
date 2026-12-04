@@ -322,3 +322,29 @@ pub fn pad_right_with_limits(value: &str, length: i64, pad: &str, limits: crate:
 pub fn repeat_with_limits(value: &str, times: i64, limits: crate::php::Limits) -> Result<String> {
     crate::php::str_repeat_with_limits(value, times, limits)
 }
+
+/// PHP's `Str::of($value)->append(...$parts)`, using PHP string coercion for each argument.
+///
+/// ```
+/// use laravel_rust_format_core::{php::PhpValue, str::append};
+/// assert_eq!(append("item ", &[PhpValue::Int(7), PhpValue::Bool(true)]), "item 71");
+/// ```
+pub fn append(value: &str, parts: &[impl crate::php::AsPhpValue]) -> String {
+    let mut output = value.to_owned();
+    for part in parts {
+        output.push_str(&crate::php::strval(part));
+    }
+    output
+}
+
+/// PHP's `Str::of($value)->prepend(...$parts)`. The parts keep their argument order.
+///
+/// ```
+/// use laravel_rust_format_core::str::prepend;
+/// assert_eq!(prepend("end", &["first ", "second "]), "first second end");
+/// ```
+pub fn prepend(value: &str, parts: &[impl crate::php::AsPhpValue]) -> String {
+    let mut output = append("", parts);
+    output.push_str(value);
+    output
+}

@@ -51,6 +51,11 @@ fn number_ext_matches_php() {
             "percentage" => Ok(V::Str(
                 locale(3)?.percentage(number(), precision(1, 2).unwrap_or(Precision::Exact(0))),
             )),
+            "file_size" => Ok(V::Str(
+                locale(3)?.file_size(number(), precision(1, 2).unwrap_or(Precision::Exact(0))),
+            )),
+            "abbreviate" => Ok(V::Str(locale(3)?.abbreviate(number(), int(1).unwrap_or(0), int(2)))),
+            "for_humans" => Ok(V::Str(locale(3)?.for_humans(number(), int(1).unwrap_or(0), int(2)))),
             "currency" => {
                 let locale = locale(2)?.with_currency(text(4).unwrap_or("USD"));
                 Ok(V::List(vec![

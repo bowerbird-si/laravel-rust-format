@@ -23,6 +23,12 @@ Initial release contents for 0.1.0. The adapter requires `laravel-rust` 0.2.
 - Laravel for Rust adapter with a service provider, template configuration and MiniJinja filters.
 - Conformance fixtures for PHP 8.4.27 with ICU 72.1 (normative, generated in CI from the pinned production image) and for PHP 8.4 and 8.5 with ICU 76.1. ICU 72.1 number data is the default.
 - API examples, migration tables and the runtime parity guide.
+- `js::from` (Laravel's `Js::from` and `@js`) and `php::json_encode_with` with `JsonFlags`, the depth limit and partial output.
+- Carbon parsing: `carbon::parse`, `create_from_format`, `create_from_format_with_now` and `create_from_timestamp`, plus `to_date_time_string_with` with `DateTimePrecision` and `to_iso_string_keep_offset`.
+- Localized `DiffForHumans` with parts, joins, short forms and the other options.
+- `number::Locale::file_size`, `abbreviate` and `for_humans`.
+- `str::append` and `str::prepend`, and a builder for `MarkdownOptions`.
+- MiniJinja filters for these APIs: `js_from`, `carbon_parse`, `carbon_create_from_format`, `carbon_date_time_string`, `carbon_iso_string(keep_offset=true)`, localized `diff_for_humans`, `number_file_size`, `number_abbreviate` and `number_for_humans` with `locale=`, and `str_append` and `str_prepend`. `number_currency` falls back to the configured currency.
 
 ### Changed
 
@@ -33,6 +39,7 @@ Initial release contents for 0.1.0. The adapter requires `laravel-rust` 0.2.
 - `CarbonInput::to_zoned_datetime` returns `Result<ZonedDateTime>`. Carbon formatters, string conversions, relative times, calendar comparisons and properties propagate errors for civil values outside Jiff’s UTC timestamp range.
 - PHP `number_format` and the default padding and wrapping helpers return `Result`. Padding, repetition, wrapping, masking and other size-driven helpers check output sizes and report allocation failures.
 - PHP value conformance compares exception categories from the Rust error kinds.
+- The randomized comparison and the adapter guide moved from drafts into the guide.
 - Fixture tests require every case ID on all three supported runtimes. The manually run compatibility workflow compares PHP outputs by case ID and reports runtime metadata changes separately.
 
 ### Fixed

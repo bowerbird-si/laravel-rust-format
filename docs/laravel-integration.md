@@ -23,10 +23,14 @@ The optional `with_config` callback above overrides the currency in Rust. You ca
 
 | Variable | Default | Used by |
 | --- | --- | --- |
-| `FORMATTING_CURRENCY` | `USD` | `number_currency` when no code is supplied |
-| `FORMATTING_TIMEZONE` | `UTC` | Carbon filters when parsing serialized timestamps ending in `Z` |
+| `FORMATTING_CURRENCY` | `USD` | `number_currency` when the code is omitted, empty or `"0"` |
+| `FORMATTING_TIMEZONE` | `UTC` | Timestamp display in Carbon filters and the zone for `php_date` and the date constructors |
+| `FORMATTING_MAX_OUTPUT_BYTES` | `8388608` | Raw formatter output before MiniJinja autoescaping |
+| `FORMATTING_MAX_COLLECTION_ITEMS` | `100000` | Template collection output, including nested entries |
 
-The provider discovers `FormattingConfig` and validates its ISO 4217 currency code and time zone at boot. The number and relative-time helpers use English. The template configuration is separate from the core’s explicit arguments and from the application’s own time zone.
+The provider discovers `FormattingConfig` and validates its ISO 4217 currency code and time zone at boot. The number and relative-time helpers default to English and accept explicit locales. The template configuration is separate from the core’s explicit arguments and from the application’s own time zone.
+
+Set `FormattingConfig::limits` to a core `php::Limits` value to configure budgets from Rust. Core functions accepting limits can reject oversized allocations during formatting. Other outputs are checked when the adapter receives them.
 
 ## Use the application clock
 
@@ -34,7 +38,7 @@ Inside a Laravel request or application test context, `diff_for_humans` reads `l
 
 ## Use the helpers without the provider
 
-Rust functions work by importing `laravel_rust_format::{php, str, number, carbon}` or the same modules from the core crate. For a standalone MiniJinja environment, register the filters directly using the framework’s MiniJinja re-export.
+Rust functions work by importing `laravel_rust_format::{php, str, number, carbon, js}` or the same modules from the core crate. For a standalone MiniJinja environment, register the filters directly using the framework’s MiniJinja re-export. Use `FormattingConfig::default()` or `FormattingConfig::new(currency, timezone)` and override its public fields as needed.
 
 ```rust
 use laravel::view::minijinja::{Environment, context};

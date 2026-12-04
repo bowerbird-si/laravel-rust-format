@@ -2304,6 +2304,22 @@
     {"id": "first-fold-short-day", "fn": "diff_for_humans", "args": [{"t": "date", "v": "2020-11-01T01:00:00-04:00[America/New_York]"}, {"t": "date", "v": "2020-10-31T01:00:00.000001-04:00[America/New_York]"}]},
     {"id": "first-fold-preserves-month", "fn": "diff_for_humans", "args": [{"t": "date", "v": "2020-11-01T01:00:00-04:00[America/New_York]"}, {"t": "date", "v": "2020-10-01T01:00:00-04:00[America/New_York]"}]},
     {"id": "fold-crosses-hour-before-offset-rollback", "fn": "diff_for_humans", "args": [{"t": "date", "v": "2024-04-07T02:46:00+12:45[Pacific/Chatham]"}, {"t": "date", "v": "2024-04-07T03:44:59+13:45[Pacific/Chatham]"}]},
-    {"id": "round-negative-dst-interval", "fn": "diff_for_humans", "args": [{"t": "date", "v": "2026-10-25T01:59:59.000001+01:00[Europe/Dublin]"}, {"t": "date", "v": "2026-10-25T01:01:28.500001+00:00[Europe/Dublin]"}, {"t": "map", "v": [["syntax", 1], ["options", 92], ["minimumUnit", "minute"], ["skip", "week"]]}]}
+    {"id": "round-negative-dst-interval", "fn": "diff_for_humans", "args": [{"t": "date", "v": "2026-10-25T01:59:59.000001+01:00[Europe/Dublin]"}, {"t": "date", "v": "2026-10-25T01:01:28.500001+00:00[Europe/Dublin]"}, {"t": "map", "v": [["syntax", 1], ["options", 92], ["minimumUnit", "minute"], ["skip", "week"]]}]},
+    {"id": "localized-fr-explicit-join", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T12:00:00Z"}, {"t": "date", "v": "2026-12-03T14:30:00Z"}, {"t": "map", "v": [["parts", 2], ["join", true]]}, "fr"]},
+    {"id": "localized-fr-clock-join", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-02T12:00:00Z"}, null, {"t": "map", "v": [["parts", 3], ["join", true]]}, "fr"]},
+    {"id": "localized-fr-now", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T14:30:00Z"}, null, {"t": "map", "v": [["options", 2]]}, "fr"]},
+    {"id": "localized-de-yesterday", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-02T14:30:00Z"}, null, {"t": "map", "v": [["options", 4]]}, "de"]},
+    {"id": "localized-es-two-day", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-05T14:30:00Z"}, null, {"t": "map", "v": [["options", 8]]}, "es"]},
+    {"id": "localized-ja-join", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T12:00:00Z"}, null, {"t": "map", "v": [["parts", 2], ["join", true]]}, "ja"]},
+    {"id": "localized-ja-long", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-02T12:00:00Z"}, null, {"t": "map", "v": [["parts", 3]]}, "ja"]},
+    {"id": "localized-ru-article", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T14:29:00Z"}, null, {"t": "map", "v": [["aUnit", true]]}, "ru"]},
+    {"id": "localized-ru-multi", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T13:29:00Z"}, null, {"t": "map", "v": [["parts", 2], ["join", true]]}, "ru"]},
+    {"id": "localized-it-article", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T15:30:00Z"}, null, {"t": "map", "v": [["aUnit", true]]}, "it"]},
+    {"id": "localized-fi-last-declension", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-02T12:00:00Z"}, null, {"t": "map", "v": [["parts", 3], ["join", true]]}, "fi"]},
+    {"id": "localized-ar-absolute", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T12:00:00Z"}, null, {"t": "map", "v": [["parts", 2], ["syntax", 1], ["join", true]]}, "ar"]},
+    {"id": "localized-fr-short", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T12:00:00Z"}, null, {"t": "map", "v": [["short", true], ["parts", 2], ["join", "/"]]}, "fr"]},
+    {"id": "localized-fr-short-millis", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T14:30:00.001Z"}, null, {"t": "map", "v": [["minimumUnit", "ms"], ["short", true]]}, "fr"]},
+    {"id": "localized-fr-round-skip", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T12:59:29Z"}, null, {"t": "map", "v": [["options", 32], ["skip", ["hour"]]]}, "fr"]},
+    {"id": "localized-vi-invalid-article", "fn": "diff_for_humans_localized", "args": [{"t": "date", "v": "2026-12-03T14:30:00Z"}, null, {"t": "map", "v": [["aUnit", true]]}, "vi"]}
   ]
 }

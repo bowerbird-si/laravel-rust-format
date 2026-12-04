@@ -151,17 +151,37 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
             None => number::format(value),
         })
     });
-    for (name, transform) in [
-        (
-            "number_file_size",
-            number::file_size_with as fn(PhpNumber, Precision) -> String,
-        ),
-        ("number_abbreviate", number::abbreviate_with),
-    ] {
+    add_number_filter(env, limits, "number_file_size", |value, args| {
+        let precision = precision(args, Some(0))?.unwrap_or(Precision::Exact(0));
+        let locale = number_locale(args)?;
+        args.finish()?;
+        Ok(match locale {
+            Some(locale) => locale.file_size(value, precision),
+            None => number::file_size_with(value, precision),
+        })
+    });
+    for name in ["number_abbreviate", "number_for_humans"] {
         add_number_filter(env, limits, name, move |value, args| {
-            let precision = precision(args, Some(0))?.unwrap_or(Precision::Exact(0));
+            let precision = args.optional("precision")?.unwrap_or(0);
+            let max_precision = args.optional("max_precision")?;
+            let abbreviate = name == "number_abbreviate" || args.optional("abbreviate")?.unwrap_or(false);
+            let locale = number_locale(args)?;
             args.finish()?;
-            Ok(transform(value, precision))
+            let locale = match (locale, max_precision) {
+                (Some(locale), _) => Some(locale),
+                // Both PHP precision arguments influence the zero branch.
+                (None, Some(_)) => Some(number::Locale::new("en", number::IcuData::default()).map_err(core_error)?),
+                (None, None) => None,
+            };
+            if let Some(locale) = locale {
+                Ok(if abbreviate {
+                    locale.abbreviate(value, precision, max_precision)
+                } else {
+                    locale.for_humans(value, precision, max_precision)
+                })
+            } else {
+                Ok(number::for_humans_with(value, Precision::Exact(precision), abbreviate))
+            }
         });
     }
     add_number_filter(env, limits, "number_percentage", |value, args| {
@@ -175,7 +195,7 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
     });
     let currency = config.currency.clone();
     add_number_filter(env, limits, "number_currency", move |value, args| {
-        let code = args.optional("code")?;
+        let code = args.optional::<&str>("code")?.filter(|code| !matches!(*code, "" | "0"));
         let precision = args.optional("precision")?;
         let locale = number_locale(args)?;
         args.finish()?;
@@ -189,12 +209,6 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
                 preview(code.unwrap_or(&currency))
             ))
         })
-    });
-    add_number_filter(env, limits, "number_for_humans", |value, args| {
-        let precision = precision(args, Some(0))?.unwrap_or(Precision::Exact(0));
-        let abbreviate = args.optional("abbreviate")?.unwrap_or(false);
-        args.finish()?;
-        Ok(number::for_humans_with(value, precision, abbreviate))
     });
     add_number_filter(env, limits, "number_ordinal", |value, args| {
         let locale = number_locale(args)?;
@@ -414,11 +428,10 @@ fn register_string_filters(env: &mut Environment<'static>, limits: Limits) {
                 "strip" => str::HtmlInput::Strip,
                 mode => return Err(invalid(format!("unknown html_input mode {:?}", preview(mode)))),
             };
-            let options = str::MarkdownOptions {
-                html_input,
-                allow_unsafe_links: args.optional("allow_unsafe_links")?.unwrap_or(true),
-                soft_break: args.optional("soft_break")?.unwrap_or("\n"),
-            };
+            let options = str::MarkdownOptions::default()
+                .html_input(html_input)
+                .allow_unsafe_links(args.optional("allow_unsafe_links")?.unwrap_or(true))
+                .soft_break(args.optional("soft_break")?.unwrap_or("\n"));
             args.finish()?;
             Ok(render(value, &options))
         });
@@ -492,6 +505,39 @@ fn carbon_locale(args: &mut Arguments<'_>) -> Result<carbon::Locale, Error> {
 }
 
 fn register_date_filters(env: &mut Environment<'static>, limits: Limits, timezone: Result<TimeZone, jiff::Error>) {
+    add_text_filter(env, limits, "carbon_parse", {
+        let timezone = timezone.clone();
+        move |value, args| {
+            let zone = display_zone(&timezone, args.optional("tz")?)?;
+            args.finish()?;
+            let relative = matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "" | "now" | "today" | "tomorrow" | "yesterday"
+            );
+            let now = if relative {
+                clock()?.timestamp()
+            } else {
+                Timestamp::UNIX_EPOCH
+            };
+            let date = carbon::parse(value, &zone, now).map_err(core_error)?;
+            Ok(date.to_string())
+        }
+    });
+    add_text_filter(env, limits, "carbon_create_from_format", {
+        let timezone = timezone.clone();
+        move |value, args| {
+            let format = args.required("format")?;
+            let zone = display_zone(&timezone, args.optional("tz")?)?;
+            args.finish()?;
+            let date = if Context::current().is_some() {
+                carbon::create_from_format_with_now(format, value, &zone, clock()?)
+            } else {
+                carbon::create_from_format(format, value, &zone)
+            }
+            .map_err(core_error)?;
+            Ok(date.to_string())
+        }
+    });
     let parse = move |value: &Value, tz: Option<&str>| {
         let zone = display_zone(&timezone, tz)?;
         parse_date(value, &zone, tz.is_some())
@@ -511,9 +557,6 @@ fn register_date_filters(env: &mut Environment<'static>, limits: Limits, timezon
             carbon::to_iso8601_string as fn(ZonedDateTime) -> crate::Result<String>,
         ),
         ("carbon_date_string", carbon::to_date_string),
-        ("carbon_iso_string", |date| {
-            Ok(carbon::to_iso_string(date)?.unwrap_or_default())
-        }),
     ] {
         let parse = parse.clone();
         add_filter(env, limits, name, move |value, args| {
@@ -522,6 +565,31 @@ fn register_date_filters(env: &mut Environment<'static>, limits: Limits, timezon
             format(parse(value, tz)?).map_err(core_error)
         });
     }
+    add_filter(env, limits, "carbon_iso_string", {
+        let parse = parse.clone();
+        move |value, args| {
+            let tz = args.optional("tz")?;
+            let keep_offset = args.optional("keep_offset")?.unwrap_or(false);
+            args.finish()?;
+            let date = parse(value, tz)?;
+            let formatted = if keep_offset {
+                carbon::to_iso_string_keep_offset(date)
+            } else {
+                carbon::to_iso_string(date)
+            };
+            Ok(formatted.map_err(core_error)?.unwrap_or_default())
+        }
+    });
+    add_filter(env, limits, "carbon_date_time_string", {
+        let parse = parse.clone();
+        move |value, args| {
+            let precision = args.optional("precision")?.unwrap_or("second");
+            let tz = args.optional("tz")?;
+            args.finish()?;
+            let precision = precision.parse().map_err(core_error)?;
+            carbon::to_date_time_string_with(parse(value, tz)?, precision).map_err(core_error)
+        }
+    });
     for (name, format) in [
         (
             "carbon_iso_format",
@@ -656,7 +724,7 @@ fn diff_for_humans(
     diff = match join.kind() {
         ValueKind::None | ValueKind::Undefined => diff,
         ValueKind::Bool if join.is_true() => diff.join(),
-        ValueKind::Bool => diff,
+        ValueKind::Bool => diff.join_with(" "),
         ValueKind::String => diff.join_with(text(&join)?),
         _ => return Err(invalid("join must be a boolean or a string")),
     };
@@ -701,19 +769,15 @@ fn diff_for_humans(
         }
     }
     let tz = args.optional("tz")?;
+    diff = diff.locale(carbon_locale(args)?);
     args.finish()?;
     apply(diff, tz)
 }
 
 fn parse_date(value: &Value, timezone: &TimeZone, override_zone: bool) -> Result<ZonedDateTime, Error> {
     static PARSER: DateTimeParser = DateTimeParser::new();
-    if value.is_integer() {
-        let seconds = value
-            .as_i64()
-            .ok_or_else(|| invalid("Unix timestamp is outside the signed 64-bit range"))?;
-        return Timestamp::from_second(seconds)
-            .map(|timestamp| timestamp.to_zoned_datetime(timezone.clone()))
-            .map_err(|_| invalid("Unix timestamp is outside the supported date range"));
+    if value.kind() == ValueKind::Number {
+        return carbon::create_from_timestamp(read_number(value)?, timezone).map_err(core_error);
     }
     let input = text(value)?;
     let bad_date = || invalid(format!("can't read as a date (use ISO 8601): {:?}", preview(input)));

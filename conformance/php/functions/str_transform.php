@@ -3,6 +3,8 @@
 use Illuminate\Support\Str;
 
 return [
+    'append' => static fn ($text, ...$parts) => (string) Str::of($text)->append(...$parts),
+    'prepend' => static fn ($text, ...$parts) => (string) Str::of($text)->prepend(...$parts),
     'camel' => Str::camel(...),
     'kebab' => Str::kebab(...),
     'snake' => Str::snake(...),

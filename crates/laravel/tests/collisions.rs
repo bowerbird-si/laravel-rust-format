@@ -49,6 +49,26 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
         );
     }
 
+    for name in [
+        "js_from",
+        "carbon_parse",
+        "carbon_create_from_format",
+        "carbon_date_time_string",
+        "str_append",
+        "str_prepend",
+    ] {
+        assert_eq!(
+            adapter.render_str("{{ name is filter }}", context! { name }).unwrap(),
+            "True",
+            "missing formatter filter {name:?}"
+        );
+        assert!(
+            !FRAMEWORK_NAMES
+                .split_ascii_whitespace()
+                .any(|existing| existing == name)
+        );
+    }
+
     // Probe the live built-in environment with every name exercised by the render fixture.
     let template = include_str!("../../../conformance/render/formatting.html");
     for name in template.lines().filter_map(|line| {

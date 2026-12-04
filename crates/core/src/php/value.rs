@@ -234,6 +234,16 @@ pub trait AsPhpValue {
         std::iter::empty()
     }
 
+    /// Treats the array view as a PHP object for `json_encode` and `Js::from`.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::php::AsPhpValue;
+    /// assert!(!65.is_json_object());
+    /// ```
+    fn is_json_object(&self) -> bool {
+        false
+    }
+
     /// An optional identity for a nonempty array. PHP can recognize shared array storage
     /// before comparing its contents, which matters for arrays containing NaN. If supplied,
     /// the pointer must uniquely identify the array's live storage and requires no dereference.
@@ -304,6 +314,10 @@ impl<T: AsPhpValue + ?Sized> AsPhpValue for &T {
 
     fn entries(&self) -> impl Iterator<Item = (PhpKeyRef<'_>, &Self::Element)> {
         (**self).entries()
+    }
+
+    fn is_json_object(&self) -> bool {
+        (**self).is_json_object()
     }
 
     fn array_identity(&self) -> Option<*const ()> {

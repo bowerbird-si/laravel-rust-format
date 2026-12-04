@@ -88,6 +88,18 @@ assert_eq!(india.spell(100000, None, None).as_deref(), Ok("one lakh"));
 
 Pass `None` to `Locale::format` for ICU's locale defaults. `Precision::Exact(n)` pads with trailing zeros and `Precision::Max(n)` caps the fractional digits. Pass `None` to `Locale::currency` for its currency's usual precision. A percent input is already a percentage, so 12.5 displays as 12.5 percent.
 
+`Locale::file_size`, `abbreviate` and `for_humans` use localized numeric punctuation and Laravel’s unit labels.
+
+```rust
+use laravel_rust_format_core::number::{IcuData, Locale, Precision};
+let french = Locale::new("fr", IcuData::Icu76).unwrap();
+assert_eq!(french.file_size(2560, Precision::Exact(1)), "2,5 KB");
+assert_eq!(french.abbreviate(1250, 0, Some(2)), "1,25K");
+assert_eq!(french.for_humans(1250, 2, None), "1,25 thousand");
+```
+
+In `abbreviate` and `for_humans`, a supplied maximum takes precedence when formatting. The base precision still controls whether Laravel uses a localized zero or the literal `"0"`. Use `Limits::pairs_with` to check the number of pairs and their storage size before allocation.
+
 Construct a context per locale and keep it for a request or closure. `with_currency` returns a copy with a different default currency. An explicit code in `Locale::currency` overrides that context's currency. A PHP-empty code (the empty string or `"0"`) uses its default.
 
 English parsing accepts a valid numeric prefix, including Unicode decimal digits and ICU's grouping equivalents. Leading whitespace and inconsistent group widths can cause parsing to return `None`. `parse_int` returns a signed 64-bit integer and follows ICU's truncation and overflow behavior. `parse_float` preserves signed zero. `parse_with` selects `ParseType::Int32`, `Int64`, or `Float` and an ICU table. The explicit PHP type values `null` and `NumberFormatter::TYPE_DEFAULT` raise `ValueError` on both tested runtimes.

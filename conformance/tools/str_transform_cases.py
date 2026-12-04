@@ -158,6 +158,13 @@ for _ in range(250):
     add("word_wrap", [value, rng.randrange(-2, 8), rng.choice(["\n", "|", "||", "→", "\0", "é"]), rng.choice([False, True])])
 
 add("flush_cache", [])
+
+for function in ["append", "prepend"]:
+    add(function, ["猫"])
+    add(function, ["chat", "🐈", 12, 1.5, True, False, None, " fin"])
+    add(function, ["x", "a", "", "b"])
+    add(function, ["", [4], ".", {"t": "float", "v": "-0"}])
+
 (ROOT / "conformance/cases/str_transform.json").write_text(
     json.dumps({"cases": cases}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
 )

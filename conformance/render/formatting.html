@@ -97,6 +97,20 @@
   <li>{{ "aba"|str_replace(["a", "b"], ["b", "c"]) }}</li>
   <li>{{ "x-y"|str_replace_matches(["/x/", "/y/"], ["z"]) }}</li>
   <li>{{ 0|carbon_format("Y-m-d H:i e", tz="Europe/Brussels") }}</li>
+  <li>{{ "item "|str_append(7, true, none) }}</li>
+  <li>{{ "end"|str_prepend("first ", "second ") }}</li>
+  <li>{{ 2560|number_file_size(1, locale="fr") }}</li>
+  <li>{{ 1250|number_abbreviate(max_precision=2, locale="fr") }}</li>
+  <li>{{ 1250|number_for_humans(precision=2, locale="fr") }}</li>
+  <li>{{ 1234.5|number_currency("0") }}</li>
+  <li>{{ "2024-02-29 12:45:07"|carbon_parse(tz="Europe/Paris")|carbon_format("Y-m-d H:i T") }}</li>
+  <li>{{ "2024-02"|carbon_create_from_format("!Y-m")|carbon_date_string }}</li>
+  <li>{{ zoned|carbon_date_time_string("minute") }}</li>
+  <li>{{ zoned|carbon_iso_string(keep_offset=true) }}</li>
+  <li>{{ zoned|diff_for_humans(other="2026-07-14T11:30:00+02:00", locale="fr", parts=2, join=true) }}</li>
+  <li>{{ [script_payload]|js_from }}</li>
+  <li>{{ {}|js_from }}</li>
+  <li>{{ [[1], [2]]|blade_json(128, 4) }}</li>
   <li>{{ script_payload|blade_json }}</li>
   <li>{{ markup|php_e }}</li>
 </ul>

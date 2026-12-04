@@ -44,19 +44,23 @@ pub fn strtr(value: &str, pairs: &(impl AsPhpValue + ?Sized)) -> Result<String> 
             Some((key, text(value)))
         })
         .collect();
-    keys.sort_unstable_by_key(|(key, _)| std::cmp::Reverse(key.len()));
+    Ok(replace_longest(value, &mut keys))
+}
+
+pub(crate) fn replace_longest(value: &str, keys: &mut [(impl AsRef<str>, impl AsRef<str>)]) -> String {
+    keys.sort_unstable_by_key(|(key, _)| std::cmp::Reverse(key.as_ref().len()));
     let mut output = String::with_capacity(value.len());
     let mut remaining = value;
     while let Some(character) = remaining.chars().next() {
         if let Some((key, replacement)) = keys.iter().find(|(key, _)| remaining.starts_with(key.as_ref())) {
-            output.push_str(replacement);
-            remaining = &remaining[key.len()..];
+            output.push_str(replacement.as_ref());
+            remaining = &remaining[key.as_ref().len()..];
         } else {
             output.push(character);
             remaining = &remaining[character.len_utf8()..];
         }
     }
-    Ok(output)
+    output
 }
 
 /// PHP's `str_replace($search, $replace, $subject, $count)`. Returns the transformed
