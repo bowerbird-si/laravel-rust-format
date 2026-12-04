@@ -199,11 +199,9 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 <!-- kit:compatibility -->
 | Crate | Framework | MSRV |
 | --- | --- | --- |
-| `laravel-rust-format-core` | `laravel-rust` 0.2 | 1.99 |
+| `laravel-rust-format-core` | none | 1.99 |
 | `laravel-rust-format` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
-
-Only the adapter, `laravel-rust-format`, depends on Laravel for Rust. The core has no framework dependency.
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
 - **Laravel for Rust** `>=0.2.0, <0.3` for the adapter. The core works independently.
@@ -225,6 +223,13 @@ PCRE2 stays required in core builds. Set `PCRE2_SYS_STATIC=1` to compile the bun
 The adapter enables `minijinja`, `markdown` and `random` by default and forwards the four core features above. Set `default-features = false, features = ["minijinja"]` to keep template registration without Markdown or random helpers.
 
 Start with the [guide](docs/index.md), look up a [PHP or Blade call](docs/migrating-from-php.md), or find a [MiniJinja filter](docs/templates.md).
+
+## Contributing
+
+Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
+features. Contributions written with AI coding agents are welcome too; please say what you checked. Run
+`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](CONTRIBUTING.md). If you aren't
+sure, open an issue first.
 
 ## Credits and licence
 

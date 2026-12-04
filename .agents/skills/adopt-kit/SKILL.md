@@ -50,8 +50,8 @@ skills live in `.agents/skills/` under names the kit doesn't use.
    that promises a PHP package's behaviour.
 2. Run `scripts/kit oss-check` and fix what it reports, in this order:
    1. licence and copyright (MIT, Bowerbird SI);
-   2. wording: the "not affiliated" line, no personal names or email addresses, the trust line off unless
-      true;
+   2. wording: the "not affiliated" line, no personal names or email addresses, and the trust line matching
+      `trust_line` in `kit.toml` (ask the maintainers; it defaults to false);
    3. the badge row and README sections (the `readme` skill);
    4. workflows: replace the old CI with the thin wrapper; remove scheduled workflows, Renovate and
       Dependabot configs;
@@ -62,6 +62,13 @@ skills live in `.agents/skills/` under names the kit doesn't use.
    sections.
 4. Run `scripts/kit ci`. Every test the package had must still pass.
 5. Several small pull requests are fine; the first one adds `kit.toml` and the wrapper.
+
+## Go: keep the toolchain current
+
+A Go package's `go.mod` has `toolchain go1.X.Y`, the newest patch release of its minimum Go minor. CI builds
+and runs the tools with it, so govulncheck doesn't report standard-library fixes the package can't control.
+When you next work on the package, raise it to the newest patch (`go get toolchain@go1.X.Y`). It doesn't bind
+importers; `go 1.X` stays the minimum that `kit ci minimum` tests.
 
 ## When the framework minor changes in the same upgrade
 

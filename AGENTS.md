@@ -6,7 +6,7 @@ PHP Laravel's formatting helpers for Rust with byte-for-byte PHP parity. Two cra
 - `crates/laravel` (`laravel-rust-format`): the Laravel for Rust adapter (service provider, config,
   MiniJinja filters). Depends on `laravel-rust` `0.2` with `default-features = false`.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/f9400cc5ca8527334e74f05989bfd0312c2be48d/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/38eaecb09aa87f0e5e4f616ef1d477c17272f4a5/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. Read the matching skill in `.agents/skills/` before working.
 
 | Task | Skill |
@@ -25,7 +25,11 @@ at the kit commit pinned in `kit.toml`. Read the matching skill in `.agents/skil
 ## Rules
 
 - Run `scripts/kit ci` before every pull request. Upgrade vendored skills through `kit upgrade`.
-- Keep commits and pull requests free of AI attribution. The kit checks this.
+- Maintainers' commits and pull requests carry no AI attribution: no `Co-Authored-By:` trailer naming an AI
+  tool and no "Generated with …" line. `.claude/settings.json` turns Claude Code's off, and `oss-check` fails
+  such a commit when its Git author name is `Bowerbird SI`. Outside contributions are welcome however they
+  were written. When merging one, a maintainer may remove AI attribution from a message, keeping the original
+  author and every human co-author trailer.
 - Keep the package free of telemetry and network calls outside its purpose.
 
 - **PHP is the oracle.** Every public function has conformance cases in `conformance/cases/` and
@@ -55,10 +59,10 @@ at the kit commit pinned in `kit.toml`. Read the matching skill in `.agents/skil
 
 | Path | What |
 | --- | --- |
-| `crates/core/src/php/` | `number_format`, `round`, `echo`, `ucfirst`, `strtolower`, `strtoupper` |
+| `crates/core/src/php/` | PHP language helpers: values, `number_format`, `round`, `sprintf`, `json_encode`, strings |
 | `crates/core/src/str/` | `limit`, `words`, case functions, `slug`, `ascii`, `plural`, `singular` |
-| `crates/core/src/number/` | `Number::*` in English |
-| `crates/core/src/carbon/` | `format`, `to_*_string`, `diff_for_humans` |
+| `crates/core/src/number/` | `Number::*`, English and per ICU locale (`number::Locale`) |
+| `crates/core/src/carbon/` | Carbon formats, parsing, calendar and `diff_for_humans` |
 | `crates/core/tests/conformance_<group>.rs` | conformance tests, one file per group |
 | `crates/laravel/src/` | service provider, config, MiniJinja filters |
 | `conformance/` | the PHP oracle (see its README) |
