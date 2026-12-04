@@ -1,0 +1,69 @@
+# The package's home page on oss.bowerbird.si (the docs site reads it at a pinned commit). The docs overview is
+# docs/index.md. Keep the claims in step with the README; every example here is checked against it.
+
+tagline = "Laravel's formatting, byte for byte, in Rust."
+lead = "Keep the same slugs, labels, amounts and dates when you move code or templates from PHP Laravel to Laravel for Rust. Rust's format!(\"{:.2}\", 1.005) prints 1.00; PHP's number_format(1.005, 2) prints 1.01, and so does this crate."
+install = "cargo add laravel-rust-format --git https://github.com/bowerbird-si/laravel-rust-format"
+
+[[feature]]
+title = "PHP is the oracle"
+text = "PHP runs the conformance cases against pinned Composer packages, and the Rust core must match the fixtures down to raw string bytes and exact float bits."
+
+[[feature]]
+title = "Str, Number and Carbon"
+text = "number_format, Str::limit, Str::slug, Str::plural, Number::currency, Carbon's format() and diffForHumans(), with PHP's output for the supported inputs."
+
+[[feature]]
+title = "MiniJinja filters"
+text = "Register one service provider and write {{ price|number_currency(\"EUR\") }} in your views, the way you wrote Blade."
+
+[[feature]]
+title = "A core without the framework"
+text = "laravel-rust-format-core has no framework dependency: use the same functions in any Rust project."
+
+[[example]]
+title = "The traps it removes"
+text = "Rust's defaults and PHP's disagree on rounding, float output, display width and transliteration."
+lang = "rust"
+code = """
+use laravel_rust_format_core::{carbon, number, php, str};
+
+assert_eq!(format!("{:.2}", 1.005), "1.00");
+assert_eq!(php::number_format(1.005, 2), "1.01");
+assert_eq!(php::echo(0.1 + 0.2), "0.3");
+
+assert_eq!(str::limit("東京", 2), "東...");
+assert_eq!(str::slug("Café Mañana & Co."), "cafe-manana-co");
+assert_eq!(str::plural("criterion", 2), "criteria");
+
+assert_eq!(number::file_size(1000), "1 KB");
+assert_eq!(number::currency(1234.5, "JPY").as_deref(), Some("¥1,234"));
+
+let date: jiff::Timestamp = "2026-12-03T14:30:07Z".parse().unwrap();
+assert_eq!(carbon::format(date, "l jS F"), "Thursday 3rd December");
+"""
+
+[[example]]
+title = "In a MiniJinja view"
+text = "With the service provider registered, templates read the way Blade did."
+lang = "jinja"
+code = """
+{{ 1.005|number_format(2) }} {# 1.01 #}
+{{ "criterion"|str_plural(2) }} {# criteria #}
+"""
+
+[[example]]
+title = "Relative dates, the Carbon way"
+lang = "rust"
+code = """
+use laravel_rust_format_core::carbon::{self, Relative};
+
+let now: jiff::ZonedDateTime = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
+let created: jiff::ZonedDateTime = "2026-11-03T14:30:00+00:00[UTC]".parse().unwrap();
+let soon: jiff::ZonedDateTime = "2027-01-02T14:30:00+00:00[UTC]".parse().unwrap();
+
+// $created->diffForHumans()
+assert_eq!(carbon::diff_for_humans(&created, Relative::Now(now.clone())), "1 month ago");
+// Carbon counts calendar months: 30 days ahead is still weeks.
+assert_eq!(carbon::diff_for_humans(&soon, Relative::Now(now)), "4 weeks from now");
+"""
