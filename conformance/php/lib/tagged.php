@@ -10,7 +10,7 @@
  *   {"t": "float", "v": "1.005", "bits": "3ff0147ae147ae14"}   a float, exactly (bits win over v)
  *   {"t": "float", "v": "NAN"} / "INF" / "-INF" / "-0"         special floats in cases
  *   {"t": "int", "v": "9223372036854775807"}                   an int written as a string
- *   {"t": "map", "v": [["key", value], ...]}                   a PHP array with keys, in order
+ *   {"t": "map", "v": [["key", value], [4, value], ...]}                   a PHP array with keys, in order
  *   {"t": "date", "v": "2026-12-03T14:30:00+01:00[Europe/Amsterdam]"}  a CarbonImmutable
  *   {"t": "error", "class": "ValueError", "message": "..."}    PHP threw
  */
@@ -41,6 +41,9 @@ function tagged_decode(mixed $value): mixed
         'map' => (function (array $pairs): array {
             $out = [];
             foreach ($pairs as [$k, $v]) {
+                if (! is_int($k) && ! is_string($k)) {
+                    throw new InvalidArgumentException('Tagged map keys must be integers or strings');
+                }
                 $out[$k] = tagged_decode($v);
             }
 
@@ -79,7 +82,7 @@ function tagged_encode(mixed $value): mixed
         }
         $pairs = [];
         foreach ($value as $k => $v) {
-            $pairs[] = [(string) $k, tagged_encode($v)];
+            $pairs[] = [$k, tagged_encode($v)];
         }
 
         return ['t' => 'map', 'v' => $pairs];

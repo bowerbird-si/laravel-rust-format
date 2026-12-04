@@ -2,7 +2,7 @@
 
 Use this lookup with `use laravel_rust_format_core::{php, str, number, carbon};`. With the adapter, the same modules are available from `laravel_rust_format`. MiniJinja entries are expressions to place inside `{{ … }}`. A dash means you can format in Rust and pass the result in the view context.
 
-PHP variable names become Rust or template variable names in these examples. The tables assume `Precision` is imported from `number` and `Relative` from `carbon`.
+Use Rust semantics for new code. Use explicit `php::` calls where a migrated template depends on PHP’s output or coercions. PHP variable names become Rust or template variable names in these examples. The tables assume `Precision` is imported from `number` and `Relative` from `carbon`.
 
 ## PHP core
 
@@ -12,6 +12,17 @@ PHP variable names become Rust or template variable names in these examples. The
 | `number_format($n, $digits, $point, $sep)` | `php::number_format_with(n, digits, point, sep)` | `n\|number_format(digits, point, sep)` |
 | `round($n, $digits)` | `php::round(n, digits)` | `n\|php_round(digits)` |
 | `echo $n` / `{{ $n }}` for a number | `php::echo(n)` | `n\|php_echo` |
+| `echo $value` | `php::echo(&value)` | — |
+| `(bool) $value` / `boolval($value)` | `php::boolval(&value)` | — |
+| `$a == $b` with PHP coercion | `php::loose_eq(&a, &b)` | — |
+| `(int) $value` / `intval($value)` | `php::intval(&value)` | — |
+| `(float) $value` / `floatval($value)` | `php::floatval(&value)` | — |
+| `(string) $value` / `strval($value)` | `php::strval(&value)` | — |
+| `sprintf($format, ...$args)` | `php::sprintf(format, &args)?` | — |
+| `array_filter($array)` | `php::array_filter(&array)?` (keeps original keys) | — |
+| `array_values($array)` | `php::array_values(&array)?` (starts keys again at zero) | — |
+| `json_encode($value)` | `php::json_encode(&value, php::JsonFlags::NONE)?` | — |
+| Blade `@json($value)` | `php::json_encode(&value, php::JsonFlags::BLADE)?` | — |
 | `ucfirst($s)` | `php::ucfirst(s)` | `s\|ucfirst` |
 | `lcfirst($s)` | `php::lcfirst(s)` | `s\|php_lcfirst` |
 | `ucwords($s)` | `php::ucwords(s)` | `s\|php_ucwords` |
