@@ -23,11 +23,11 @@ carbon-locale-all = ["laravel-rust-format-core/carbon-locale-all"]
 
 [dependencies]
 laravel-rust-format-core = { path = "../core", version = "0.1.0", default-features = false }
-laravel-rust = { version = "0.1.6", default-features = false }
+laravel-rust = { version = "0.2", default-features = false }
 jiff = { workspace = true }
 
 [dev-dependencies]
-laravel-rust = { version = "0.1.6", default-features = false, features = ["minijinja"] }
+laravel-rust = { version = "0.2", default-features = false, features = ["minijinja"] }
 serde_json = { workspace = true }
 
 [lints]

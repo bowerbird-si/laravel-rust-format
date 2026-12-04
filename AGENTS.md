@@ -4,7 +4,7 @@ PHP Laravel's formatting helpers for Rust with byte-for-byte PHP parity. Two cra
 
 - `crates/core` (`laravel-rust-format-core`): the functions. No framework dependency; depends on `jiff` 1.
 - `crates/laravel` (`laravel-rust-format`): the Laravel for Rust adapter (service provider, config,
-  MiniJinja filters). Depends on `laravel-rust` `0.1` with `default-features = false`.
+  MiniJinja filters). Depends on `laravel-rust` `0.2` with `default-features = false`.
 
 ## Rules
 
