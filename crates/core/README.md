@@ -48,6 +48,6 @@ PCRE2 is required. Set `PCRE2_SYS_STATIC=1` to use the tested bundled C library.
 | `serde_json` | Off | PHP value views and conversions for `serde_json::Value` |
 | `carbon-locale-all` | Off | All 824 Carbon locale codes. The core always includes 28. |
 
-For MiniJinja filters and service-provider integration, use the [Laravel for Rust adapter](https://crates.io/crates/laravel-rust-format). See the [project guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/index.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits-and-licence).
+For MiniJinja filters and service-provider integration, use the [Laravel for Rust adapter](https://crates.io/crates/laravel-rust-format). See the [project guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/index.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits).
 
 MIT. See [NOTICE](https://github.com/bowerbird-si/laravel-rust-format/blob/main/NOTICE) for upstream notices. This community package is not affiliated with or endorsed by Laravel or Carbon. Used in production across multiple projects.

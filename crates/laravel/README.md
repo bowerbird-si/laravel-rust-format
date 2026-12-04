@@ -38,6 +38,6 @@ Set `FORMATTING_CURRENCY` for template currency defaults and `FORMATTING_TIMEZON
 
 Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `0.2` (`>=0.2.0, <0.3`). For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).
 
-See the [filter reference](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/templates.md), [integration guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/laravel-integration.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits-and-licence).
+See the [filter reference](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/templates.md), [integration guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/laravel-integration.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits).
 
 MIT. See [NOTICE](https://github.com/bowerbird-si/laravel-rust-format/blob/main/NOTICE) for upstream notices. This community package is not affiliated with or endorsed by Laravel or Carbon. Used in production across multiple projects.

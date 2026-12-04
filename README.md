@@ -1,10 +1,7 @@
 # laravel-rust-format
 
 <!-- kit:badges -->
-[![CI](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml)
-[![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue)](#compatibility)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
-[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/format/) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
 Reproduce PHP Laravel’s formatting in Rust, byte for byte for the supported inputs. Keep the same slugs, labels, amounts and dates when you move code or templates from PHP.
@@ -13,7 +10,7 @@ For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_f
 
 Used in production across multiple projects.
 
-**Contents** [Measured traps](#measured-traps) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
+**Contents** [Measured traps](#measured-traps) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP parity](#php-parity) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Contributing](#contributing) · [Credits](#credits) · [Status and licence](#status-and-licence) · [Full guide](docs/index.md)
 
 ## Measured traps
 
@@ -134,7 +131,9 @@ assert_eq!(DiffForHumans::new().short().apply(&seen, Relative::Now(now.clone()))
 assert_eq!(DiffForHumans::new().parts(2).join().apply(&seen, Relative::Now(now)).unwrap(), "2 hours and 30 minutes ago");
 ```
 
-## PHP is the oracle
+## PHP parity
+
+PHP is the oracle: every case is checked against output that PHP itself generates.
 
 <!-- kit:parity -->
 Follows [illuminate/support](https://github.com/illuminate/support) 13.39.0 (commit `3802ddec536f`).
@@ -231,7 +230,7 @@ features. Contributions written with AI coding agents are welcome too; please sa
 `scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](CONTRIBUTING.md). If you aren't
 sure, open an issue first.
 
-## Credits and licence
+## Credits
 
 - **Laravel** supplies the behavior of `Illuminate\Support\Str`, `Number` and `Pluralizer` (MIT). This port exposes typed Rust functions with English number and inflection defaults. [laravel/framework](https://github.com/laravel/framework)
 - **Carbon** supplies the calendar, formats and relative-time translations (MIT). The Rust core uses Jiff and takes a clock instant explicitly. The generated Carbon locale tables credit the authors of each language file. [Translation credits](crates/core/src/carbon/locale/data.rs) · [Extended translation credits](crates/core/src/carbon/locale/data_all.rs) [briannesbitt/Carbon](https://github.com/briannesbitt/Carbon)
@@ -239,5 +238,9 @@ sure, open an issue first.
 - **Portable ASCII** supplies transliteration tables for `Str::ascii` and `Str::slug` (MIT). The port generates Rust tables from its data. [voku/portable-ascii](https://github.com/voku/portable-ascii)
 
 - **League CommonMark**, **Ramsey UUID** and **Symfony UID** supply reference behavior in the PHP oracle. Comrak renders Markdown and the core builds the identifiers in Rust. [league/commonmark](https://github.com/thephpleague/commonmark) · [ramsey/uuid](https://github.com/ramsey/uuid) · [symfony/uid](https://github.com/symfony/uid)
+
+## Status and licence
+
+Pre-release: 0.1.0 is not on crates.io yet. Maintenance status: active.
 
 This project uses the [MIT licence](LICENSE). See [NOTICE](NOTICE) for upstream notices, including the Unicode data licence. Community package, not affiliated with Laravel.

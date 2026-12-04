@@ -40,7 +40,7 @@ conformance/generate.sh php
 nice -n 10 cargo test -p laravel-rust-format-core --test conformance_php
 ```
 
-Omit the group name to regenerate all groups on the installed local runtimes. `RUNTIMES=icu72 conformance/generate.sh` selects the pinned PHP 8.4 / ICU 72 image and requires Docker. CI also regenerates that fixture set. Never edit expected output by hand. Refresh the count tables in the [README](README.md#php-is-the-oracle) and [parity guide](docs/parity.md#reference-versions-and-counts) with `python3 docs/tools/stats.py` if coverage changes.
+Omit the group name to regenerate all groups on the installed local runtimes. `RUNTIMES=icu72 conformance/generate.sh` selects the pinned PHP 8.4 / ICU 72 image and requires Docker. CI also regenerates that fixture set. Never edit expected output by hand. Refresh the count tables in the [README](README.md#php-parity) and [parity guide](docs/parity.md#reference-versions-and-counts) with `python3 docs/tools/stats.py` if coverage changes.
 
 ## Add a helper
 
