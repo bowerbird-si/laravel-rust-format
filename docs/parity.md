@@ -4,10 +4,10 @@ The oracle is the output of PHP running pinned upstream packages. The target is 
 
 ## How conformance works
 
-1. [Case files](../conformance/cases/) specify calls, exact inputs and, for relative dates, a fixed clock where needed.
-2. The [PHP generator](../conformance/php/generate.php) dispatches to PHP or the pinned Composer packages and captures the results. It fixes the default time zone to UTC and sets `precision=14` and `serialize_precision=-1`. Tagged values preserve types, exact float bits and exceptions that plain JSON cannot express.
-3. The [Rust tests](../crates/core/tests/) load each available fixture for their group, call the Rust implementation and compare values. String comparisons preserve every byte, including non-breaking spaces and NUL. The harness also checks distinctions such as signed zero, integer versus float and array key types and order. It treats all NaNs as equal and compares exception classes.
-4. The adapter’s [render fixture](../conformance/render/) checks the registered filters and globals in real MiniJinja markup, including whitespace and HTML escaping. The HTML check uses the core output with MiniJinja’s escaping rules.
+1. [Case files](https://github.com/bowerbird-si/laravel-rust-format/tree/main/conformance/cases/) specify calls, exact inputs and, for relative dates, a fixed clock where needed.
+2. The [PHP generator](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/php/generate.php) dispatches to PHP or the pinned Composer packages and captures the results. It fixes the default time zone to UTC and sets `precision=14` and `serialize_precision=-1`. Tagged values preserve types, exact float bits and exceptions that plain JSON cannot express.
+3. The [Rust tests](https://github.com/bowerbird-si/laravel-rust-format/tree/main/crates/core/tests/) load each available fixture for their group, call the Rust implementation and compare values. String comparisons preserve every byte, including non-breaking spaces and NUL. The harness also checks distinctions such as signed zero, integer versus float and array key types and order. It treats all NaNs as equal and compares exception classes.
+4. The adapter’s [render fixture](https://github.com/bowerbird-si/laravel-rust-format/tree/main/conformance/render/) checks the registered filters and globals in real MiniJinja markup, including whitespace and HTML escaping. The HTML check uses the core output with MiniJinja’s escaping rules.
 
 ## Reference versions and counts
 
@@ -36,6 +36,7 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `php_sprintf` | 1708 | 1708 | 1708 |
 | `php_strings` | 2758 | 2758 | 2758 |
 | `php_values` | 1869 | 1869 | 1869 |
+| `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
 | `str_pattern` | 2347 | 2347 | 2347 |
@@ -43,7 +44,7 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `str_search` | 3335 | 3335 | 3335 |
 | `str_transform` | 2269 | 2269 | 2269 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 42723 | 42723 | 42723 |
+| **Total** | 44207 | 44207 | 44207 |
 
 ## Strings
 
@@ -117,7 +118,7 @@ The compatibility renderer matched 704 of 707 block cases and 703 of 707 inline 
 It adjusts task inputs, HTML handling, URLs, image alt text and inline block behavior.
 
 The exact PHP and Rust HTML for each case is checked in
-[`conformance/tools/str_pattern_markdown_differences.json`](../conformance/tools/str_pattern_markdown_differences.json).
+[`conformance/tools/str_pattern_markdown_differences.json`](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/tools/str_pattern_markdown_differences.json).
 
 - CommonMark 602, both modes. Comrak autolinks the URL portion inside an invalid angle-bracket autolink containing a space. League CommonMark leaves it literal.
 - GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs.
@@ -129,7 +130,7 @@ Inline mode adapts a block-capable parser, so additional differences are possibl
 syntax spans lines that could open blocks, particularly multiline code, references and raw HTML.
 
 The CommonMark 0.31.2 and cmark-gfm extension examples are adapted under CC BY-SA 4.0.
-See [NOTICE](../NOTICE) for attribution.
+See [NOTICE](https://github.com/bowerbird-si/laravel-rust-format/tree/main/NOTICE) for attribution.
 
 ### Entropy and identifiers
 
@@ -151,7 +152,7 @@ timestamps outside the unsigned 48-bit range, including dates before the Unix ep
 ## Numbers
 
 - English helpers include formatting, spellout, parsing and ranges. Use an explicit `number::Locale` for localized decimals, percentages and currencies. Locale and currency settings are values owned by the caller.
-- The core includes ICU 72.1 (default) and ICU 76.1 tables. The decimal, percentage, currency, spellout and parsing tables are generated from each runtime. Installing ICU locally does not change the selected data. Use `IcuData::Icu76` to match that runtime. See the [conformance guide](../conformance/README.md#runtimes).
+- The core includes ICU 72.1 (default) and ICU 76.1 tables. The decimal, percentage, currency, spellout and parsing tables are generated from each runtime. Installing ICU locally does not change the selected data. Use `IcuData::Icu76` to match that runtime. See the [conformance guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/README.md#runtimes).
 - Float text from `echo` and `strval` uses PHP’s default `precision=14`. JSON uses shortest round-tripping decimal output at `serialize_precision=-1`.
 - `Number::pairs` returns an error when the floating-point step cannot advance. Iterating such a range in PHP could fail to terminate.
 

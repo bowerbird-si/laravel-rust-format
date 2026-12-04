@@ -6,7 +6,7 @@ PHP generates the reference fixtures when contributing. The Rust formatting code
 
 ## Which crate should I add?
 
-Use `laravel-rust-format-core` for the Rust functions. Use `laravel-rust-format` for the provider and MiniJinja filters in a Laravel for Rust app. [Installation](../README.md#install)
+Use `laravel-rust-format-core` for the Rust functions. Use `laravel-rust-format` for the provider and MiniJinja filters in a Laravel for Rust app. [Installation](https://github.com/bowerbird-si/laravel-rust-format/blob/main/README.md#install)
 
 ## Which number formatter matches my Blade expression?
 
@@ -30,7 +30,7 @@ Pass a `number::Locale` in Rust or a `locale` argument to `number_currency` in a
 
 ## Can I disable Markdown or random generation?
 
-Set `default-features = false` on the core dependency. Add back `markdown` or `random` individually when needed. PCRE2 is required for string matching. [Cargo features](../README.md#cargo-features)
+Set `default-features = false` on the core dependency. Add back `markdown` or `random` individually when needed. PCRE2 is required for string matching. [Cargo features](https://github.com/bowerbird-si/laravel-rust-format/blob/main/README.md#cargo-features)
 
 ## Why does my Markdown appear as text in a view?
 
