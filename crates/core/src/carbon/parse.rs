@@ -1,59 +1,18 @@
 use std::borrow::Cow;
 
 use jiff::civil::{Date, DateTime, Time};
-use jiff::fmt::temporal::{DateTimeParser, PiecesOffset};
 use jiff::tz::{AmbiguousOffset, Offset, TimeZone};
 use jiff::{SignedDuration, Span, Timestamp, ZonedDateTime};
 
 use super::CarbonInput;
 use crate::{Error, PhpNumber, Result};
 
-static ISO: DateTimeParser = DateTimeParser::new();
+mod grammar;
+pub use grammar::{modify, parse};
 
-/// Carbon's `Carbon::parse($text, $tz)` for ISO calendar dates and times, RFC 3339 offsets,
-/// RFC 9557 zone annotations (a Jiff extension to PHP), and civil `Y-m-d H:i:s`.
-/// Also accepts `now` (or an empty string), `today`, `tomorrow` and `yesterday`.
-/// Embedded zones take precedence over `tz`. Fractions are truncated to microseconds.
-///
-/// ```
-/// use jiff::{Timestamp, tz::TimeZone};
-/// use laravel_rust_format_core::carbon::parse;
-/// let paris = TimeZone::get("Europe/Paris").unwrap();
-/// let date = parse("2024-02-29 12:45:00", &paris, Timestamp::UNIX_EPOCH).unwrap();
-/// assert_eq!(date.offset().seconds(), 3600);
-/// ```
-pub fn parse(text: &str, tz: &TimeZone, now: impl CarbonInput) -> Result<ZonedDateTime> {
-    let text = text.trim();
-    let word = text.to_ascii_lowercase();
-    let date = match word.as_str() {
-        "" | "now" => now.to_zoned_datetime()?.with_time_zone(tz.clone()),
-        "yesterday" | "today" | "tomorrow" => {
-            let days = i32::from(word == "tomorrow") - i32::from(word == "yesterday");
-            let date = now.to_zoned_datetime()?.with_time_zone(tz.clone()).date();
-            let date = date.checked_add(Span::new().days(days)).map_err(date_error)?;
-            localize(date.at(0, 0, 0, 0), tz)?
-        }
-        _ => {
-            let (iso, leap_second) = normalize_iso(text)?;
-            let pieces = ISO.parse_pieces(iso.as_ref()).map_err(date_error)?;
-            if pieces.time_zone_annotation().is_some() {
-                let zoned = ISO.parse_zoned_datetime(iso.as_ref()).map_err(date_error)?;
-                zoned.checked_add(leap_second).map_err(date_error)?
-            } else {
-                let local = pieces.date().to_datetime(pieces.time().unwrap_or_else(Time::midnight));
-                let zone = match pieces.offset() {
-                    Some(PiecesOffset::Zulu) => TimeZone::UTC,
-                    _ => pieces.to_numeric_offset().map_or_else(|| tz.clone(), TimeZone::fixed),
-                };
-                localize(local.checked_add(leap_second).map_err(date_error)?, &zone)?
-            }
-        }
-    };
-    let remainder = date.subsec_nanosecond() % 1000;
-    date.checked_sub(SignedDuration::from_nanos(i64::from(remainder)))
-        .map_err(date_error)
-}
+pub(crate) use grammar::{parse_date_create, parse_strtotime};
 
+// Preserve Carbon's pre-existing ISO overflow behavior before Jiff reads a bracketed zone.
 fn normalize_iso(text: &str) -> Result<(Cow<'_, str>, SignedDuration)> {
     let mut iso = Cow::Borrowed(text);
     let mut carry = SignedDuration::ZERO;

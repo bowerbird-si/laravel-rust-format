@@ -50,6 +50,7 @@ The [regex parity notes](../docs/parity.md#regex) describe how these builds diff
 | `str_search`, `str_transform` | Search, slicing, validation and transformations |
 | `str_pattern` | Regex, Markdown output and properties of random strings, passwords and identifiers |
 | `number`, `number_ext` | Number formatting, ranges, locales, English spelling and parsing |
+| `php_strtotime` | PHP and Carbon free-form date grammar with a frozen clock |
 | `carbon_format`, `carbon_diff` | PHP date tokens, string conversions and relative time |
 | `carbon_calendar`, `carbon_locale` | Calendar arithmetic, comparisons and localized formats |
 

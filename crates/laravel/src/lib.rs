@@ -116,6 +116,8 @@
 //! | `php_array_filter`, `php_array_values` |  | PHP array filtering and reindexing | `["0", "00"] \| php_array_filter \| php_array_values` → `["00"]` |
 //! | `str_append` and `str_prepend` | Variadic parts | `Stringable::append()` / `prepend()` | `"end" \| str_prepend("first ")` → `first end` |
 //! | `carbon_parse` | `tz=none` | `Carbon::parse()` | `"2024-02-29" \| carbon_parse \| carbon_date_string` → `2024-02-29` |
+//! | `carbon_modify` | `modifier, tz=none` | `$date->modify($modifier)` | `"2024-01-31" \| carbon_modify("+1 month") \| carbon_date_string` → `2024-03-02` |
+//! | `php_strtotime` | `base_timestamp=none, tz=none` | `strtotime($text, $baseTimestamp)` | `"+1 week" \| php_strtotime(0)` → `604800` |
 //! | `carbon_create_from_format` | `format, tz=none` | `Carbon::createFromFormat()` | `"2024-02" \| carbon_create_from_format("!Y-m") \| carbon_date_string` → `2024-02-01` |
 //! | `carbon_date_time_string` | `precision="second", tz=none` | `Carbon::toDateTimeString()` | `zoned \| carbon_date_time_string("minute")` → `2026-07-14 09:00` |
 //! | `js_from` | `flags=0, depth=512` | `Js::from()` | `[1, 2] \| js_from` → `JSON.parse('[1,2]')` |

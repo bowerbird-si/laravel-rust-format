@@ -10,10 +10,12 @@ mod interval;
 mod parse;
 mod period;
 
+pub(crate) use parse::{parse_date_create, parse_strtotime};
+
 pub use diff::*;
 pub use format::*;
 pub use input::CarbonInput;
-pub use parse::{create_from_format, create_from_format_with_now, create_from_timestamp, parse};
+pub use parse::{create_from_format, create_from_format_with_now, create_from_timestamp, modify, parse};
 
 mod calendar;
 mod locale;

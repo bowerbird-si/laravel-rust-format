@@ -55,6 +55,8 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
     for name in [
         "js_from",
         "carbon_parse",
+        "carbon_modify",
+        "php_strtotime",
         "carbon_create_from_format",
         "carbon_date_time_string",
         "interval_for_humans",

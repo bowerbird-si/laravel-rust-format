@@ -269,6 +269,9 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `$date->toRssString()` | `carbon::to_rss_string(date)` | `date\|carbon_format("r")` |
 | `$date->toW3cString()` | `carbon::to_w3c_string(date)` | `date\|carbon_iso8601` |
 | `Carbon::parse($text, $tz)` | `carbon::parse(text, &tz, now)` | `text\|carbon_parse(tz=zone)` |
+| `$date->modify($text)` | `carbon::modify(date, text)` | `date\|carbon_modify(text)` |
+| `strtotime($text, $baseTimestamp)` | `php::strtotime(text, now, &tz)` | `text\|php_strtotime(base_timestamp, tz=zone)` |
+| `date_create($text, $tz)` | `php::date_create(text, &tz, now)` | `carbon_parse(tz=zone)` for the Carbon equivalent |
 | `Carbon::createFromFormat($format, $text, $tz)` | `carbon::create_from_format(format, text, &tz)` | `text\|carbon_create_from_format(format, tz=zone)` |
 | `Carbon::createFromTimestamp($seconds, $tz)` | `carbon::create_from_timestamp(seconds, &tz)` | Pass seconds and `tz=` to the date filters |
 | `new CarbonInterval($spec)` | `carbon::Interval::from_spec(spec)` | `spec\|interval_for_humans` formats the interval |

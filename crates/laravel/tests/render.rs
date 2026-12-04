@@ -652,3 +652,38 @@ fn renders_intervals_from_specs_or_seconds() {
         assert!(env.render_str(expression, values.clone()).is_err());
     }
 }
+
+#[test]
+fn renders_php_strtotime_and_carbon_modify() {
+    let env = environment(&FormattingConfig::default());
+    for (template, expected) in [
+        (
+            "{{ '+1 week'|php_strtotime(base_timestamp=0)|carbon_format('Y-m-d') }}",
+            "1970-01-08",
+        ),
+        ("{{ 'invalid!'|php_strtotime(0)|php_json_encode }}", "false"),
+        (
+            "{{ '2024-01-31'|carbon_modify('+1 month')|carbon_date_string }}",
+            "2024-03-02",
+        ),
+        (
+            "{{ '2024-01-31'|carbon_modify('next friday')|carbon_date_string }}",
+            "2024-02-02",
+        ),
+        ("{{ '2024-01-31'|carbon_parse|carbon_date_string }}", "2024-01-31"),
+    ] {
+        assert_eq!(env.render_str(template, ()).unwrap(), expected);
+    }
+    assert!(
+        env.render_str("{{ 'next Friday'|carbon_parse }}", ())
+            .unwrap_err()
+            .to_string()
+            .contains("application context")
+    );
+    assert!(
+        env.render_str("{{ 'now'|php_strtotime }}", ())
+            .unwrap_err()
+            .to_string()
+            .contains("application context")
+    );
+}

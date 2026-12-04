@@ -536,21 +536,26 @@ fn carbon_locale(args: &mut Arguments<'_>) -> Result<carbon::Locale, Error> {
 }
 
 fn register_date_filters(env: &mut Environment<'static>, limits: Limits, timezone: Result<TimeZone, jiff::Error>) {
+    add_text_filter(env, limits, "php_strtotime", {
+        let timezone = timezone.clone();
+        move |value, args| {
+            let base = args.optional::<i64>("base_timestamp")?;
+            let zone = display_zone(&timezone, args.optional("tz")?)?;
+            args.finish()?;
+            let base = match base {
+                Some(base) => Timestamp::from_second(base)
+                    .map_err(|_| invalid("base timestamp is outside the supported date range"))?,
+                None => clock()?.timestamp(),
+            };
+            Ok(php::strtotime(value, base, &zone).map_or_else(|| Value::from(false), Value::from))
+        }
+    });
     add_text_filter(env, limits, "carbon_parse", {
         let timezone = timezone.clone();
         move |value, args| {
             let zone = display_zone(&timezone, args.optional("tz")?)?;
             args.finish()?;
-            let relative = matches!(
-                value.trim().to_ascii_lowercase().as_str(),
-                "" | "now" | "today" | "tomorrow" | "yesterday"
-            );
-            let now = if relative {
-                clock()?.timestamp()
-            } else {
-                Timestamp::UNIX_EPOCH
-            };
-            let date = carbon::parse(value, &zone, now).map_err(core_error)?;
+            let date = carbon::parse(value, &zone, ParseClock).map_err(core_error)?;
             Ok(date.to_string())
         }
     });
@@ -573,6 +578,16 @@ fn register_date_filters(env: &mut Environment<'static>, limits: Limits, timezon
         let zone = display_zone(&timezone, tz)?;
         parse_date(value, &zone, tz.is_some())
     };
+    add_filter(env, limits, "carbon_modify", {
+        let parse = parse.clone();
+        move |value, args| {
+            let modifier = args.required("modifier")?;
+            let tz = args.optional("tz")?;
+            args.finish()?;
+            let date = carbon::modify(parse(value, tz)?, modifier).map_err(core_error)?;
+            Ok(date.to_string())
+        }
+    });
     add_filter(env, limits, "carbon_format", {
         let parse = parse.clone();
         move |value, args| {
@@ -748,6 +763,17 @@ fn clock() -> Result<ZonedDateTime, Error> {
         Ok(laravel::now())
     } else {
         Err(invalid("requires a Laravel application context"))
+    }
+}
+
+struct ParseClock;
+
+impl carbon::CarbonInput for ParseClock {
+    fn to_zoned_datetime(&self) -> crate::Result<ZonedDateTime> {
+        if Context::current().is_none() {
+            return Err(crate::Error::invalid_argument("requires a Laravel application context"));
+        }
+        Ok(laravel::now())
     }
 }
 

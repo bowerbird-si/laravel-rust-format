@@ -3,6 +3,7 @@
 //! | Rust | PHP |
 //! | --- | --- |
 //! | [`number_format`], [`number_format_with`] | `number_format($num, $decimals, $decimal_separator, $thousands_separator)` |
+//! | [`strtotime`], [`date_create`] | `strtotime($text, $baseTimestamp)`, `date_create($text, $tz)` |
 //! | [`round`], [`round_with`] | `round($num, $precision)` with the specified mode (default: `RoundingMode::HalfAwayFromZero`) |
 //! | [`printf`], [`vprintf`], [`fprintf`] | `printf()`, `vprintf()`, `fprintf()` |
 //! | [`json_encode`], [`json_encode_with`], [`json_encode_bytes`] | `json_encode()` |
@@ -35,6 +36,7 @@
 //! ```
 
 mod coerce;
+mod dates;
 mod decimal;
 mod json;
 mod preg_split;
@@ -43,6 +45,7 @@ mod value;
 
 pub(crate) use coerce::strval_cow;
 pub use coerce::{boolval, floatval, intval, loose_eq, strval, try_loose_eq};
+pub use dates::{date_create, strtotime};
 pub use json::{JsonFlags, json_encode, json_encode_bytes, json_encode_with};
 pub use preg_split::{
     PREG_SPLIT_DELIM_CAPTURE, PREG_SPLIT_NO_EMPTY, PREG_SPLIT_OFFSET_CAPTURE, preg_split, preg_split_with,

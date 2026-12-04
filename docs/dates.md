@@ -25,7 +25,27 @@ assert_eq!(carbon::create_from_format("!Y-m", "2024-02", &paris).unwrap().day(),
 assert_eq!(carbon::create_from_timestamp(-0.25, &TimeZone::UTC).unwrap().subsec_nanosecond(), 750_000_000);
 ```
 
-`parse` accepts ISO calendar dates and date-times, RFC 3339 offsets, and RFC 9557 bracketed time zones. It recognizes `now`, the empty string, `today`, `tomorrow` and `yesterday` using the supplied clock. Embedded offsets and zones take precedence over the zone argument. General `strtotime` expressions return an error. `create_from_timestamp` takes integer or float Unix seconds and rounds floats to microseconds.
+`parse` accepts PHP's free-form date grammar, including ISO week dates, English month
+names, time zones and relatives like `next Friday noon`. It also accepts RFC 9557
+bracketed zones. The supplied clock freezes Carbon's relative expressions.
+`modify` uses its input date as the clock and preserves the receiver's zone for ordinary
+modifiers. `create_from_timestamp` takes integer or float Unix seconds and rounds floats
+to microseconds.
+
+```rust
+use jiff::{civil::date, tz::TimeZone};
+use laravel_rust_format_core::carbon;
+
+let base = date(2024, 1, 31).at(8, 15, 0, 0);
+let friday = carbon::parse("next Friday noon", &TimeZone::UTC, base).unwrap();
+assert_eq!(carbon::to_date_time_string(friday).unwrap(), "2024-02-02 12:00:00");
+
+let rolled = carbon::modify(base, "+1 month").unwrap();
+assert_eq!(carbon::to_date_time_string(rolled).unwrap(), "2024-03-02 08:15:00");
+```
+
+For PHP's constructor and Unix-seconds interfaces, see [PHP functions](php-functions.md).
+The [parity guide](parity.md#free-form-date-grammar) lists grammar coverage and limits.
 
 `create_from_format` reads numeric and named dates, clock fields, offsets and IANA zone names with PHP’s pattern letters. The supported letters are `d j D l S z F M m n X x Y y a A g h G H i s u v e O P p T U c`. Use `!` to reset fields parsed to that point and initialize missing fields to the epoch. Use `|` to apply epoch defaults only to unparsed fields. With an explicit clock, `create_from_format_with_now` can inherit omitted fields. Input with unconsumed trailing data returns the diagnostic `Trailing data`. The `+` modifier permits that suffix.
 

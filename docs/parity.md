@@ -205,6 +205,70 @@ Large English spellouts preserve ICU's differences between integer and float inp
 - **Offset seconds.** PHP can carry seconds in a fixed offset. For the RFC 9557 test annotations with offset seconds, the harness constructs a Jiff fixed zone explicitly instead of parsing those annotations as minute-precision Temporal offsets.
 - **Range and precision.** The input must fit in the relevant Jiff type. PHP may represent more years. Date formatting truncates nanoseconds to the applicable microseconds or milliseconds. Carbon’s `toISOString()` rejects local year zero, represented by `Ok(None)` in Rust. English is the default locale.
 
+### Free-form date grammar
+
+`php::strtotime`, `php::date_create`, `carbon::parse` and `carbon::modify` use the
+same grammar. Each takes a caller-supplied clock or receiver. The grammar follows
+the [PHP date and time formats manual](https://www.php.net/manual/en/datetime.formats.php)
+and tests compare PHP's output in both local runtimes.
+
+| Constructs | Supported forms |
+| --- | --- |
+| Numeric dates | ISO basic and extended calendar dates, signed four-digit years, US month/day[/year], year/month/day, GNU year-month, European day-month-four-digit-year and dotted day/month/year forms |
+| Textual dates | English full and abbreviated months, Roman months in calendar expressions, day ordinals, month/year, year/month, month/day, day/month, and three-field dates with a textual month |
+| ISO weeks and ordinal dates | Basic or extended `YYYYWww` with an optional weekday, and `YYYYDDD` or `YYYY.DDD` |
+| Clock | 12-hour am/pm with optional periods, hour-only forms with am/pm, 24-hour colon, dot and compact forms, a `T` prefix, fractional seconds, and the MS SQL fractional meridiem form |
+| Offsets and zones | `Z`, `±H`, `±HHMM`, colon offsets, offset seconds, uppercase `GMT` followed by an offset, PHP's selected offsets for zone abbreviations, and named zones in Jiff's database |
+| Compound dates | MySQL, SOAP, XML-RPC, EXIF, WDDX, Common Log Format, RFC 822/850/1036/1123/2822/3339/7231, ATOM, COOKIE, RSS and W3C spellings |
+| Relative clock | `now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`, `front of` and `back of` |
+| Relative units | Signed quantities and English ordinal or direction words. Years, months, weeks, fortnights, days, weekdays, hours, minutes, seconds, milliseconds and microseconds. `ago` negates accumulated relative fields. |
+| Relative weekdays and month boundaries | Weekdays alone, counted and ordinal weekdays, `last/this/next week` with or without a weekday, `first/last day of`, and `first/second/…/last <weekday> of` the current or a supplied month |
+| Unix time | `@<seconds>`, with up to six fractional digits in the PHP grammar. Carbon's constructor also handles numeric strings and its own `@` timestamp conversion. |
+| Normalization | Day and month zero, day overflow within 0–31, hour 24, leap seconds, month-end relative rollover, and PHP's upper/lower fold selection for the tested named zones |
+
+A complete date with no time defaults to midnight. `modify` instead keeps the
+receiver's time unless the expression sets it. An embedded zone normally overrides
+the constructor's zone. A frozen Carbon parse of a clock-dependent expression goes
+through Carbon's modification semantics, which keep the receiver's zone except for
+`@` timestamps. `strtotime` reads missing wall fields in the default zone even
+when the expression carries a different output zone. `date_create` reads those
+fields in the effective output zone.
+
+The `php_strtotime` oracle uses native `strtotime($text, $baseTimestamp)` and passes
+the frozen receiver directly to native `modify` and Carbon's constructor. It
+calls native `date_create` for fully specified dates. PHP exposes no clock argument
+for `date_create`, so for incomplete expressions the oracle uses `date_parse` to
+choose the effective zone, then freezes seconds with `strtotime` and reads the
+fraction from `modify`. For fixed offsets, it adjusts the frozen base to UTC wall
+fields before the `strtotime` call. The modifier's embedded zone is irrelevant
+when reading its fractional field. The oracle drops the inherited fraction when
+the constructor supplies a date or time and accounts for subsecond carry.
+
+Known limits:
+
+- The free-form grammar is English. Carbon's locale-specific parsers and the
+  additional natural-language rewrites in Carbon's `change()` fallback are outside
+  this API.
+- Jiff's civil and timestamp range excludes PHP's five-or-more-digit expanded
+  years and some timestamps PHP represents as 64-bit integers. Large relative
+  amounts that exceed the supported range fail.
+- Abbreviations preserve their effective offset. The returned Jiff date does
+  not retain PHP's abbreviation identity or daylight-saving metadata for a fixed
+  abbreviation. Named zones depend on the host's available IANA records. Some
+  aliases accepted by a PHP `DateTimeZone` argument are outside PHP's free-form
+  zone syntax. Offsets outside Jiff's supported range fail.
+- PHP warnings are not returned. For example, PHP treats an otherwise unknown
+  short word after a valid zone as a duplicate zone warning and can still accept
+  the expression. PHP's byte-level quirks around repeated signs, uncommon
+  punctuation, and combinations of several competing calendar or month-boundary
+  tokens are outside the guaranteed grammar.
+- RFC 9557 zone annotations are a `carbon::parse` extension. They use Jiff's
+  annotation rules. The two PHP functions use PHP zone syntax.
+
+Regenerate the cases with `python3 conformance/tools/php_strtotime.py`, followed by
+`conformance/generate.sh php_strtotime`. The time zone abbreviation offsets come
+from PHP's public timezone APIs via `conformance/tools/php_date_zones.php`.
+
 ### Calendar and locale
 
 - The calendar follows Carbon's default English week (Monday to Sunday), weekend (Saturday and Sunday), and month overflow. Rust callers can choose the boundary weekday or no-overflow arithmetic explicitly. PHP's global settings, anchor-day overflow mode and locale-specific weekend settings are outside this API.

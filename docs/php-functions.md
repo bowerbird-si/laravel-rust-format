@@ -2,6 +2,25 @@
 
 Import `laravel_rust_format_core::php` for PHP core behavior. Use [`str`](strings.md) for Laravel’s Unicode string helpers and [`number`](numbers.md) for Laravel’s English number helpers.
 
+## Free-form dates
+
+`strtotime(text, now, &zone)` returns Unix seconds. `date_create(text, &zone, now)`
+returns a Jiff zoned date-time and keeps microseconds. An invalid expression returns
+`None`, the Rust representation of PHP's `false`. An explicit zone in the expression
+overrides the output zone. Both functions require a clock.
+
+```rust
+use jiff::{Timestamp, tz::TimeZone};
+use laravel_rust_format_core::{carbon, php};
+
+let base = Timestamp::UNIX_EPOCH;
+assert_eq!(php::strtotime("+1 week", base, &TimeZone::UTC), Some(604800));
+assert_eq!(php::strtotime("unknown date?", base, &TimeZone::UTC), None);
+
+let date = php::date_create("2024-02-30 24:00 GMT+2", &TimeZone::UTC, base).unwrap();
+assert_eq!(carbon::format(date, "Y-m-d H:i P").unwrap(), "2024-03-02 00:00 +02:00");
+```
+
 ## Rounding and printing
 
 ```rust
