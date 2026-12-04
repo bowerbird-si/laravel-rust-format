@@ -52,6 +52,14 @@ jobs:
         run: |
           php conformance/php/generate.php
           php conformance/tools/number_currency_data.php crates/core/src/number
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: php8.4-icu72
+          path: |
+            conformance/expected/php8.4-icu72
+            crates/core/src/number/icu72.rs
+            crates/core/src/number/icu_registry.rs
+          if-no-files-found: error
       - name: Committed production fixtures are what PHP generates
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -61,14 +69,6 @@ jobs:
           else
             echo "php8.4-icu72 fixtures are not committed yet; uploading them for review."
           fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: php8.4-icu72
-          path: |
-            conformance/expected/php8.4-icu72
-            crates/core/src/number/icu72.rs
-            crates/core/src/number/icu_registry.rs
-          if-no-files-found: error
 
   production-runtime-tests:
     name: Rust matches PHP 8.4 / ICU 72
