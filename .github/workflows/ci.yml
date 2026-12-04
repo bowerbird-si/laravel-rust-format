@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +16,13 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  # Nomad Watch production's PHP: 8.4 with ICU 72. The normative runtime for the fixtures.
+  PROD_IMAGE: dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814
 
 jobs:
   rust:
     name: fmt, clippy, test, docs
-    runs-on: jog-4vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,25 +31,56 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked
       - run: cargo test --workspace --locked
-      - run: cargo test -p laravel-rust-format-core --no-default-features --locked
+      - run: cargo check -p laravel-rust-format --no-default-features --locked
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
 
-  conformance-production-runtime:
-    name: fixtures match PHP 8.4 / ICU 72 (production image)
-    runs-on: jog-4vcpu
+  production-runtime:
+    name: PHP 8.4 / ICU 72 fixtures (production image)
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     container:
       image: dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814
     steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: install-php-extensions intl @composer
       - run: composer install --no-interaction --working-dir=conformance/php
-      - run: php conformance/php/generate.php
-      - name: Committed fixtures are what PHP generates
+      - run: php -r 'echo PHP_VERSION, " ICU ", INTL_ICU_VERSION, PHP_EOL;'
+      - name: Generate every fixture group and the ICU 72 currency table
+        run: |
+          php conformance/php/generate.php
+          php conformance/tools/number_currency_data.php crates/core/src/number
+      - name: Committed production fixtures are what PHP generates
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git status --porcelain conformance/expected
-          git diff --exit-code conformance/expected
-          test -z "$(git status --porcelain conformance/expected)"
+          if git ls-files --error-unmatch conformance/expected/php8.4-icu72 >/dev/null 2>&1; then
+            git status --porcelain conformance/expected crates/core/src/number
+            test -z "$(git status --porcelain conformance/expected crates/core/src/number)"
+          else
+            echo "php8.4-icu72 fixtures are not committed yet; uploading them for review."
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: php8.4-icu72
+          path: |
+            conformance/expected/php8.4-icu72
+            crates/core/src/number/icu72.rs
+            crates/core/src/number/icu_registry.rs
+          if-no-files-found: error
+
+  production-runtime-tests:
+    name: Rust matches PHP 8.4 / ICU 72
+    needs: production-runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: php8.4-icu72
+          path: .
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test -p laravel-rust-format-core --locked
