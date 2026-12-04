@@ -1,11 +1,10 @@
-name: Daily compatibility
+name: Compatibility
 
-# Runs against the framework's 0.x branch (it releases almost daily) and against the newest
-# Laravel 13 and Carbon 3, so a change upstream shows up before users meet it.
+# Runs by hand only: against the framework's 0.x branch, against the newest Laravel 13 and
+# Carbon 3, and a seeded randomized comparison with production PHP. Package repositories have
+# no scheduled workflows; the organisation's central daily job runs the framework canary.
 
 on:
-  schedule:
-    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
