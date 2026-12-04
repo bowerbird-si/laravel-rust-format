@@ -78,15 +78,22 @@ impl Locale {
             "scr" => "sh",
             other => other,
         };
-        loop {
+        if let Some((code, _)) = lookup(key) {
+            return Self(code);
+        }
+        if let Some((tag, _)) = key.split_once('@') {
+            key = tag;
             if let Some((code, _)) = lookup(key) {
                 return Self(code);
             }
-            match key.split_once('@').or_else(|| key.rsplit_once('_')) {
-                Some((parent, _)) => key = parent,
-                None => return Self::default(),
-            }
         }
+        while let Some((parent, _)) = key.rsplit_once('_') {
+            if let Some((code, _)) = lookup(parent) {
+                return Self(code);
+            }
+            key = parent;
+        }
+        Self::default()
     }
 
     /// The resolved Carbon locale code, like reading `$date->locale()` in PHP.

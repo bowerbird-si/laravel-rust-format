@@ -400,29 +400,76 @@ impl AsPhpValue for serde_json::Value {
 #[cfg(feature = "serde_json")]
 impl From<&serde_json::Value> for PhpValue {
     fn from(value: &serde_json::Value) -> Self {
-        owned(value)
+        owned(value, false).expect("serde_json values are acyclic")
     }
 }
 
-fn owned(value: &(impl AsPhpValue + ?Sized)) -> PhpValue {
-    match value.kind() {
+/// Copies PHP host values, checking the 512-array traversal limit.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{PhpValue, try_owned_value};
+/// assert_eq!(try_owned_value("a").unwrap(), PhpValue::String("a".into()));
+/// ~~~
+pub fn try_owned_value(value: &(impl AsPhpValue + ?Sized)) -> Result<PhpValue> {
+    owned(value, true)
+}
+
+fn scalar(kind: PhpKind<'_>) -> Option<PhpValue> {
+    Some(match kind {
         PhpKind::Null => PhpValue::Null,
         PhpKind::Bool(value) => PhpValue::Bool(value),
         PhpKind::Int(value) => PhpValue::Int(value),
         PhpKind::Float(value) => PhpValue::Float(value),
         PhpKind::String(value) => PhpValue::String(value.into()),
-        PhpKind::Array(_) => PhpValue::Array(collect_entries(
-            value.entries().map(|(key, value)| (key.into_owned(), value)),
-        )),
-    }
+        PhpKind::Array(_) => return None,
+    })
 }
 
-fn collect_entries<'a, T: AsPhpValue + ?Sized + 'a>(entries: impl Iterator<Item = (PhpKey, &'a T)>) -> PhpArray {
+fn owned(value: &(impl AsPhpValue + ?Sized), bounded: bool) -> Result<PhpValue> {
+    if let Some(value) = scalar(value.kind()) {
+        return Ok(value);
+    }
+    Ok(PhpValue::Array(collect_entries(
+        value.entries().map(|(key, value)| (key.into_owned(), value)),
+        bounded,
+    )?))
+}
+
+fn collect_entries<'a, T: AsPhpValue<Element = T> + ?Sized + 'a>(
+    entries: impl Iterator<Item = (PhpKey, &'a T)>,
+    bounded: bool,
+) -> Result<PhpArray> {
     let mut result = PhpArray::default();
     for (key, value) in entries {
-        result.push_entry(key, owned(value));
+        let value = if let Some(value) = scalar(value.kind()) {
+            value
+        } else {
+            let mut stack = vec![(key, PhpArray::default(), value.entries())];
+            while !stack.is_empty() {
+                if bounded {
+                    crate::error::check_array_depth(stack.len())?;
+                }
+                let (_, array, entries) = stack.last_mut().expect("active array");
+                match entries.next() {
+                    Some((key, value)) => {
+                        if let Some(value) = scalar(value.kind()) {
+                            array.push_entry(key.into_owned(), value);
+                        } else {
+                            stack.push((key.into_owned(), PhpArray::default(), value.entries()));
+                        }
+                    }
+                    None => {
+                        let (key, array, _) = stack.pop().expect("active array");
+                        let parent = stack.last_mut().map_or(&mut result, |(_, array, _)| array);
+                        parent.push_entry(key, PhpValue::Array(array));
+                    }
+                }
+            }
+            continue;
+        };
+        result.push_entry(key, value);
     }
-    result
+    Ok(result)
 }
 
 /// PHP's `array_filter($array)` without a callback. Retains the keys of truthy values.
@@ -439,12 +486,13 @@ fn collect_entries<'a, T: AsPhpValue + ?Sized + 'a>(entries: impl Iterator<Item 
 /// ```
 pub fn array_filter(array: &(impl AsPhpValue + ?Sized)) -> Result<PhpArray> {
     require_array(array.kind())?;
-    Ok(collect_entries(
+    collect_entries(
         array
             .entries()
             .filter(|(_, value)| super::boolval(*value))
             .map(|(key, value)| (key.into_owned(), value)),
-    ))
+        true,
+    )
 }
 
 /// PHP's `array_values($array)`. Renumbers the entries from zero in their original order.
@@ -459,12 +507,13 @@ pub fn array_filter(array: &(impl AsPhpValue + ?Sized)) -> Result<PhpArray> {
 /// ```
 pub fn array_values(array: &(impl AsPhpValue + ?Sized)) -> Result<PhpArray> {
     require_array(array.kind())?;
-    Ok(collect_entries(
+    collect_entries(
         array
             .entries()
             .enumerate()
             .map(|(index, (_, value))| (PhpKey::Int(index as i64), value)),
-    ))
+        true,
+    )
 }
 
 fn require_array(kind: PhpKind<'_>) -> Result<()> {

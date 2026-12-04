@@ -150,6 +150,10 @@ for index in range(200):
         extra = rng.choice([(), (digits,), (0, digits)])
     add(function, f"seeded-wide-{index}", value, *extra)
 
+nan = {"t": "float", "v": "NAN"}
+add("clamp", "nan-inexact-integer-min", nan, -9007199254740993, 0)
+add("clamp", "inexact-integer-nan-min", -9007199254740993, nan, 0)
+
 out = Path(__file__).resolve().parents[1] / "cases" / "number.json"
 lines = ",\n".join(f"    {json.dumps(case, ensure_ascii=False)}" for case in cases)
 out.write_text(f'{{\n  "cases": [\n{lines}\n  ]\n}}\n')

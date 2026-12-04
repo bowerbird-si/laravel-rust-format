@@ -77,4 +77,26 @@
   <li>{{ "<b>bold</b><i>italic</i>"|php_strip_tags(["b"]) }}</li>
   <li>{{ missing|str_match }}</li>
   <li>{{ none|carbon_calendar }}</li>
+  <li>{{ "abc-chat-cab"|php_trim("a..c") }}</li>
+  <li>{{ "___hello___"|php_ltrim("_") }}</li>
+  <li>{{ "___hello___"|php_rtrim(characters="_") }}</li>
+  <li>{{ [12, false, "café"]|php_implode("/") }}</li>
+  <li>{{ "a,b,c"|php_explode(",", limit=2)|join("+") }}</li>
+  <li>{{ ["0", "00", false, 4]|php_array_filter|php_json_encode }}</li>
+  <li>{{ {"z": "0", "b": "é", "a": 4}|php_array_filter|php_array_values|php_implode(":") }}</li>
+  <li>{{ "👋/"|php_json_encode(flags=64, unescaped_unicode=true) }}</li>
+  <li>{{ "%2$s %1$04d"|php_sprintf(7, "café") }}</li>
+  <li>{{ "%s=%d"|php_vsprintf({"label": "id", "n": 42}) }}</li>
+  <li>{{ "CAFÉ"|str_contains(["", "Fé"], ignore_case=true) }}</li>
+  <li>{{ "été"|str_starts_with(["", "é"]) }}</li>
+  <li>{{ "été"|str_ends_with("") }}</li>
+  <li>{{ "hello"|php_str_starts_with("") }}</li>
+  <li>{{ "a猫b"|str_substr(-2, -1) }}</li>
+  <li>{{ "a猫b"|str_length }}</li>
+  <li>{{ "3 x 12"|str_match_all("/([0-9]+)|x/")|join(":") }}</li>
+  <li>{{ "aba"|str_replace(["a", "b"], ["b", "c"]) }}</li>
+  <li>{{ "x-y"|str_replace_matches(["/x/", "/y/"], ["z"]) }}</li>
+  <li>{{ 0|carbon_format("Y-m-d H:i e", tz="Europe/Brussels") }}</li>
+  <li>{{ script_payload|blade_json }}</li>
+  <li>{{ markup|php_e }}</li>
 </ul>

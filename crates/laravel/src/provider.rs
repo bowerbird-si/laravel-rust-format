@@ -1,4 +1,6 @@
 use jiff::tz::TimeZone;
+
+use crate::php::Limits;
 use laravel::config::{Config, Env, Section};
 use laravel::container::Container;
 #[cfg(feature = "minijinja")]
@@ -14,22 +16,54 @@ use laravel::foundation::ServiceProvider;
 /// ```
 /// use laravel_rust_format::FormattingConfig;
 ///
-/// let config = FormattingConfig {
-///     currency: "EUR".into(),
-///     ..FormattingConfig::default()
-/// };
+/// let config = FormattingConfig::new("EUR", "UTC");
 /// assert_eq!(config.timezone, "UTC");
 /// ```
 #[derive(Debug, Clone, Section)]
+#[non_exhaustive]
 pub struct FormattingConfig {
     /// Default currency for Laravel's `Number::currency()` filter. Use an ISO 4217 code.
     #[env("FORMATTING_CURRENCY", default = "USD")]
     pub currency: String,
 
-    /// Timezone in which Carbon filters display serialized Jiff timestamps, such as
+    /// Timezone in which clock helpers and Carbon filters display timestamps, such as
     /// `"America/Chicago"`.
     #[env("FORMATTING_TIMEZONE", default = "UTC")]
     pub timezone: String,
+
+    /// Per-call byte and collection limits for template formatting.
+    #[env(with = limits_from_env)]
+    pub limits: Limits,
+}
+
+impl FormattingConfig {
+    /// Sets the default currency and display timezone. Laravel validates both at boot.
+    ///
+    /// ```
+    /// use laravel_rust_format::FormattingConfig;
+    /// let config = FormattingConfig::new("EUR", "Europe/Brussels");
+    /// assert_eq!(config.currency, "EUR");
+    /// ```
+    pub fn new(currency: impl Into<String>, timezone: impl Into<String>) -> Self {
+        Self {
+            currency: currency.into(),
+            timezone: timezone.into(),
+            ..Self::default()
+        }
+    }
+}
+
+fn limits_from_env(env: &Env) -> Option<Limits> {
+    let output_bytes = env.get("FORMATTING_MAX_OUTPUT_BYTES");
+    let collection_items = env.get("FORMATTING_MAX_COLLECTION_ITEMS");
+    if output_bytes.is_none() && collection_items.is_none() {
+        return None;
+    }
+    let defaults = Limits::default();
+    Some(Limits::new(
+        output_bytes.unwrap_or(defaults.max_output_bytes),
+        collection_items.unwrap_or(defaults.max_collection_items),
+    ))
 }
 
 /// Registers the formatting configuration and, with the default `minijinja` feature, the

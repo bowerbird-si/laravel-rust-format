@@ -1156,6 +1156,7 @@
         {"id": "ucwords-letter-range", "fn": "ucwords", "args": ["foo-aab.azb", "a..z"]},
         {"id": "ucwords-digit-range", "fn": "ucwords", "args": ["word9other2third", "0..9"]},
         {"id": "ucwords-descending-range", "fn": "ucwords", "args": ["foo-aab.azb", "z..a"]},
-        {"id": "ucwords-leading-delimiter", "fn": "ucwords", "args": ["-one-two", "-"]}
+        {"id": "ucwords-leading-delimiter", "fn": "ucwords", "args": ["-one-two", "-"]},
+        {"id": "echo-scientific-midpoint-retains-zero", "fn": "echo", "args": [{"t": "float", "v": "100000000000005.0"}]}
     ]
 }

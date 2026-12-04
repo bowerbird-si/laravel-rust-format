@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use crate::{Error, PhpNumber, Result};
+use crate::{Error, PhpNumber, Result, php::Limits};
 
 use super::decimal::Decimal;
 
@@ -38,11 +38,17 @@ pub fn trim(number: impl Into<PhpNumber>) -> PhpNumber {
 /// ```
 pub fn clamp(number: impl Into<PhpNumber>, min: impl Into<PhpNumber>, max: impl Into<PhpNumber>) -> PhpNumber {
     let (number, min, max) = (number.into(), min.into(), max.into());
-    let lower_bounded = if compare(number, min) == Some(Ordering::Less) {
-        min
-    } else {
-        number
+    // PHP's nested max selects the first operand for unordered comparisons.
+    // Its mixed-number path selects the second if the integer loses precision.
+    let choose_min = match compare(number, min) {
+        Some(order) => order == Ordering::Less,
+        None => matches!(
+            (number, min),
+            (PhpNumber::Int(int), PhpNumber::Float(_)) | (PhpNumber::Float(_), PhpNumber::Int(int))
+                if !int_is_exact_float(int)
+        ),
     };
+    let lower_bounded = if choose_min { min } else { number };
     if compare(lower_bounded, max) == Some(Ordering::Less) {
         lower_bounded
     } else {
@@ -77,6 +83,34 @@ pub fn pairs_with(
     start: impl Into<PhpNumber>,
     offset: impl Into<PhpNumber>,
 ) -> Result<Vec<[PhpNumber; 2]>> {
+    Limits::UNLIMITED.pairs_with(to, by, start, offset)
+}
+
+impl Limits {
+    /// Laravel's Number::pairs with ceilings on pair count and collection bytes.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::php::Limits;
+    /// assert!(Limits::new(1024, 2).pairs_with(10, 5, 0, 1).is_err());
+    /// ~~~
+    pub fn pairs_with(
+        self,
+        to: impl Into<PhpNumber>,
+        by: impl Into<PhpNumber>,
+        start: impl Into<PhpNumber>,
+        offset: impl Into<PhpNumber>,
+    ) -> Result<Vec<[PhpNumber; 2]>> {
+        pairs_with_limits(to, by, start, offset, self)
+    }
+}
+
+fn pairs_with_limits(
+    to: impl Into<PhpNumber>,
+    by: impl Into<PhpNumber>,
+    start: impl Into<PhpNumber>,
+    offset: impl Into<PhpNumber>,
+    limits: Limits,
+) -> Result<Vec<[PhpNumber; 2]>> {
     let (to, by, mut lower, offset) = (to.into(), by.into(), start.into(), offset.into());
     if by.as_f64() == 0.0 {
         return Err(Error::invalid_argument("The $by argument must not be zero."));
@@ -87,12 +121,22 @@ pub fn pairs_with(
         PhpNumber::Float(n) => PhpNumber::Float(n.abs()),
     };
     let too_large = || Error::invalid_argument("Number::pairs() output too large");
+    let max_pairs = limits.collection_limit::<[PhpNumber; 2]>();
+    let limit_error = || {
+        Error::new(
+            crate::ErrorKind::LimitExceeded,
+            "Number::pairs() collection limit exceeded",
+        )
+    };
     if let (PhpNumber::Int(lower), PhpNumber::Int(to), PhpNumber::Int(step)) = (lower, to, step) {
         let span = i128::from(to) - i128::from(lower);
         let step = i128::from(step);
         let count = (span + step - 1) / step;
         if count > (isize::MAX as usize / std::mem::size_of::<[PhpNumber; 2]>()) as i128 {
             return Err(too_large());
+        }
+        if count > max_pairs as i128 {
+            return Err(limit_error());
         }
     }
     let mut output = Vec::new();
@@ -107,6 +151,9 @@ pub fn pairs_with(
         } else {
             upper
         };
+        if output.len() == max_pairs {
+            return Err(limit_error());
+        }
         output.try_reserve(1).map_err(|_| too_large())?;
         output.push([lower, upper]);
         lower = next;
@@ -116,10 +163,18 @@ pub fn pairs_with(
         && compare(lower, to) == Some(Ordering::Equal)
         && compare(last[1], to) == Some(Ordering::Less)
     {
+        if output.len() == max_pairs {
+            return Err(limit_error());
+        }
         output.try_reserve(1).map_err(|_| too_large())?;
         output.push([lower, to]);
     }
     Ok(output)
+}
+
+fn int_is_exact_float(int: i64) -> bool {
+    let float = int as f64;
+    float < -(i64::MIN as f64) && float as i64 == int
 }
 
 fn compare(a: PhpNumber, b: PhpNumber) -> Option<Ordering> {

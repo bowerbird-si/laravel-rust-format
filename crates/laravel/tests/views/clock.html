@@ -1,1 +1,1 @@
-{{ 12.5|number_currency }}|{{ published|carbon_format("Y-m-d H:i e") }}|{{ published|diff_for_humans(just_now=true) }}
+{{ 12.5|number_currency }}|{{ published|carbon_format("Y-m-d H:i e") }}|{{ published|diff_for_humans(just_now=true) }}|{{ now()|carbon_format("H:i e") }}|{{ php_date("Y-m-d H:i") }}|{{ "H:i"|php_date(tz="Europe/Brussels") }}|{{ time()|carbon_format("H:i", tz="UTC") }}|{{ php_date("u") }}
