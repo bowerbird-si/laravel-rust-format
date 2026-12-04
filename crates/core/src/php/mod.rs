@@ -41,10 +41,7 @@ pub use coerce::{boolval, floatval, intval, loose_eq, strval};
 pub use json::{JsonFlags, json_encode};
 pub use sprintf::{sprintf, sprintf_bytes};
 pub use value::{AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values};
-#[cfg(feature = "php-strings")]
 mod strings;
-#[cfg(feature = "php-strings")]
-#[allow(unused_imports)] // remove once the module has items
 pub use strings::*;
 
 use crate::PhpNumber;

@@ -79,7 +79,7 @@ Existing primitive numeric calls such as `php::echo(0.1 + 0.2)` still work. With
 
 ## Formatted strings
 
-`php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats, non-integer dynamic widths or precisions, and too few arguments return `ErrorKind::InvalidArgument`. See the [PHP sprintf reference](https://www.php.net/manual/en/function.sprintf.php).
+`php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats, non-integer dynamic widths or precisions, and too few arguments return `ErrorKind::InvalidArgument`.
 
 ```rust
 use laravel_rust_format_core::php::{sprintf, PhpValue};
@@ -103,3 +103,27 @@ assert_eq!(json_encode(&-0.0, JsonFlags::PRESERVE_ZERO_FRACTION).unwrap(), "-0.0
 ```
 
 The encoder uses PHP’s default `serialize_precision=-1`. An array becomes a JSON list when its keys are `0, 1, …` in order. Other arrays become objects. NaN, infinity and arrays beyond depth 512 return `ErrorKind::InvalidArgument`.
+
+## PHP string functions
+
+PHP 8.4 string helpers are available through `laravel_rust_format_core::php`. The string primitives take borrowed UTF-8. Helpers that take mixed or array operands use `AsPhpValue`, so a template engine can pass its own borrowed view of the values. The crate provides `PhpArray` and `PhpValue` when you need to construct these values in Rust.
+
+```rust
+use laravel_rust_format_core::php::{
+    ENT_HTML5, ENT_QUOTES, Pad, e, htmlspecialchars_with, mb_str_pad_with, str_pad_with,
+};
+
+assert_eq!(e("<p>&amp;").unwrap(), "&lt;p&gt;&amp;amp;");
+assert_eq!(
+    htmlspecialchars_with("&AMP; &bogus; '", ENT_HTML5 | ENT_QUOTES, false),
+    "&AMP; &amp;bogus; &apos;"
+);
+assert_eq!(str_pad_with("x", 2, "é", Pad::Right).unwrap(), [b'x', 0xc3]);
+assert_eq!(mb_str_pad_with("x", 4, "猫犬", Pad::Both).unwrap(), "猫x猫犬");
+```
+
+Byte-oriented calls preserve PHP's output even when it splits a multibyte character. Use the byte result directly when writing to a byte stream, or try `std::str::from_utf8` or `String::from_utf8` at a UTF-8 boundary. The `mb_*` calls operate on UTF-8 scalars. `mb_strwidth` counts combining marks as one column and uses PHP's wide-character ranges.
+
+`str_replace` and `str_ireplace` return the result and the replacement count. For multiple search terms, PHP applies each term to the output of the previous one. `strtr` with a replacement array matches the longest key first and skips rescanning the inserted text. `http_build_query` walks PHP array entries in insertion order. It drops null values and applies the numeric prefix to top-level integer keys only.
+
+Community package, not affiliated with Laravel.

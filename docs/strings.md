@@ -72,3 +72,96 @@ assert_eq!(str::plural_with_count("source", 1234), "1,234 sources");
 `plural` follows Laravel’s count rule. It keeps the word as supplied when the absolute integer part of the count is one. Pass a collection’s length explicitly. `pluralize` supplies the default count of two. Use `plural_studly` or `plural_pascal` to inflect the final segment of a compound identifier. Use `plural_with_count` for PHP’s `Str::plural($value, $count, prependCount: true)`.
 
 See [parity](parity.md) for the Unicode and PCRE versions behind these behaviors.
+
+## Search, slices and validation
+
+The `str` module provides Laravel's search, slicing, and validation helpers. Pass a borrowed `&str` for text and a slice of `&str` values for an array of needles. The slicing helpers return a borrowed view when the result is part of the original text.
+
+```rust
+use laravel_rust_format_core::str::{
+    after_last, contains_any_with, excerpt_with, is_any, position_with, substr,
+    substr_count_with, unwrap_with,
+};
+
+assert_eq!(after_last("été / 東京 / 京都", " / "), "京都");
+assert!(contains_any_with("CAFÉ", &["tea", "fé"], true));
+assert!(is_any(&["admin/*", "docs/*"], "docs/my-page"));
+assert_eq!(unwrap_with("[[hello]]", "[", "]"), "[hello]");
+assert_eq!(excerpt_with("Long prefix CAFÉ long suffix", "café", 0, "…").as_deref(), Some("…CAFÉ…"));
+
+assert_eq!(position_with("é🙂z", "z", 0, None).unwrap(), Some(2));
+assert_eq!(substr("é🙂z", -2), "🙂z");
+assert_eq!(substr_count_with("ééx", "é", 1, Some(-1)).unwrap(), 1);
+```
+
+Positions and slices use UTF-8 scalar indices by default. `substr_count_with` uses byte ranges. To supply an explicit encoding, use `length_with`, `position_with`, or `substr_encoded`. Encoded slices return bytes because PHP may split a UTF-8 scalar when interpreting the string in a single-byte encoding.
+
+## String transformations
+
+The `str` module takes UTF-8 strings and follows Laravel 13's case and string transformations. Use the short calls for PHP defaults and the corresponding `_with` functions to pass options.
+
+```rust
+use laravel_rust_format_core::str::{
+    CaseMode, Replacements, convert_case_with, mask_with, replace_many,
+    snake, studly_with, to_base64, trim, word_wrap_with,
+};
+
+assert_eq!(snake("getHTTPResponse"), "get_h_t_t_p_response");
+assert_eq!(studly_with("XML_parser", true), "XmlParser");
+assert_eq!(convert_case_with("Straße", CaseMode::Fold), "strasse");
+assert_eq!(mask_with("a🦋éb", "⭐!", 1, Some(-1)).unwrap(), "a⭐⭐b");
+assert_eq!(replace_many(&["a", "b"], Replacements::Each(&["b", "c"]), "aba", true), "ccc");
+assert_eq!(trim("\u{feff}hello\u{200b}"), "hello");
+assert_eq!(word_wrap_with("猫鳥馬 犬", 2, "|", true).unwrap(), "猫鳥|馬|犬");
+assert_eq!(to_base64("é"), "w6k=");
+```
+
+Replacement lists are ordered. Each search term sees the preceding replacements. `replace_array` handles separate replacements for individual occurrences of one term, while `swap` selects the longest matching term at each position and emits replacement text directly. For a PHP array of subject strings, apply the scalar function to each value and retain the array's keys in the caller.
+
+Default trimming includes Laravel's invisible characters. A supplied charlist uses PHP's byte rules and supports ranges such as `a..z`. The `_with` trim functions take byte slices because a charlist can remove part of a UTF-8 encoding. Base64 decoding also returns bytes.
+
+## Regex, Markdown and identifiers
+
+Import the helpers from `laravel_rust_format_core::str`. Regex support is always available. The default `markdown` and `random` features enable the Markdown and identifier APIs, respectively.
+
+The regex helpers accept delimited PHP expressions such as `/(\d+)/u`. `match_first` and `match_all`
+return capture 1 when Laravel would select it. A miss returns an empty string or empty vector,
+respectively. `is_match` accepts a single pattern or a slice and stops on the first match. Replacement
+references use PHP's syntax, including `$1`, `${1}` and `\1`. A limit applies separately to each pattern.
+
+```rust
+use laravel_rust_format_core::str::{is_match, match_first, replace_matches_with_limit};
+
+assert!(is_match(&["/^file:/", "/^https:/i"], "HTTPS://example.org").unwrap());
+assert_eq!(match_first(r"/ID-(\d+)/", "ID-42").unwrap(), "42");
+assert_eq!(replace_matches_with_limit("/x/", "y", "xxx", 1).unwrap(), "yxx");
+```
+
+`markdown` renders GFM blocks. `inline_markdown` renders inline formatting with ordinary block
+markers left as text. It can still render GFM tables. Both expose `MarkdownOptions` for `html_input`,
+`allow_unsafe_links` and `renderer.soft_break`. Like Laravel, the default allows raw HTML with the
+GFM tag filter applied and allows unsafe link schemes. These helpers render HTML and do not provide
+a general HTML sanitizer.
+
+```rust
+use laravel_rust_format_core::str::{inline_markdown, markdown};
+
+assert_eq!(markdown("## Heading\n\n~~old~~"), "<h2>Heading</h2>\n<p><del>old</del></p>\n");
+assert_eq!(inline_markdown("# **Hello**\n- ~~old~~"), "# <strong>Hello</strong>\n- <del>old</del>\n");
+```
+
+`random(16)` produces Laravel's default length. `password()` includes letters, numbers and symbols,
+and `password_with` can enable spaces or choose a different length or set of pools. Pass an explicit
+`jiff::Timestamp` to the timestamped ID helpers. Reuse an OS-backed `StrGenerator` when generating
+multiple UUIDv7s or ULIDs within the same millisecond. An injected `RandomSource` or closure controls
+the entropy for repeatable tests.
+
+```rust
+use laravel_rust_format_core::str::StrGenerator;
+
+let mut fixture = StrGenerator::new(|bytes: &mut [u8]| { bytes.fill(0); Ok(()) });
+assert_eq!(fixture.random(3).unwrap(), "AAA");
+assert_eq!(fixture.uuid().unwrap(), "00000000-0000-4000-8000-000000000000");
+```
+
+Community package, not affiliated with Laravel.

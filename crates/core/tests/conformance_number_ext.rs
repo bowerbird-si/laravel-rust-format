@@ -1,5 +1,3 @@
-#![cfg(feature = "number-ext")]
-
 mod common;
 
 use common::{V, run_group, unknown};

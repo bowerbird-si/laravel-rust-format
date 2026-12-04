@@ -13,11 +13,23 @@
 //!
 //! | Module | Ports |
 //! | --- | --- |
-//! | [`php`] | PHP core functions: `number_format`, `round`, `ucfirst`, `strtolower`, `strtoupper`, echo of numbers |
+//! | [`php`] | PHP rounding, value coercion, formatting, strings, escaping and encoding |
 //! | [`str`](mod@str) | `Illuminate\Support\Str` |
-//! | [`number`] | `Illuminate\Support\Number` (English) |
-//! | [`carbon`] | Carbon's `format()`, `toIso8601String()`, `diffForHumans()` and friends |
+//! | [`number`] | `Illuminate\Support\Number` and ICU locales |
+//! | [`carbon`] | PHP date patterns, Carbon calendar arithmetic, localized formatting and relative time |
 //! | [`prelude`] | Everything above, for `use laravel_rust_format_core::prelude::*;` |
+//!
+//! # Cargo features
+//!
+//! PCRE2 is required for Laravel's regex, wildcard and search behavior.
+//! Build with `PCRE2_SYS_STATIC=1` to use the tested bundled PCRE2 C library.
+//! Disable default features to omit Markdown and random generation.
+//! | Feature | Default | Enables |
+//! | --- | --- | --- |
+//! | `markdown` | On | `str::markdown` and `str::inline_markdown` with Comrak |
+//! | `random` | On | Random strings, passwords, UUIDs and ULIDs with `getrandom` |
+//! | `serde_json` | Off | PHP value views and conversions for `serde_json::Value` |
+//! | `carbon-locale-all` | Off | All 824 Carbon locale codes. The core always includes 28. |
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]

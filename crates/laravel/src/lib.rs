@@ -1,6 +1,6 @@
 //! PHP and Laravel formatting for Laravel for Rust applications. The Rust functions
 //! are re-exported from [`core`], and the service provider makes them available in MiniJinja
-//! templates. Human-readable numbers and Carbon differences use English.
+//! templates. English is the default for numbers and dates. Locale arguments select other outputs.
 //!
 //! # Install
 //!
@@ -59,18 +59,52 @@
 //! | `str_plural` | `count=2, prepend_count=false` | `Str::plural()` | `"city" \| str_plural(3, true)` → `3 cities` |
 //! | `str_singular` | | `Str::singular()` | `"cities" \| str_singular` → `city` |
 //! | `plural(word, count)` | Both required | `Str::plural()` without prepending the count | `plural("city", 3)` → `cities` |
-//! | `number_format_intl` | `precision=none, max_precision=none` | `Number::format()` | `2.5 \| number_format_intl(0)` → `2` |
+//! | `number_format_intl` | `precision=none, max_precision=none, locale=none` | `Number::format()` | `2.5 \| number_format_intl(0)` → `2` |
 //! | `number_file_size` | `precision=0, max_precision=none` | `Number::fileSize()` | `1536 \| number_file_size(1)` → `1.5 KB` |
-//! | `number_percentage` | `precision=0, max_precision=none` | `Number::percentage()` | `2.5 \| number_percentage(1)` → `2.5%` |
-//! | `number_currency` | `code=config.currency, precision=none` | `Number::currency()` | `42 \| number_currency("EUR")` → `€42.00` |
+//! | `number_percentage` | `precision=0, max_precision=none, locale=none` | `Number::percentage()` | `2.5 \| number_percentage(1)` → `2.5%` |
+//! | `number_currency` | `code=config.currency, precision=none, locale=none` | `Number::currency()` | `42 \| number_currency("EUR")` → `€42.00` |
 //! | `number_abbreviate` | `precision=0, max_precision=none` | `Number::abbreviate()` | `1500 \| number_abbreviate(1)` → `1.5K` |
 //! | `number_for_humans` | `precision=0, max_precision=none, abbreviate=false` | `Number::forHumans()` | `1500 \| number_for_humans(1)` → `1.5 thousand` |
-//! | `number_ordinal` | | `Number::ordinal()` | `21 \| number_ordinal` → `21st` |
+//! | `number_ordinal` | `locale=none` | `Number::ordinal()` | `21 \| number_ordinal` → `21st` |
 //! | `carbon_format` | `format` (required, PHP date letters) | `Carbon::format()` | `"2026-12-03" \| carbon_format("D, M j")` → `Thu, Dec 3` |
 //! | `carbon_iso8601` | | `Carbon::toIso8601String()` | `"2026-12-03" \| carbon_iso8601` → `2026-12-03T00:00:00+00:00` |
 //! | `carbon_iso_string` | | `Carbon::toISOString()` | `"2026-12-03" \| carbon_iso_string` → `2026-12-03T00:00:00.000000Z` |
 //! | `carbon_date_string` | | `Carbon::toDateString()` | `"2026-12-03T16:30:00+01:00" \| carbon_date_string` → `2026-12-03` |
 //! | `diff_for_humans` | `other=none, short=false, parts=1, join=false, just_now=false`. See below for keyword options. | `Carbon::diffForHumans()` | `"2026-12-02" \| diff_for_humans("2026-12-03")` → `1 day before` |
+//! | `php_nl2br` | `is_xhtml=true` | `nl2br` | `"<b>line</b>\nnext"\|php_nl2br(is_xhtml=false)` → `&lt;b&gt;line&lt;&#x2f;b&gt;&lt;br&gt;\nnext` |
+//! | `php_str_pad` | `length, pad=" ", side=1` | `str_pad` | `"x"\|php_str_pad(4, "-", side=2)` → `-x--` |
+//! | `php_wordwrap` | `width=75, line_break="\n", cut_long_words=false` | `wordwrap` | `"one two"\|php_wordwrap(4, " / ")` → `one &#x2f; two` |
+//! | `php_strip_tags` | `allowed_tags=none` | `strip_tags` | `"<b>bold</b><i>italic</i>"\|php_strip_tags(["b"])` → `&lt;b&gt;bold&lt;&#x2f;b&gt;italic` |
+//! | `str_after` | `search` | `Str::after` | `"id:42"\|str_after(":")` → `42` |
+//! | `str_after_last` | `search` | `Str::afterLast` | `"a:b:c"\|str_after_last(":")` → `c` |
+//! | `str_before` | `search` | `Str::before` | `"id:42"\|str_before(":")` → `id` |
+//! | `str_before_last` | `search` | `Str::beforeLast` | `"a:b:c"\|str_before_last(":")` → `a:b` |
+//! | `str_between` | `from, to` | `Str::between` | `"[a][b]"\|str_between("[", "]")` → `a][b` |
+//! | `str_between_first` | `from, to` | `Str::betweenFirst` | `"[a][b]"\|str_between_first("[", "]")` → `a` |
+//! | `str_camel` |  | `Str::camel` | `"user name"\|str_camel` → `userName` |
+//! | `str_snake` | `delimiter="_"` | `Str::snake` | `"UserName"\|str_snake(delimiter=".")` → `user.name` |
+//! | `str_studly` | `normalize=false` | `Str::studly` | `"user name"\|str_studly` → `UserName` |
+//! | `str_kebab` |  | `Str::kebab` | `"UserName"\|str_kebab` → `user-name` |
+//! | `str_mask` | `character, index, length=none` | `Str::mask` | `"abcdef"\|str_mask("*", 1, length=3)` → `a***ef` |
+//! | `str_pad_left` | `length, pad=" "` | `Str::padLeft` | `"猫"\|str_pad_left(3, "-")` → `--猫` |
+//! | `str_pad_right` | `length, pad=" "` | `Str::padRight` | `"猫"\|str_pad_right(3, "-")` → `猫--` |
+//! | `str_pad_both` | `length, pad=" "` | `Str::padBoth` | `"猫"\|str_pad_both(4, "-")` → `-猫--` |
+//! | `str_replace` | `search, replacement, case_sensitive=true` | `Str::replace` | `"Été"\|str_replace("é", "x", case_sensitive=false)` → `xtx` |
+//! | `str_squish` |  | `Str::squish` | `" one\t  two "\|str_squish` → `one two` |
+//! | `str_word_wrap` | `width=75, line_break="\n", cut_long_words=false` | `Str::wordWrap` | `"one two"\|str_word_wrap(4, " / ")` → `one &#x2f; two` |
+//! | `str_apa` |  | `Str::apa` | `"notes from the road"\|str_apa` → `Notes From the Road` |
+//! | `str_initials` | `capitalize=false` | `Str::initials` | `"ada lovelace"\|str_initials(capitalize=true)` → `AL` |
+//! | `str_match` | `pattern` | `Str::match` | `"ID-42"\|str_match("/ID-([0-9]+)/")` → `42` |
+//! | `str_is_match` | `pattern` | `Str::isMatch` | `"ID-42"\|str_is_match("/^ID-/")` → `True` |
+//! | `str_replace_matches` | `pattern, replacement, limit=-1` | `Str::replaceMatches` | `"blue blue"\|str_replace_matches("/blue/", "red", limit=1)` → `red blue` |
+//! | `str_markdown` | `html_input="allow", allow_unsafe_links=true, soft_break="\n"` | `Str::markdown` | `"**hello**"\|str_markdown` → `&lt;p&gt;&lt;strong&gt;hello&lt;&#x2f;strong&gt;&lt;&#x2f;p&gt;\n` |
+//! | `str_inline_markdown` | `html_input="allow", allow_unsafe_links=true, soft_break="\n"` | `Str::inlineMarkdown` | `"**hello**<br>"\|str_inline_markdown(html_input="strip")` → `&lt;strong&gt;hello&lt;&#x2f;strong&gt;\n` |
+//! | `number_spell` | `locale=none, after=none, until=none` | `Number::spell` | `100000\|number_spell(locale="en_IN")` → `one lakh` |
+//! | `number_spell_ordinal` | `locale=none` | `Number::spellOrdinal` | `123\|number_spell_ordinal` → `one hundred twenty-third` |
+//! | `carbon_iso_format` | `format, locale="en"` | `$date->isoFormat($format)` | `zoned\|carbon_iso_format("LLLL", locale="fr")` → `mardi 14 juillet 2026 09:00` |
+//! | `carbon_translated_format` | `format, locale="en"` | `$date->translatedFormat($format)` | `zoned\|carbon_translated_format("l j F", locale="fr")` → `mardi 14 juillet` |
+//! | `carbon_calendar` | `reference, locale="en"` | `$date->calendar($reference)` | `zoned\|carbon_calendar(other, locale="fr")` → `Aujourd’hui à 09:00` |
+//! | `carbon_diff_for_humans_in` | `other, locale="en"` | `$date->diffForHumans($other)` | `zoned\|carbon_diff_for_humans_in(other, locale="fr")` → `2 heures avant` |
 //!
 //! When both precisions are supplied, `max_precision` wins and removes trailing zeros.
 //! For `str_slug`, explicitly passing `language=none` disables transliteration.
@@ -109,7 +143,9 @@
 //! returns an empty string where Carbon's ISO conversion returns null (local year zero).
 //!
 //! Malformed values produce MiniJinja's `InvalidOperation` error. Outputs are ordinary
-//! values and follow the environment's autoescaping rules.
+//! values and follow the environment's autoescaping rules. Use the template engine's
+//! existing `e` or `escape` for HTML escaping and `php::e` in Rust for PHP's exact string.
+//! The Markdown and `php_nl2br` filters return ordinary strings and also follow autoescaping.
 
 #![warn(missing_docs)]
 

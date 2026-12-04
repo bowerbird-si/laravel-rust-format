@@ -39,10 +39,7 @@ use crate::PhpNumber;
 use decimal::Decimal;
 
 pub use ranges::{clamp, pairs, pairs_with, trim};
-#[cfg(feature = "number-ext")]
 mod ext;
-#[cfg(feature = "number-ext")]
-#[allow(unused_imports)] // remove once the module has items
 pub use ext::*;
 
 /// Fractional digits for Laravel's `precision` or `maxPrecision` arguments.

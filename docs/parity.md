@@ -15,9 +15,9 @@ The oracle is the output of PHP running pinned upstream packages. The target is 
 | --- | --- | --- | --- |
 | `php8.4-icu76` | 8.4.27 | 76.1 / 76.1 | Checked in |
 | `php8.5-icu76` | 8.5.12 | 76.1 / 76.1 | Checked in, with Unicode comparison adjustments below |
-| `php8.4-icu72` | 8.4.27 | 72.1 / 72.1 | Normative production reference, regenerated and checked in CI inside the pinned production image |
+| `php8.4-icu72` | 8.4.27 | 72.1 / 72.1 | Normative reference, regenerated and checked in CI inside the pinned PHP image |
 
-The two checked-in sets use Debian PHP builds with system tzdata. Their headers record Illuminate Support 13.39.0, Carbon 3.15.1, Doctrine Inflector 2.1.1 and Portable ASCII 2.1.1. The headers’ `unicode` field comes from ICU’s `IntlChar`. mbstring and PCRE2 have their own Unicode data.
+The two ICU 76 sets use Debian PHP builds with system tzdata. Their headers record Illuminate Support 13.39.0, Carbon 3.15.1, Doctrine Inflector 2.1.1 and Portable ASCII 2.1.1. The headers’ `unicode` field comes from ICU’s `IntlChar`. mbstring and PCRE2 have their own Unicode data.
 
 Run `python3 docs/tools/stats.py` from the repository root to regenerate the counts.
 
@@ -25,18 +25,25 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
+| `carbon_calendar` | 5404 | 5404 | 5404 |
 | `carbon_diff` | 2293 | 2293 | 2293 |
 | `carbon_format` | 593 | 593 | 593 |
+| `carbon_locale` | 1867 | 1867 | 1867 |
 | `number` | 1108 | 1108 | 1108 |
+| `number_ext` | 10804 | 10804 | 10804 |
 | `php` | 1157 | 1157 | 1157 |
 | `php_json` | 852 | 852 | 852 |
 | `php_sprintf` | 1708 | 1708 | 1708 |
+| `php_strings` | 2758 | 2758 | 2758 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
+| `str_pattern` | 2347 | 2347 | 2347 |
 | `str_plural` | 2138 | 2138 | 2138 |
+| `str_search` | 3335 | 3335 | 3335 |
+| `str_transform` | 2269 | 2269 | 2269 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 13939 | 13939 | 13939 |
+| **Total** | 42723 | 42723 | 42723 |
 
 ## Strings
 
@@ -45,13 +52,116 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 - **UTF-8 boundaries.** Rust takes UTF-8 strings. PHP can accept byte strings, and its final slug trim treats the separator as a byte mask. A custom multibyte separator can remove part of a character. For example, with transliteration disabled, slugging `café` with `©` as the separator leaves the bytes `63 61 66 C3` in PHP. Rust returns `caf�`, replacing the incomplete sequence.
 - **PHP counts and coercion.** The Rust string limits take nonnegative counts. In inflection, give the length of an array or Countable explicitly. The core provides English inflection and the language tables used by Portable ASCII for transliteration.
 
+### Search and transformations
+
+- Rust text arguments take valid UTF-8. Callers handle PHP's mixed input coercions, including null haystacks and non-string values passed to the predicates. The array overload of `substrReplace` accepts typed PHP strings and integer offsets or lengths, with null for defaults.
+- The explicit encoding helpers support UTF-8, UTF-16, UTF-32, UCS-2, UCS-4, and the PHP single-byte encodings (including aliases). Legacy multibyte and transfer encodings such as SJIS, Big5, UTF-7, and Base64 return `ErrorKind::Unsupported`.
+- `is`, `excerpt` and `is_url` use UTF mode and Unicode character classes, as Laravel does. The bundled Rust PCRE2 10.46 uses Unicode 16.0. The reference PHP 8.4.27 uses PCRE2 10.44 with Unicode 15.0. Unicode 16 added U+1C89 and U+1C8A as a case pair, so Rust matches `is_with("Ᲊ*", "ᲊ", true)` and `excerpt("before ᲊ after", "Ᲊ")`. The reference build misses both. Rust also accepts `https://Ᲊ.example` because its URL pattern sees U+1C89 as a letter. Other Unicode property or case-folding changes and differences in PCRE resource limits can affect results.
+- `is_url_with` treats the protocol list as raw PCRE alternatives per Laravel. PHP warnings for invalid expressions become a false result.
+- `is_json` applies PHP's 512 depth argument, so at most 511 arrays and objects can be nested. It accepts numbers with exponents outside Rust floating-point range and validates surrogate pairs without decoding the document.
+- `counted` uses the crate's English number and pluralization rules. Pass the length of a Rust collection for a PHP countable argument.
+- Case conversion and masking use UTF-8. These APIs do not expose mbstring's alternate encodings or PHP's implicit scalar coercions. Replacement helpers accept typed strings and slices, and `replace_array` accepts null entries through `Option<&str>`.
+- `word_count` follows PHP's default C locale and treats custom characters as bytes. Unicode-aware reversal, masking, padding and wrapping count Unicode scalars.
+- The reference case profiles are PHP 8.4 mbstring with Unicode 16 and PCRE2 10.44 with Unicode 15. The local PHP builds link PCRE2 10.45 with Unicode 16, adding Garay lowercase matches to `ucwords` and Garay case equivalence to case-insensitive replacement. PHP 8.5 mbstring uses Unicode 17, including new Beria Erfe and double thorn mappings and different title boundaries around U+0295. The fixture runner adapts the known differences explicitly.
+- Non-strict transliteration uses voku/portable-ascii 2.1.1 tables. Rust computes each call independently, so it follows the uncached PHP pipeline when a prior call would affect voku's warm map. Strict transliteration requires a caller-supplied ICU adapter configured for `NFKC; [:Nonspacing Mark:] Remove; NFKC; Any-Latin; Latin-ASCII;`. Production uses ICU 72. The adapter returns errors to Rust callers.
+- `flush_cache` is a no-op. The casing transforms keep no mutable caches.
+
+### Regex
+
+The core uses the same regex engine as PHP through safe `pcre2` bindings. This brings a native dependency. `pcre2-sys` can use PCRE2 discovered through `pkg-config` or compile its bundled
+PCRE2 with a C toolchain. Use `PCRE2_SYS_STATIC=1` for the tested bundled 10.46 build. The reference
+PHP 8.4.27 uses PCRE2 10.44 with Unicode 15.0. Debian's PHP 8.4 and 8.5 use PCRE2 10.45
+with Unicode 16.0. The ICU version in the fixture directory identifies the PHP build.
+
+Patterns use byte offsets. Without `u` or a leading `(*UTF)` (also spelled `(*UTF8)`), PCRE
+interprets the pattern and subject byte by byte. For example, `/^..$/` matches `é`, and `/^é$/i`
+matches `é` but misses `É`. The `u` modifier enables UTF mode and Unicode character classes.
+An explicit `(*UTF)` enables UTF mode, and `(*UCP)` selects Unicode character classes independently.
+
+In byte mode, Rust preserves the reference build's Script_Extensions sets for the 16 scripts that gained
+U+00B7 MIDDLE DOT in Unicode 16. For example, Debian PHP matches `\p{Greek}` against the byte
+`B7` inside the UTF-8 bytes `CE B7` for `η`. The reference build and Rust miss. The fixtures record
+the Debian difference for the affected byte-mode cases. The script sets come from the Unicode
+15.0 and 16.0 data.
+
+In UTF mode Rust follows the linked PCRE2 Unicode tables. With bundled PCRE2 10.46 it matches
+U+00B7 with `\p{Greek}`, recognizes U+1C89 as a letter, and folds U+1C89 and U+1C8A together.
+Those results differ from the reference build. Other properties and folds changed between Unicode
+versions can also differ. Older system builds may reject `r` or use different Unicode classes
+and boundaries. PCRE resource limits and locale tables follow the linked engine, independently
+of PHP's runtime INI or locale configuration.
+
+The supported suffix modifiers are `i`, `m`, `s`, `u`, `x`, `J`, `U`, `n` and `r`. `S` and `X`
+are accepted compatibility flags. The safe builder lacks PHP's `A` and `D` compile options, so those
+modifiers give `ErrorKind::Unsupported`. Delimiters are ASCII punctuation, including PHP's paired
+delimiters. Invalid patterns return an error where PHP emits a warning and returns a fallback.
+An invalid pattern encountered before a match therefore stops a pattern-list search. PHP's `u`
+rejects `\C`; the Rust check can also reject that token in extended-mode comments. After an empty
+match, the compatibility retry anchors the whole expression with a noncapturing wrapper. In a
+whole-pattern recursive expression such as `(?R)`, this wrapper can change the recursion on retry.
+
+Input strings are UTF-8. Byte-mode matching and numeric replacements operate on bytes internally.
+A returned capture or final replacement that cannot be represented as UTF-8 gives a typed error.
+For array subjects, map the replacement helper across the Rust collection to retain its keys.
+Callback captures expose numbered and named groups. PHP's associative `MARK` metadata and the
+arbitrary scalar coercion of PHP arguments are outside this API.
+
+### Markdown
+
+Laravel 13.39.0 uses League CommonMark's GFM converter for block Markdown. Its inline path uses
+GFM with the inlines-only extension, which disables most block syntax but retains the table
+extension. The compatibility renderer has seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
+examples, 19 curated inputs and six option cases per method.
+
+The compatibility renderer matched 704 of 707 block cases and 703 of 707 inline cases.
+It adjusts task inputs, HTML handling, URLs, image alt text and inline block behavior.
+
+The exact PHP and Rust HTML for each case is checked in
+[`conformance/tools/str_pattern_markdown_differences.json`](../conformance/tools/str_pattern_markdown_differences.json).
+
+- CommonMark 602, both modes. Comrak autolinks the URL portion inside an invalid angle-bracket autolink containing a space. League CommonMark leaves it literal.
+- GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs.
+- GFM 020, both modes. League CommonMark recognizes the email-like input with underscores as an autolink. Comrak parses part of it as emphasis.
+- CommonMark 082, inline mode. Comrak removes a literal tab at the end of the line before the soft break.
+
+League CommonMark options besides the exposed three, and PHP extension instances, are unavailable.
+Inline mode adapts a block-capable parser, so additional differences are possible where inline
+syntax spans lines that could open blocks, particularly multiline code, references and raw HTML.
+
+The CommonMark 0.31.2 and cmark-gfm extension examples are adapted under CC BY-SA 4.0.
+See [NOTICE](../NOTICE) for attribution.
+
+### Entropy and identifiers
+
+The PHP oracle checks 24 samples per random case for length, allowed characters and coverage of
+enabled password pools. When the length is shorter than the number of pools, Laravel chooses a
+subset, using each chosen pool once. An all-disabled selection raises an error even at length zero.
+For UUIDs and ULIDs the oracle checks uniqueness, alphabets, timestamp prefixes, version and variant
+bits where applicable, and strict same-millisecond ordering for UUIDv7 and ULID. The exact sampled
+IDs and password contents are deliberately excluded from fixtures.
+
+The Rust implementation uses `getrandom` for OS entropy, unbiased sampling, and small explicit
+encoders. A single generator increments its UUIDv7 and ULID entropy fields within a millisecond.
+This preserves the ordering property. Ramsey's internal UUIDv7 generator uses random increments,
+so the increments and sequences are different. In Rust, a changed explicit timestamp starts a new
+sequence. Independent convenience calls have independent entropy and state. Ordered UUIDs are v4
+COMBs with a leading 48-bit timestamp in 10-microsecond ticks, and only sort by tick. Rust rejects
+timestamps outside the unsigned 48-bit range, including dates before the Unix epoch.
+
 ## Numbers
 
-- The English helpers cover the formatting and range APIs listed in [Numbers](numbers.md). Other locales, spellout, parsing with ICU, mutable locale and currency globals, and additional PHP `round` modes are outside the current scope.
-- Currency uses captured ICU data: ICU 72.1 by default (production), ICU 76.1 through `IcuData::Icu76`. `IcuData::from_major` reports which tables are available. Installing ICU locally does not change the Rust table used. On the checked-in cases, ICU 72.1 and 76.1 print identical `Number` output.
-- **PCRE2.** The production image's PHP bundles an older PCRE2 than Debian's PHP packages. Six `headline`/`ucsplit` cases with Unicode 16 letters differ between `php8.4-icu72` and the Debian runtimes; the core follows production.
+- English helpers include formatting, spellout, parsing and ranges. Use an explicit `number::Locale` for localized decimals, percentages and currencies. Locale and currency settings are values owned by the caller.
+- The core includes ICU 72.1 (default) and ICU 76.1 tables. The decimal, percentage, currency, spellout and parsing tables are generated from each runtime. Installing ICU locally does not change the selected data. Use `IcuData::Icu76` to match that runtime. See the [conformance guide](../conformance/README.md#runtimes).
 - Float text from `echo` and `strval` uses PHP’s default `precision=14`. JSON uses shortest round-tripping decimal output at `serialize_precision=-1`.
 - `Number::pairs` returns an error when the floating-point step cannot advance. Iterating such a range in PHP could fail to terminate.
+
+### Localized numbers and parsing
+
+Decimal, percentage and currency output covers all 869 locale IDs from ICU 76.1 (including their default digit sets) and currency overrides from its public bundles. Locale IDs support hyphens and case variants. ICU alias resolution, arbitrary locale fallback and numbering-system keywords such as `en-u-nu-arab` are outside the table lookup and return `Unsupported`.
+
+Parsing uses the English decimal grammar. Spellout, spelled ordinals and numeric ordinal contexts support `en`, `en_US`, `en_GB`, `en_AU`, `en_CA` and `en_IN`. English India spellout uses lakh and crore where its ICU rules select them. Other locales return `Unsupported` for these operations. The spellout thresholds can still select decimal formatting in any listed locale. PHP's spelled ordinals have no thresholds.
+
+Large English spellouts preserve ICU's differences between integer and float inputs. For example, an integer of 10¹⁸ displays as grouped digits, and the same value as a float uses ICU's bounded substitution and spells an amount based on 2⁵⁴. PHP returns `false` on parse failure. It can also return the signed minimum for an integer parse of `NaN`, which is retained.
 
 ## PHP values and formatting
 
@@ -59,13 +169,43 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 - **Locale and bytes.** `sprintf` uses the C locale. PHP string precision, field width and character conversion count bytes. Use `sprintf_bytes` when the result can include invalid UTF-8. Input strings and keys in the shared value model are UTF-8.
 - **JSON and arrays.** The same ordered array may encode as a list or object depending on its keys. JSON returns an error on nonfinite floats and at depth above 512. The supported JSON flags and cast rules are listed in the [PHP functions guide](php-functions.md).
 
+### PHP string functions
+
+- Borrowed `&str` input guarantees valid UTF-8. PHP's invalid-input handling via `ENT_SUBSTITUTE` and `ENT_IGNORE` has no effect on that input. HTML and mbstring use UTF-8. The caller supplies application defaults such as the query separator when they differ from PHP's standard defaults.
+- `AsPhpValue` supplies UTF-8 scalars and arrays. The caller resolves Laravel Htmlable values, deferred displayable values and backed enums before calling `e`. Object properties and cyclic arrays are outside the query builder's array model.
+- `str_word_count` uses PHP's C-locale rules and format 0. `strtr` supports the replacement array form. PHP warnings and deprecations, including malformed character-mask warnings and the negative-width deprecation in `mb_strimwidth`, have no Rust diagnostic.
+- `md5` and `sha1` are outside this module's dependency-free scope. `crc32` returns the unsigned 32-bit checksum that 64-bit PHP exposes as a positive integer.
+- The HTML entity and mbstring width data were measured against PHP 8.4.27. Local PHP 8.5.12 widens 157 additional scalars, including U+1FAEF, from one column to two. This affects width measurement and truncation. The Rust helpers use the PHP 8.4 widths.
+
 ## Dates
 
 - **Zero offset identity.** Jiff normalizes a fixed zero offset to UTC. As a result `e` and `T` can report `UTC` where PHP can preserve a fixed `+00:00` and `GMT+0000`, or its separate `Z` identity. A nonzero fixed offset retains its offset.
 - **Time zone data.** Named zones use Jiff’s available IANA data. PHP’s time zone build and Jiff’s data source may use different versions, historical records or definitions of the standard offset. Europe/Dublin in winter can disagree on the `I` daylight-saving flag even when the offset matches. The Dublin fixture compares the name, abbreviation and offsets without asserting `I`. In a local probe at midnight on 2026-01-03, the Debian PHP and Jiff system databases returned `I=1`, while Jiff 1.1.0’s bundled database returned `I=0`. At midnight on 1880-01-01 in Europe/Amsterdam, the system databases returned `AMT` at 1172 seconds east of UTC. The bundled database returned `BMT` at 1050 seconds east of UTC. Compare the deployed tzdata if historical offsets are part of your contract.
 - **Offset seconds.** PHP can carry seconds in a fixed offset. For the RFC 9557 test annotations with offset seconds, the harness constructs a Jiff fixed zone explicitly instead of parsing those annotations as minute-precision Temporal offsets.
-- **Range and precision.** The input must fit in the relevant Jiff type. PHP may represent more years. Date formatting truncates nanoseconds to the applicable microseconds or milliseconds. Carbon’s `toISOString()` rejects local year zero, represented by `None` in Rust. Formatting and relative times use English.
+- **Range and precision.** The input must fit in the relevant Jiff type. PHP may represent more years. Date formatting truncates nanoseconds to the applicable microseconds or milliseconds. Carbon’s `toISOString()` rejects local year zero, represented by `None` in Rust. English is the default locale.
+
+### Calendar and locale
+
+- The calendar follows Carbon's default English week (Monday to Sunday), weekend (Saturday and Sunday), and month overflow. Rust callers can choose the boundary weekday or no-overflow arithmetic explicitly. PHP's global settings, anchor-day overflow mode and locale-specific weekend settings are outside this API.
+- Calendar functions use Jiff's civil date and timestamp ranges. A date calculation that cannot be represented returns an error. PHP supports years beyond Jiff's civil range of `-9999..=9999`.
+- Typed inputs replace PHP's date strings, numeric-string coercions, interval strings and modifier strings. Use `PhpNumber` for amounts, `Span` for intervals and Jiff `Weekday` for weekday modifiers. `next()` and `previous()` take an explicit weekday. The functions that compare with now require an explicit reference date.
+- `is_same_unit()` compares each operand's own wall-clock fields, so repeated local hours can match even when their instants differ. `eq()` compares instants. `is_long_year()` checks the Gregorian year, while `is_long_iso_year()` checks the ISO week year.
+- Carbon's `decade` property numbers decades by rounding year/10 up. The decade boundary methods use calendar decades starting in years that end in zero.
+- PHP can return an integer or float for `offsetHours`. Rust returns `f64`. The filtered difference functions return integers, and `diff_in_unit` casts them to float, like PHP. `timestamp_float` expresses Unix seconds via Carbon's precise microsecond timestamp.
+- `average()` reproduces Carbon’s pre-epoch sign behavior when it rebuilds a negative Unix second with a positive fractional component.
+- `nth_of_*` returns `None` for Carbon's false. Carbon accepts a negative `nthOfQuarter()` result in an earlier quarter of the same year.
+- The default locale data covers `ar`, `cs`, `da`, `de`, `el`, `en`, `en_GB`, `es`, `fi`,
+  `fr`, `he`, `hi`, `id`, `it`, `ja`, `ko`, `nb`, `nl`, `pl`, `pt`, `pt_BR`, `ru`, `sv`,
+  `th`, `tr`, `uk`, `vi` and `zh_CN`. Enable `carbon-locale-all` for all 824 shipped codes.
+  Other codes fall back through installed parents to English. `auto` is English.
+- Locale data is pinned to Carbon 3.15.1. Custom translators, caller-defined aliases, custom
+  calendar patterns, and the optional second argument to `isoFormat` are outside the Rust API.
+- Localized `diff_for_humans_in` uses Carbon's default one-part options. The English
+  `DiffForHumans` builder offers the other options. Calendar references are plain dates or
+  times without an independently selected locale.
 
 ## Template boundaries
 
 MiniJinja has its own HTML escaping rules. Compare formatter text before escaping when verifying PHP parity, and compare the final HTML separately. A `php_round` result that fits in a signed 64-bit integer and has no fraction is returned as an integer to reproduce ordinary PHP number display in a view. For arithmetic in Rust, the core’s `round` returns a float. See the [template reference](templates.md) for missing values, errors and date parsing.
+
+Community package, not affiliated with Laravel.

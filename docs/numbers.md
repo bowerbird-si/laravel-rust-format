@@ -60,3 +60,36 @@ assert_eq!(number::pairs(10, 5).unwrap(), [[Int(0), Int(4)], [Int(5), Int(9)], [
 ```
 
 `trim` converts whole floats to integers when they would round-trip that way through PHP JSON. `clamp` keeps the type of the selected argument. `pairs` creates a list of inclusive ranges, starting at zero with an offset of one. Use `pairs_with(to, by, start, offset)` for other bounds. The step uses its magnitude. Zero is an error, as is a step too small to advance the current bound at floating-point precision.
+
+## Localized numbers, spellout and parsing
+
+Import the functions from `laravel_rust_format_core::number`. Pass an explicit `IcuData` when output must match a particular PHP runtime.
+
+```rust
+use laravel_rust_format_core::number::{
+    IcuData, Locale, Precision, parse_int, spell, spell_ordinal, spell_with,
+};
+
+assert_eq!(spell(-21.05), "minus twenty-one point zero five");
+assert_eq!(spell_ordinal(123), "one hundred twenty-third");
+assert_eq!(spell_with(10, Some(2), Some(10)), "10");
+assert_eq!(parse_int("−1,234.50 kg"), Some(-1234));
+assert_eq!(parse_int("12,34"), None);
+
+let french = Locale::new("fr", IcuData::Icu76).unwrap().with_currency("EUR");
+assert_eq!(french.format(1234.5, None), "1\u{202f}234,5");
+assert_eq!(french.percentage(12.5, Precision::Exact(1)), "12,5\u{a0}%");
+assert_eq!(french.currency(1234.5, None, None).as_deref(), Some("1\u{202f}234,50\u{a0}€"));
+
+let india = Locale::new("en_IN", IcuData::Icu76).unwrap();
+assert_eq!(india.format(1234567.5, None), "12,34,567.5");
+assert_eq!(india.spell(100000, None, None).as_deref(), Ok("one lakh"));
+```
+
+Pass `None` to `Locale::format` for ICU's locale defaults. `Precision::Exact(n)` pads with trailing zeros and `Precision::Max(n)` caps the fractional digits. Pass `None` to `Locale::currency` for its currency's usual precision. A percent input is already a percentage, so 12.5 displays as 12.5 percent.
+
+Construct a context per locale and keep it for a request or closure. `with_currency` returns a copy with a different default currency. An explicit code in `Locale::currency` overrides that context's currency. A PHP-empty code (the empty string or `"0"`) uses its default.
+
+English parsing accepts a valid numeric prefix, including Unicode decimal digits and ICU's grouping equivalents. Leading whitespace and inconsistent group widths can cause parsing to return `None`. `parse_int` returns a signed 64-bit integer and follows ICU's truncation and overflow behavior. `parse_float` preserves signed zero. `parse_with` selects `ParseType::Int32`, `Int64`, or `Float` and an ICU table. The explicit PHP type values `null` and `NumberFormatter::TYPE_DEFAULT` raise `ValueError` on both tested runtimes.
+
+Community package, not affiliated with Laravel.

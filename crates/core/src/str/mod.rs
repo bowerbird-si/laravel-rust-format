@@ -17,18 +17,9 @@ pub use case::*;
 pub use limit::*;
 pub use pluralizer::*;
 
-#[cfg(feature = "str-pattern")]
 mod pattern;
-#[cfg(feature = "str-search")]
 mod search;
-#[cfg(feature = "str-transform")]
 mod transform;
-#[cfg(feature = "str-pattern")]
-#[allow(unused_imports)] // remove once the module has items
 pub use pattern::*;
-#[cfg(feature = "str-search")]
-#[allow(unused_imports)] // remove once the module has items
 pub use search::*;
-#[cfg(feature = "str-transform")]
-#[allow(unused_imports)] // remove once the module has items
 pub use transform::*;

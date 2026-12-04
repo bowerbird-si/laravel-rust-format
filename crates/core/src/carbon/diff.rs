@@ -453,6 +453,61 @@ impl<'a> DiffForHumans<'a> {
     ///     .apply(earlier, Relative::Now(now)), "2 hours");
     /// ```
     pub fn apply(&self, date: impl CarbonInput, relative: Relative<'_>) -> String {
+        let Difference {
+            parts: selected,
+            empty,
+            syntax,
+            future,
+        } = self.difference(date, relative);
+        let absolute = syntax == DiffSyntax::Absolute;
+        let clock_wording = syntax == DiffSyntax::RelativeToNow;
+        if empty && clock_wording && self.options & JUST_NOW != 0 {
+            return "just now".into();
+        }
+
+        let labels: Vec<_> = selected
+            .iter()
+            .map(|&(unit, count)| unit.render(count, self.short, self.article && !empty))
+            .collect();
+        let joined = match self.join {
+            Join::Glue(glue, last_glue) => {
+                let (last, rest) = labels.split_last().expect("at least one label");
+                if rest.is_empty() {
+                    last.clone()
+                } else {
+                    rest.join(glue) + last_glue + last
+                }
+            }
+            Join::Custom(join) => join(&labels),
+        };
+
+        if self.parts == 1 && clock_wording && !self.short {
+            match (selected[0], future) {
+                ((Unit::Day, 1), false) if self.options & ONE_DAY_WORDS != 0 => return "yesterday".into(),
+                ((Unit::Day, 1), true) if self.options & ONE_DAY_WORDS != 0 => return "tomorrow".into(),
+                ((Unit::Day, 2), false) if self.options & TWO_DAY_WORDS != 0 => return "before yesterday".into(),
+                ((Unit::Day, 2), true) if self.options & TWO_DAY_WORDS != 0 => return "after tomorrow".into(),
+                _ => {}
+            }
+        }
+
+        let joined = if !absolute && self.parts == 1 {
+            let (unit, count) = selected[0];
+            unit.render(count, self.short, self.article)
+        } else {
+            joined
+        };
+        let suffix = match (syntax, future) {
+            (DiffSyntax::Absolute, _) => "",
+            (DiffSyntax::RelativeToNow, true) => " from now",
+            (DiffSyntax::RelativeToNow, false) => " ago",
+            (_, true) => " after",
+            (_, false) => " before",
+        };
+        joined + suffix
+    }
+
+    pub(super) fn difference(&self, date: impl CarbonInput, relative: Relative<'_>) -> Difference {
         let date = date.to_zoned_datetime();
         let (reference, automatic_syntax) = match &relative {
             Relative::Now(now) => (now, DiffSyntax::RelativeToNow),
@@ -463,8 +518,6 @@ impl<'a> DiffForHumans<'a> {
         } else {
             self.syntax
         };
-        let absolute = syntax == DiffSyntax::Absolute;
-        let clock_wording = syntax == DiffSyntax::RelativeToNow;
 
         let reference = reference.with_time_zone(date.time_zone().clone());
         let future = micros(date.timestamp()) > micros(reference.timestamp());
@@ -526,53 +579,16 @@ impl<'a> DiffForHumans<'a> {
         }
         let empty = selected.is_empty();
         if empty {
-            if clock_wording && self.options & JUST_NOW != 0 {
-                return "just now".into();
-            }
             let count = i64::from(self.options & NO_ZERO_DIFF != 0);
             selected.push((fallback, count));
         }
 
-        let labels: Vec<_> = selected
-            .iter()
-            .map(|&(unit, count)| unit.render(count, self.short, self.article && !empty))
-            .collect();
-        let joined = match self.join {
-            Join::Glue(glue, last_glue) => {
-                let (last, rest) = labels.split_last().expect("at least one label");
-                if rest.is_empty() {
-                    last.clone()
-                } else {
-                    rest.join(glue) + last_glue + last
-                }
-            }
-            Join::Custom(join) => join(&labels),
-        };
-
-        if self.parts == 1 && clock_wording && !self.short {
-            match (selected[0], future) {
-                ((Unit::Day, 1), false) if self.options & ONE_DAY_WORDS != 0 => return "yesterday".into(),
-                ((Unit::Day, 1), true) if self.options & ONE_DAY_WORDS != 0 => return "tomorrow".into(),
-                ((Unit::Day, 2), false) if self.options & TWO_DAY_WORDS != 0 => return "before yesterday".into(),
-                ((Unit::Day, 2), true) if self.options & TWO_DAY_WORDS != 0 => return "after tomorrow".into(),
-                _ => {}
-            }
+        Difference {
+            parts: selected,
+            empty,
+            syntax,
+            future,
         }
-
-        let joined = if !absolute && self.parts == 1 {
-            let (unit, count) = selected[0];
-            unit.render(count, self.short, self.article)
-        } else {
-            joined
-        };
-        let suffix = match (syntax, future) {
-            (DiffSyntax::Absolute, _) => "",
-            (DiffSyntax::RelativeToNow, true) => " from now",
-            (DiffSyntax::RelativeToNow, false) => " ago",
-            (_, true) => " after",
-            (_, false) => " before",
-        };
-        joined + suffix
     }
 
     fn skips(&self, unit: Unit, case_sensitive: bool) -> bool {
@@ -580,8 +596,15 @@ impl<'a> DiffForHumans<'a> {
     }
 }
 
+pub(super) struct Difference {
+    pub(super) parts: Vec<(Unit, i64)>,
+    pub(super) syntax: DiffSyntax,
+    pub(super) future: bool,
+    empty: bool,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Unit {
+pub(super) enum Unit {
     Year,
     Month,
     Week,

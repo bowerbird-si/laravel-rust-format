@@ -1,5 +1,3 @@
-#![cfg(feature = "str-search")]
-
 mod common;
 
 use common::{Case, V, run_group, unknown};

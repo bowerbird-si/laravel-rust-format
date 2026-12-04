@@ -26,8 +26,18 @@ Pass a fixed instant to the core. Choose `Relative::Now` for clock wording or `R
 
 ## Are currencies localized?
 
-The number and relative-time helpers target English. Currency codes select the denomination and its English formatting with the available ICU data. Transliteration accepts language codes independently. [Numbers](numbers.md) · [Parity](parity.md)
+Pass a `number::Locale` in Rust or a `locale` argument to `number_currency` in a template. The currency code selects the unit, and the locale selects how to write it. [Numbers](numbers.md) · [Parity](parity.md)
+
+## Can I disable Markdown or random generation?
+
+Set `default-features = false` on the core dependency. Add back `markdown` or `random` individually when needed. PCRE2 is required for string matching. [Cargo features](../README.md#cargo-features)
+
+## Why does my Markdown appear as text in a view?
+
+MiniJinja escapes the generated tags. Use `safe` only for HTML you trust. For the Markdown options and the escapes used by PHP and MiniJinja, see [Templates](templates.md#missing-values-errors-and-html).
 
 ## Where should I look for a byte difference?
 
 Check the formatter family first. Then compare the raw string, including non-breaking spaces, minus signs and any trailing bytes. Check PHP, ICU, Unicode and tzdata versions against the fixture header. If the formatter matches and the rendered page differs, check template escaping. [Parity](parity.md)
+
+Community package, not affiliated with Laravel.
