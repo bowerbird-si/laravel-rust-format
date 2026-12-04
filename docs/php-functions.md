@@ -224,4 +224,22 @@ Use `php::Limits` to set byte and item ceilings. Its defaults are 8 MiB and 100,
 
 The PHP array helpers below limit traversal to 512 nested arrays. Use `php::try_loose_eq` if the caller needs the error. The original bool-returning `php::loose_eq` maps it to false. `php::try_owned_value`, `array_filter`, `array_values` and `http_build_query` report the same error. Owned PHP values are trees. Custom `AsPhpValue` implementations can expose reference graphs. Storage identity can short-circuit comparison and the depth check rejects traversals that would keep following a cycle. The `serde_json` `From` conversion remains infallible and uses an explicit stack for its acyclic input.
 
+## Regular expression splitting
+
+```rust
+use laravel_rust_format_core::{php::preg_split_with, str::{SplitOptions, SplitPart}};
+
+let options = SplitOptions::default().no_empty(true).offset_capture(true);
+assert_eq!(
+    preg_split_with("/,/", ",é,a", options).unwrap(),
+    [SplitPart::Offset("é".as_bytes(), 1), SplitPart::Offset(b"a", 4)],
+);
+```
+
+`preg_split` returns byte slices because PHP's regex can split a UTF-8 scalar.
+Offsets count bytes, including in Unicode mode. An unmatched interior capture
+has offset -1. Zero and -1 allow unlimited splitting within the regex policy.
+Delimiter captures and skipped empty fields do not count toward the split limit.
+
+
 Community package, not affiliated with Laravel.

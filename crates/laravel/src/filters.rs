@@ -379,6 +379,32 @@ fn register_string_filters(env: &mut Environment<'static>, limits: Limits) {
         output: limits,
         ..str::RegexLimits::default()
     };
+    add_text_filter(env, limits, "str_split", move |value, args| {
+        let pattern = args.required("pattern")?;
+        let limit = args.optional("limit")?.unwrap_or(-1);
+        let flags = args.optional("flags")?.unwrap_or(0);
+        args.finish()?;
+        let parts = str::Pattern::with_limits(pattern, regex_limits)
+            .and_then(|pattern| pattern.split_with(value, str::SplitOptions::new(limit, flags)))
+            .map_err(core_error)?;
+        Ok(parts
+            .into_iter()
+            .map(|part| match part {
+                str::SplitPart::Text(text) => Value::from(text),
+                str::SplitPart::Offset(text, offset) => Value::from(vec![Value::from(text), Value::from(offset)]),
+            })
+            .collect::<Value>())
+    });
+    add_text_filter(env, limits, "str_scan", move |value, args| {
+        let format = args.required("format")?;
+        args.finish()?;
+        let values = str::scan_with_limits(value, format, limits).map_err(core_error)?;
+        Ok(values.iter().map(crate::filters_php::template_value).collect::<Value>())
+    });
+    add_text_filter(env, limits, "str_to_boolean", |value, args| {
+        args.finish()?;
+        Ok(str::to_boolean(value))
+    });
     add_text_filter(env, limits, "str_match", move |value, args| {
         let pattern = args.required("pattern")?;
         args.finish()?;

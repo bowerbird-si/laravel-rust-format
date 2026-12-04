@@ -616,3 +616,18 @@ fn renders_rounding_modes_and_laravel_join() {
         ErrorKind::InvalidOperation
     );
 }
+
+#[test]
+fn renders_split_scan_and_boolean_filters() {
+    let env = environment(&FormattingConfig::default());
+    let template = r#"{% for word, byte in "é, a"|str_split("/, */u", flags=4) %}{{ word }}:{{ byte }} {% endfor %}
+{%- set id, label, missing = "42 apples"|str_scan("%d %s %d") -%}
+{{ id }} {{ label }} {{ missing is none }} {{ " YES "|str_to_boolean }} {{ "false"|str_to_boolean }}"#;
+    assert_eq!(
+        env.render_str(template, context! {}).unwrap(),
+        "é:0 a:4 42 apples True True False"
+    );
+    let err = env.render_str(r#"{{ "é"|str_split("//") }}"#, context! {}).unwrap_err();
+    assert_eq!(err.kind(), ErrorKind::InvalidOperation);
+    assert!(err.to_string().contains("str_split"));
+}

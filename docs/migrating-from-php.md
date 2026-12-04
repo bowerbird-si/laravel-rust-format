@@ -6,6 +6,12 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 
 | PHP or Blade call | Rust | MiniJinja |
 | --- | --- | --- |
+| `Str::of($s)->trim()->slug()->toString()` | `str::of(s).trim().slug().into_string()` | — |
+| `Str::of($s)->toBoolean()` | `str::of(s).to_boolean()` | `s\|str_to_boolean` |
+| `Str::of($s)->scan($format)` | `str::of(s).scan(format)?` or `str::scan(s, format)?` | `s\|str_scan(format)` |
+| `Str::of($s)->split($pattern, $limit, $flags)` | `str::of(s).split_with(pattern, str::SplitOptions::new(limit, flags))?` | `s\|str_split(pattern, limit, flags)` |
+| `Str::of($s)->split($length)` | `str::of(s).split_chars(length)?` | — |
+| `preg_split($pattern, $s, $limit, $flags)` | `php::preg_split_with(pattern, s, str::SplitOptions::new(limit, flags))?` | `s\|str_split(pattern, limit, flags)` for UTF-8 output |
 | `number_format($n)` | `php::number_format(n, 0)` | `n\|number_format` |
 | `number_format($n, $digits, $point, $sep)` | `php::number_format_with(n, digits, point, sep)` | `n\|number_format(digits, point, sep)` |
 | `round($n, $digits)` | `php::round(n, digits)` | `n\|php_round(digits)` |
@@ -554,6 +560,6 @@ Keep the intended zone and freeze the comparison time when comparing snapshots. 
 
 Translation helpers `__()`, `trans_choice()` and `@lang` belong to the framework’s translation layer. Collection callbacks, `parse_url()` and view IDs are outside this formatting package.
 
-The package does not yet include a fluent `Stringable` type, general non-English number parsing and spellout, additional rounding modes, JSON decoding options, `Arr::join()`, `CarbonInterval` or `CarbonPeriod` types, or general `strtotime()` and `preg_split()` support.
+The package does not yet include general non-English number parsing and spellout, additional rounding modes, JSON decoding options, `Arr::join()`, `CarbonInterval` or `CarbonPeriod` types, or general `strtotime()` support.
 
 Community package, not affiliated with Laravel.

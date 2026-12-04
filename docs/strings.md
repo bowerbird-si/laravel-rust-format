@@ -2,6 +2,49 @@
 
 Import `laravel_rust_format_core::str` for the supported `Illuminate\Support\Str` helpers.
 
+## Fluent strings
+
+```rust
+use laravel_rust_format_core::str::{of, SplitOptions, SplitPart};
+
+assert_eq!(
+    of("  Café Guide ").trim().slug().append(&[".html"]).into_string(),
+    "cafe-guide.html",
+);
+assert_eq!(of("42").pad_left_with(4, "0").unwrap().as_str(), "0042");
+assert!(of(" YES ").to_boolean());
+
+let line = of("é, a, b");
+assert_eq!(
+    line.split_with("/, */u", SplitOptions::default().limit(2).offset_capture(true)).unwrap(),
+    [SplitPart::Offset("é", 0), SplitPart::Offset("a, b", 4)],
+);
+assert_eq!(of("東京都").split_chars(2).unwrap(), ["東京", "都"]);
+```
+
+`of` accepts borrowed text, an owned `String` or a `Cow<str>`. Transformations
+consume the wrapper. Slicing keeps borrowed text borrowed. Use `?` to continue
+a chain after a fallible call, or `pipe` to wrap a closure’s text result and continue.
+`when` and `unless` apply an optional transform. Methods that return slices,
+including `explode` and `split`, borrow the wrapper.
+
+`split` takes a delimited regex, with `split_with` for the limit and flags.
+`split_chars` implements Laravel's integer overload. Use `php::preg_split` for
+arbitrary bytes. A prepared `Pattern` can split many subjects without recompiling.
+
+```rust
+use laravel_rust_format_core::{php::PhpValue, str::scan};
+
+assert_eq!(
+    scan("42 apples", "%d %s %d").unwrap(),
+    [PhpValue::Int(42), PhpValue::String("apples".into()), PhpValue::Null],
+);
+```
+
+`scan` also works as a method. Format widths and `%n` count bytes. Fields left
+unassigned after a conversion fails are null, or the collection is empty when
+PHP returns an end-of-input result before any conversion.
+
 ## Limit text by display width or by words
 
 ```rust

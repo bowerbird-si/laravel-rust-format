@@ -319,7 +319,7 @@ fn template_array(array: &PhpArray) -> Value {
         .collect()
 }
 
-fn template_value(value: &PhpValue) -> Value {
+pub(super) fn template_value(value: &PhpValue) -> Value {
     match value {
         PhpValue::Null => Value::from(()),
         PhpValue::Bool(value) => Value::from(*value),

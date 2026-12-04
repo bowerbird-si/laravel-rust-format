@@ -128,6 +128,9 @@
 //! | `str_substr` | `start, length=none` | `Str::substr()` | `"a猫b" \| str_substr(-2, -1)` → `猫` |
 //! | `str_length` |  | `Str::length()` | `"a猫b" \| str_length` → `3` |
 //! | `str_match_all` | `pattern` | `Str::matchAll()` | `"3 12" \| str_match_all("/([0-9]+)/")` → `["3", "12"]` |
+//! | `str_split` | `pattern, limit=-1, flags=0` | `preg_split()` | `"a,b" \| str_split("/,/")` → `["a", "b"]` |
+//! | `str_scan` | `format` | `Stringable::scan()` | `"42 apples" \| str_scan("%d %s")` → `[42, "apples"]` |
+//! | `str_to_boolean` | — | `Stringable::toBoolean()` | `" YES " \| str_to_boolean` → true |
 //! | `now()`, `time()` |  | Current ISO timestamp or Unix seconds from the app clock | `now() \| carbon_format("Y", tz="Asia/Tokyo")` |
 //! | `php_date` | `format, tz=none` as a function, or pass the format as filter input | PHP `date()` with the app clock | `php_date("Y")` or `"Y" \| php_date` |
 //!

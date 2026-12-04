@@ -6,6 +6,7 @@
 //! | [`round`], [`round_with`] | `round($num, $precision)` with the specified mode (default: `RoundingMode::HalfAwayFromZero`) |
 //! | [`printf`], [`vprintf`], [`fprintf`] | `printf()`, `vprintf()`, `fprintf()` |
 //! | [`json_encode`], [`json_encode_with`], [`json_encode_bytes`] | `json_encode()` |
+//! | [`preg_split`](fn@preg_split), [`preg_split_with`] | `preg_split($pattern, $subject, $limit, $flags)` |
 //! | [`echo`] | `echo $num`, interpolation, and `(string) $num` with `precision=14` |
 //! | [`ucfirst`], [`lcfirst`] | `ucfirst($string)`, `lcfirst($string)` |
 //! | [`ucwords`], [`ucwords_with`] | `ucwords($string, $separators)` |
@@ -36,12 +37,17 @@
 mod coerce;
 mod decimal;
 mod json;
+mod preg_split;
 mod sprintf;
 mod value;
 
 pub(crate) use coerce::strval_cow;
 pub use coerce::{boolval, floatval, intval, loose_eq, strval, try_loose_eq};
 pub use json::{JsonFlags, json_encode, json_encode_bytes, json_encode_with};
+pub use preg_split::{
+    PREG_SPLIT_DELIM_CAPTURE, PREG_SPLIT_NO_EMPTY, PREG_SPLIT_OFFSET_CAPTURE, preg_split, preg_split_with,
+    preg_split_with_limits,
+};
 pub use sprintf::{fprintf, printf, sprintf, sprintf_bytes, sprintf_bytes_with_limits, sprintf_with_limits, vprintf};
 pub use value::{
     AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values, try_owned_value,

@@ -60,6 +60,9 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
         "str_append",
         "str_prepend",
         "arr_join",
+        "str_split",
+        "str_scan",
+        "str_to_boolean",
     ] {
         assert_eq!(
             adapter.render_str("{{ name is filter }}", context! { name }).unwrap(),

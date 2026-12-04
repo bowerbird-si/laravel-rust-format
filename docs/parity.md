@@ -67,6 +67,23 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 - Non-strict transliteration uses voku/portable-ascii 2.1.1 tables. Rust computes each call independently, so it follows the uncached PHP pipeline when a prior call would affect voku's warm map. Strict transliteration requires a caller-supplied ICU adapter configured for `NFKC; [:Nonspacing Mark:] Remove; NFKC; Any-Latin; Latin-ASCII;`. Production uses ICU 72. The adapter returns errors to Rust callers.
 - `flush_cache` is a no-op. The casing transforms keep no mutable caches.
 
+### Fluent strings, splitting and scanning
+
+- `Stringable` accepts UTF-8 string inputs. Use PHP helpers for raw byte outputs.
+  A split, scan, trim or Base64 decode which would leave invalid UTF-8 in the fluent
+  API returns an error. `php::preg_split` keeps arbitrary bytes.
+- Invalid regexes return an error. Laravel's `Stringable::split` can return an
+  empty collection after a PHP warning. An integer pattern uses `split_chars`
+  and a delimited regex uses `split`. Regex work and output follow `RegexLimits`.
+- `scan` implements PHP's collection-returning scan, using PHP's byte widths,
+  NUL termination, numeric field limit and null fields. PHP's form that mutates
+  reference parameters is outside this API. Format validation and results are bounded.
+- `to_boolean` implements `FILTER_VALIDATE_BOOLEAN`. For example, `"false"` and
+  `"00"` return false even though `php::boolval` returns true for them.
+- Fluent methods use the string helper defaults. `new_line` uses LF, as on the
+  reference runtime. `convert_case` and `mask` use UTF-8. See the `Stringable`
+  rustdoc for the Laravel methods without a fluent equivalent.
+
 ### Regex
 
 The core uses the same regex engine as PHP through safe `pcre2` bindings. This brings a native dependency. `pcre2-sys` can use PCRE2 discovered through `pkg-config` or compile its bundled

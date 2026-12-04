@@ -144,3 +144,25 @@ impl From<f32> for PhpNumber {
         Self::Float(f64::from(value))
     }
 }
+
+pub(crate) fn radix_prefix(bytes: &[u8], radix: u32) -> (usize, Option<u64>) {
+    let mut length = 0;
+    let mut magnitude = Some(0_u64);
+    for &byte in bytes {
+        let Some(digit) = char::from(byte).to_digit(radix) else {
+            break;
+        };
+        length += 1;
+        magnitude = magnitude.and_then(|number| number.checked_mul(u64::from(radix))?.checked_add(u64::from(digit)));
+    }
+    (length, magnitude)
+}
+
+pub(crate) fn signed_magnitude(magnitude: Option<u64>, negative: bool) -> i64 {
+    let magnitude = magnitude.unwrap_or(u64::MAX);
+    if negative {
+        (-(i128::from(magnitude))).max(i128::from(i64::MIN)) as i64
+    } else {
+        magnitude.min(i64::MAX as u64) as i64
+    }
+}

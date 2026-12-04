@@ -212,4 +212,19 @@ The clock helpers require a Laravel application context and follow test travel a
 - Results use normal MiniJinja escaping in HTML. Use MiniJinja’s built-in `escape` or `e` for template escaping and `php::e` in Rust when you need the exact PHP string. Calling both on the same text can double-escape it.
 - `php_nl2br` and the Markdown filters return ordinary strings. MiniJinja escapes their tags in HTML views. Apply `safe` only to HTML you trust. Markdown's PHP defaults permit raw HTML and unsafe links. The filters accept `html_input="escape"` or `"strip"` and `allow_unsafe_links=false`.
 
+## Split and scan text
+
+```jinja
+{% for field in tags|str_split("/[,;] */u", flags=1) %}{{ field }}{% endfor %}
+{% set id, count = record|str_scan("ID=%d; count=%d") %}
+{% if enabled|str_to_boolean %}{{ id }} ({{ count }}){% endif %}
+```
+
+`str_split` accepts PHP's numeric flags and defaults to `limit=-1, flags=0`.
+Use flag 1 to skip empty fields, 2 to include captured delimiters and 4 for
+`[text, byte_offset]` pairs. `str_scan` returns typed fields, including null for
+unassigned slots. `str_to_boolean` accepts the trimmed, case-insensitive tokens
+`1`, `true`, `on` and `yes`.
+
+
 Community package, not affiliated with Laravel.

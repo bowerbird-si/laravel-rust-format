@@ -1,6 +1,8 @@
 use crate::{Error, ErrorKind, Result, php::Limits};
 use pcre2::bytes::{CaptureLocations, Regex, RegexBuilder};
 use std::{borrow::Cow, sync::OnceLock};
+mod split;
+pub use split::{SplitOptions, SplitPart};
 
 /// One delimited PHP PCRE pattern or an ordered list, as accepted by `Str::isMatch`
 /// and `Str::replaceMatches`.
