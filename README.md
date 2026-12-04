@@ -4,9 +4,9 @@ Reproduce PHP Laravel’s formatting in Rust, byte for byte for the supported in
 
 For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_format(1.005, 2)` prints `1.01`.
 
-**Contents** [Measured traps](#measured-traps) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
+Used in production across multiple projects.
 
-Use `js::from` or the `js_from` filter for Blade-style JavaScript, and `php::json_encode_with` or `blade_json` when you need explicit JSON flags and depth. The Carbon helpers parse dates and fractional Unix timestamps, keep offsets when requested and localize relative time with the same builder options. `number::Locale` formats file sizes and abbreviated magnitudes, and the string helpers append or prepend mixed PHP values.
+**Contents** [Measured traps](#measured-traps) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
 
 ## Measured traps
 
@@ -163,7 +163,9 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | Laravel for Rust’s `Str` trait | You want native Rust string helpers. Its `limit` counts Unicode scalars and its `slug` keeps accented letters. |
 | Laravel for Rust’s `date` and `for_humans` | You use strftime patterns such as `%Y-%m-%d` and prefer the framework’s wording, such as `in 2 hours`. |
 | This crate’s `php` value helpers | A migrated template needs PHP truthiness, loose equality, casting, formatting or JSON bytes. New Rust code can use native Rust semantics. |
-| This crate’s `str` and `carbon` helpers | You need Laravel’s display width or transliteration, PHP patterns such as `Y-m-d`, or Carbon wording such as `2 hours from now`. The MiniJinja date filters are `carbon_format` and `diff_for_humans`. |
+| This crate’s `str` and `carbon` helpers | You need Laravel’s display width or transliteration, PHP patterns such as `Y-m-d`, `Carbon::parse` and `createFromFormat`, or Carbon wording such as `2 hours from now` in any of Carbon’s languages. The MiniJinja date filters are `carbon_format`, `carbon_parse` and `diff_for_humans`. |
+| This crate’s `js::from` and `php::json_encode_with` | A Blade template used `@js`, `Js::from` or `@json` with flags or a depth. The filters are `js_from` and `blade_json`. |
+| This crate’s `number::Locale` | You need Laravel’s `Number` output with a locale’s separators, including file sizes and abbreviations such as `1,25K`. |
 
 ## Compatibility
 

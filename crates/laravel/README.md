@@ -40,4 +40,4 @@ Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `0.2` (`>=0.2.0,
 
 See the [filter reference](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/templates.md), [integration guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/laravel-integration.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits-and-licence).
 
-MIT. See [NOTICE](https://github.com/bowerbird-si/laravel-rust-format/blob/main/NOTICE) for upstream notices. This community package is not affiliated with or endorsed by Laravel or Carbon.
+MIT. See [NOTICE](https://github.com/bowerbird-si/laravel-rust-format/blob/main/NOTICE) for upstream notices. This community package is not affiliated with or endorsed by Laravel or Carbon. Used in production across multiple projects.
