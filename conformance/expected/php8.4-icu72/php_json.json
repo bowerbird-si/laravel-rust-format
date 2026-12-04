@@ -11821,6 +11821,58 @@
             }
         },
         {
+            "id": "json_encode_with-depth-wraps-to-zero",
+            "fn": "json_encode_with",
+            "args": [
+                [],
+                4194304,
+                4294967296
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Maximum stack depth exceeded"
+            }
+        },
+        {
+            "id": "json_encode_with-depth-wraps-to-one",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    1
+                ],
+                0,
+                -4294967295
+            ],
+            "out": "[1]"
+        },
+        {
+            "id": "json_encode_with-depth-wraps-to-negative",
+            "fn": "json_encode_with",
+            "args": [
+                [],
+                0,
+                2147483648
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Maximum stack depth exceeded"
+            }
+        },
+        {
+            "id": "json_encode_with-depth-wrapped-partial",
+            "fn": "json_encode_with",
+            "args": [
+                [
+                    1
+                ],
+                4194816,
+                4294967296
+            ],
+            "out": "[1]"
+        },
+        {
             "id": "json_encode_with-no-throw-error",
             "fn": "json_encode_with",
             "args": [
@@ -11978,6 +12030,1416 @@
                 "class": "JsonException",
                 "message": "Maximum stack depth exceeded"
             }
+        },
+        {
+            "id": "json_encode-numeric-precision-0",
+            "fn": "json_encode",
+            "args": [
+                [
+                    " -0 ",
+                    "-0.0",
+                    "12e+3",
+                    "-1e-9999",
+                    "1e9999",
+                    "1e-7",
+                    "1.e-2",
+                    "1.0x",
+                    "9007199254740993",
+                    "9007199254740993.0",
+                    "9223372036854775808",
+                    {
+                        "t": "float",
+                        "bits": "3fd3333333333334"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3ff3c0ca428c59fb"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "4376345785d8a000"
+                    }
+                ],
+                32
+            ],
+            "out": "[0,-0,12000,-0,\"1e9999\",1.0e-7,0.01,\"1.0x\",9007199254740993,9007199254740992,9.223372036854776e+18,0.30000000000000004,1.2345678901234567,1.0e+17]"
+        },
+        {
+            "id": "json_encode-numeric-precision-1",
+            "fn": "json_encode",
+            "args": [
+                [
+                    " -0 ",
+                    "-0.0",
+                    "12e+3",
+                    "-1e-9999",
+                    "1e9999",
+                    "1e-7",
+                    "1.e-2",
+                    "1.0x",
+                    "9007199254740993",
+                    "9007199254740993.0",
+                    "9223372036854775808",
+                    {
+                        "t": "float",
+                        "bits": "3fd3333333333334"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3ff3c0ca428c59fb"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "4376345785d8a000"
+                    }
+                ],
+                1056
+            ],
+            "out": "[0,-0.0,12000.0,-0.0,\"1e9999\",1.0e-7,0.01,\"1.0x\",9007199254740993,9007199254740992.0,9.223372036854776e+18,0.30000000000000004,1.2345678901234567,1.0e+17]"
+        },
+        {
+            "id": "json_encode-numeric-precision-2",
+            "fn": "json_encode",
+            "args": [
+                [
+                    " -0 ",
+                    "-0.0",
+                    "12e+3",
+                    "-1e-9999",
+                    "1e9999",
+                    "1e-7",
+                    "1.e-2",
+                    "1.0x",
+                    "9007199254740993",
+                    "9007199254740993.0",
+                    "9223372036854775808",
+                    {
+                        "t": "float",
+                        "bits": "3fd3333333333334"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3ff3c0ca428c59fb"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "4376345785d8a000"
+                    }
+                ],
+                1200
+            ],
+            "out": "{\n    \"0\": 0,\n    \"1\": -0.0,\n    \"2\": 12000.0,\n    \"3\": -0.0,\n    \"4\": \"1e9999\",\n    \"5\": 1.0e-7,\n    \"6\": 0.01,\n    \"7\": \"1.0x\",\n    \"8\": 9007199254740993,\n    \"9\": 9007199254740992.0,\n    \"10\": 9.223372036854776e+18,\n    \"11\": 0.30000000000000004,\n    \"12\": 1.2345678901234567,\n    \"13\": 1.0e+17\n}"
+        },
+        {
+            "id": "json_encode-numeric-precision-3",
+            "fn": "json_encode",
+            "args": [
+                [
+                    " -0 ",
+                    "-0.0",
+                    "12e+3",
+                    "-1e-9999",
+                    "1e9999",
+                    "1e-7",
+                    "1.e-2",
+                    "1.0x",
+                    "9007199254740993",
+                    "9007199254740993.0",
+                    "9223372036854775808",
+                    {
+                        "t": "float",
+                        "bits": "3fd3333333333334"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3ff3c0ca428c59fb"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "4376345785d8a000"
+                    }
+                ],
+                0
+            ],
+            "out": "[\" -0 \",\"-0.0\",\"12e+3\",\"-1e-9999\",\"1e9999\",\"1e-7\",\"1.e-2\",\"1.0x\",\"9007199254740993\",\"9007199254740993.0\",\"9223372036854775808\",0.30000000000000004,1.2345678901234567,1.0e+17]"
+        },
+        {
+            "id": "json_encode-numeric-precision-4",
+            "fn": "json_encode",
+            "args": [
+                [
+                    " -0 ",
+                    "-0.0",
+                    "12e+3",
+                    "-1e-9999",
+                    "1e9999",
+                    "1e-7",
+                    "1.e-2",
+                    "1.0x",
+                    "9007199254740993",
+                    "9007199254740993.0",
+                    "9223372036854775808",
+                    {
+                        "t": "float",
+                        "bits": "3fd3333333333334"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3ff3c0ca428c59fb"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "4376345785d8a000"
+                    }
+                ],
+                1024
+            ],
+            "out": "[\" -0 \",\"-0.0\",\"12e+3\",\"-1e-9999\",\"1e9999\",\"1e-7\",\"1.e-2\",\"1.0x\",\"9007199254740993\",\"9007199254740993.0\",\"9223372036854775808\",0.30000000000000004,1.2345678901234567,1.0e+17]"
+        },
+        {
+            "id": "json_encode-line-terminators-0",
+            "fn": "json_encode",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029",
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029"
+                        ]
+                    ]
+                },
+                0
+            ],
+            "out": "{\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\":\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\"}"
+        },
+        {
+            "id": "json_encode-line-terminators-256",
+            "fn": "json_encode",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029",
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029"
+                        ]
+                    ]
+                },
+                256
+            ],
+            "out": "{\"é🌍<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\":\"é🌍<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\"}"
+        },
+        {
+            "id": "json_encode-line-terminators-2048",
+            "fn": "json_encode",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029",
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029"
+                        ]
+                    ]
+                },
+                2048
+            ],
+            "out": "{\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\":\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\"}"
+        },
+        {
+            "id": "json_encode-line-terminators-2304",
+            "fn": "json_encode",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029",
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029"
+                        ]
+                    ]
+                },
+                2304
+            ],
+            "out": "{\"é🌍<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\u2028\u2029\":\"é🌍<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\u2028\u2029\"}"
+        },
+        {
+            "id": "json_encode-line-terminators-2383",
+            "fn": "json_encode",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029",
+                            "é🌍</script>&'\"/\\\n\t\r\b\f\u0000\u0001\u2028\u2029"
+                        ]
+                    ]
+                },
+                2383
+            ],
+            "out": "{\"é🌍\\u003C/script\\u003E\\u0026\\u0027\\u0022/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\u2028\u2029\":\"é🌍\\u003C/script\\u003E\\u0026\\u0027\\u0022/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\u2028\u2029\"}"
+        },
+        {
+            "id": "json_encode_bytes-valid-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                0
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                4194304
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                512
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                4194816
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                1048576
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                2097152
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                3145728
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                2097408
+            ],
+            "out": "\"é🌍<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                1049632
+            ],
+            "out": "\"\\u00e9\\ud83c\\udf0d<\\/script>&'\\\"\\/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\\u2028\\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c3a9f09f8c8d3c2f7363726970743e2627222f5c0a090d080c0001e280a8e280a9",
+                2099535
+            ],
+            "out": "\"é🌍\\u003C/script\\u003E\\u0026\\u0027\\u0022/\\\\\\n\\t\\r\\b\\f\\u0000\\u0001\u2028\u2029\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                0
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                4194304
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                512
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                4194816
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                1048576
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                2097152
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                3145728
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                2097408
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                1049632
+            ],
+            "out": "-1200.0"
+        },
+        {
+            "id": "json_encode_bytes-valid-numeric-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "2d312e326533",
+                2099535
+            ],
+            "out": "\"-1.2e3\""
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                1048576
+            ],
+            "out": "\"12\""
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                2097152
+            ],
+            "out": "\"1\\ufffd2\""
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                3145728
+            ],
+            "out": "\"12\""
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                2097408
+            ],
+            "out": "\"1�2\""
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                1049632
+            ],
+            "out": "\"12\""
+        },
+        {
+            "id": "json_encode_bytes-numeric-after-ignore-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "31ff32",
+                2099535
+            ],
+            "out": "\"1�2\""
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                1048576
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                2097152
+            ],
+            "out": "\"\\ufffd\\ufffd\""
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                3145728
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                2097408
+            ],
+            "out": "\"��\""
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                1049632
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-isolated-continuations-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "8081",
+                2099535
+            ],
+            "out": "\"��\""
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                1048576
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                2097152
+            ],
+            "out": "\"\\ufffd\\ufffd\\ufffd\\ufffd\\ufffd\\ufffd\\ufffd\\ufffd\\ufffd\""
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                3145728
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                2097408
+            ],
+            "out": "\"���������\""
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                1049632
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-illegal-leads-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "c080c180f5808080ff",
+                2099535
+            ],
+            "out": "\"���������\""
+        },
+        {
+            "id": "json_encode_bytes-overlong-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-overlong-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-overlong-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-overlong-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-overlong-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                1048576
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-overlong-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                2097152
+            ],
+            "out": "\"\\ufffd\\ufffd\""
+        },
+        {
+            "id": "json_encode_bytes-overlong-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                3145728
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-overlong-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                2097408
+            ],
+            "out": "\"��\""
+        },
+        {
+            "id": "json_encode_bytes-overlong-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                1049632
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-overlong-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e08080f0808080",
+                2099535
+            ],
+            "out": "\"��\""
+        },
+        {
+            "id": "json_encode_bytes-surrogate-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-surrogate-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-surrogate-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-surrogate-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-surrogate-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                1048576
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-surrogate-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                2097152
+            ],
+            "out": "\"\\ufffd\""
+        },
+        {
+            "id": "json_encode_bytes-surrogate-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                3145728
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-surrogate-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                2097408
+            ],
+            "out": "\"�\""
+        },
+        {
+            "id": "json_encode_bytes-surrogate-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                1049632
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-surrogate-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "eda080",
+                2099535
+            ],
+            "out": "\"�\""
+        },
+        {
+            "id": "json_encode_bytes-too-large-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-too-large-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-too-large-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-too-large-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-too-large-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                1048576
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-too-large-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                2097152
+            ],
+            "out": "\"\\ufffd\""
+        },
+        {
+            "id": "json_encode_bytes-too-large-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                3145728
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-too-large-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                2097408
+            ],
+            "out": "\"�\""
+        },
+        {
+            "id": "json_encode_bytes-too-large-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                1049632
+            ],
+            "out": "\"\""
+        },
+        {
+            "id": "json_encode_bytes-too-large-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "f4908080",
+                2099535
+            ],
+            "out": "\"�\""
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                1048576
+            ],
+            "out": "\"a\""
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                2097152
+            ],
+            "out": "\"a\\ufffd\""
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                3145728
+            ],
+            "out": "\"a\""
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                2097408
+            ],
+            "out": "\"a�\""
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                1049632
+            ],
+            "out": "\"a\""
+        },
+        {
+            "id": "json_encode_bytes-partial-at-eof-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e282",
+                2099535
+            ],
+            "out": "\"a�\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                1048576
+            ],
+            "out": "\"aZ\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                2097152
+            ],
+            "out": "\"a\\ufffdZ\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                3145728
+            ],
+            "out": "\"aZ\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                2097408
+            ],
+            "out": "\"a�Z\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                1049632
+            ],
+            "out": "\"aZ\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-ascii-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61e2825a",
+                2099535
+            ],
+            "out": "\"a�Z\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                1048576
+            ],
+            "out": "\"\\u2000\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                2097152
+            ],
+            "out": "\"\\ufffd\\u2000\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                3145728
+            ],
+            "out": "\"\\u2000\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                2097408
+            ],
+            "out": "\"� \""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                1049632
+            ],
+            "out": "\"\\u2000\""
+        },
+        {
+            "id": "json_encode_bytes-partial-before-valid-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "e2e28080",
+                2099535
+            ],
+            "out": "\"� \""
+        },
+        {
+            "id": "json_encode_bytes-mixed-0",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                0
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-mixed-4194304",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                4194304
+            ],
+            "out": {
+                "t": "error",
+                "class": "JsonException",
+                "message": "Malformed UTF-8 characters, possibly incorrectly encoded"
+            }
+        },
+        {
+            "id": "json_encode_bytes-mixed-512",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                512
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-mixed-4194816",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                4194816
+            ],
+            "out": "null"
+        },
+        {
+            "id": "json_encode_bytes-mixed-1048576",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                1048576
+            ],
+            "out": "\"ab\\u00a2<&\\\"'\\/\\u2028\""
+        },
+        {
+            "id": "json_encode_bytes-mixed-2097152",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                2097152
+            ],
+            "out": "\"a\\ufffdb\\u00a2\\ufffd<&\\\"'\\/\\u2028\""
+        },
+        {
+            "id": "json_encode_bytes-mixed-3145728",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                3145728
+            ],
+            "out": "\"ab\\u00a2<&\\\"'\\/\\u2028\""
+        },
+        {
+            "id": "json_encode_bytes-mixed-2097408",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                2097408
+            ],
+            "out": "\"a�b¢�<&\\\"'\\/\\u2028\""
+        },
+        {
+            "id": "json_encode_bytes-mixed-1049632",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                1049632
+            ],
+            "out": "\"ab\\u00a2<&\\\"'\\/\\u2028\""
+        },
+        {
+            "id": "json_encode_bytes-mixed-2099535",
+            "fn": "json_encode_bytes",
+            "args": [
+                "61ff62c2a2ff3c2622272fe280a8",
+                2099535
+            ],
+            "out": "\"a�b¢�\\u003C\\u0026\\u0022\\u0027/\u2028\""
         }
     ]
 }
