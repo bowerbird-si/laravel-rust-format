@@ -81,8 +81,8 @@ fn locale_contexts_are_independent() {
     let euro = german.with_currency("EUR");
     assert_eq!(german.default_currency(), "USD");
     assert_eq!(euro.default_currency(), "EUR");
-    assert_eq!(german.spell(12, None, None).unwrap_err().kind(), ErrorKind::Unsupported);
-    assert_eq!(german.spell_ordinal(12).unwrap_err().kind(), ErrorKind::Unsupported);
-    assert_eq!(german.ordinal(12).unwrap_err().kind(), ErrorKind::Unsupported);
+    assert_eq!(german.spell(12, None, None).as_deref(), Ok("zwölf"));
+    assert_eq!(german.spell_ordinal(12).as_deref(), Ok("zwölfte"));
+    assert_eq!(german.ordinal(12).as_deref(), Ok("12."));
     assert!(matches!(Locale::new("unknown", IcuData::Icu76), Err(e) if e.kind() == ErrorKind::Unsupported));
 }

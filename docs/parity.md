@@ -25,16 +25,22 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
+| `arr` | — | 250 | 250 |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
 | `carbon_diff` | 2320 | 2320 | 2320 |
 | `carbon_format` | 673 | 673 | 673 |
+| `carbon_interval` | — | 520 | 520 |
 | `carbon_locale` | 1868 | 1868 | 1868 |
+| `carbon_period` | — | 166 | 166 |
 | `number` | 1110 | 1110 | 1110 |
 | `number_ext` | 10837 | 10837 | 10837 |
-| `php` | 1158 | 1158 | 1158 |
-| `php_json` | 875 | 875 | 875 |
-| `php_sprintf` | 1709 | 1709 | 1709 |
+| `number_parse` | — | 1255 | 1255 |
+| `number_spell` | — | 5023 | 5023 |
+| `php` | 1158 | 2348 | 2348 |
+| `php_json` | 875 | 1009 | 1009 |
+| `php_sprintf` | 1709 | 1733 | 1733 |
 | `php_strings` | 2774 | 2774 | 2774 |
+| `php_strtotime` | — | 3162 | 3162 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
@@ -42,9 +48,10 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `str_pattern` | 2349 | 2349 | 2349 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
+| `str_stringable` | — | 925 | 925 |
 | `str_transform` | 2277 | 2277 | 2277 |
 | `value` | 20 | 20 | 20 |
-| **Total** | 44402 | 44402 | 44402 |
+| **Total** | 44402 | 57051 | 57051 |
 
 ## Strings
 
@@ -169,7 +176,7 @@ timestamps outside the unsigned 48-bit range, including dates before the Unix ep
 
 ## Numbers
 
-- English helpers include formatting, spellout, parsing and ranges. Use an explicit `number::Locale` for localized decimals, percentages and currencies. Locale and currency settings are values owned by the caller.
+- English helpers include formatting, spellout, parsing and ranges. Use an explicit `number::Locale` for localized decimals, percentages, currencies, parsing, spellout and ordinals. Locale and currency settings are values owned by the caller.
 - The core includes ICU 72.1 (default) and ICU 76.1 tables. The decimal, percentage, currency, spellout and parsing tables are generated from each runtime. Installing ICU locally does not change the selected data. Use `IcuData::Icu76` to match that runtime. See the [conformance guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/README.md#runtimes).
 - Float text from `echo` and `strval` uses PHP’s default `precision=14`. JSON uses shortest round-tripping decimal output at `serialize_precision=-1`.
 - `Number::pairs` returns an error when the floating-point step cannot advance. Iterating such a range in PHP could fail to terminate.
@@ -178,9 +185,11 @@ timestamps outside the unsigned 48-bit range, including dates before the Unix ep
 
 Decimal, percentage and currency output covers all 869 locale IDs from ICU 76.1 (including their default digit sets) and currency overrides from its public bundles. Locale IDs support hyphens and case variants. ICU alias resolution, arbitrary locale fallback and numbering-system keywords such as `en-u-nu-arab` are outside the table lookup and return `Unsupported`.
 
-Parsing uses the English decimal grammar. Spellout, spelled ordinals and numeric ordinal contexts support `en`, `en_US`, `en_GB`, `en_AU`, `en_CA` and `en_IN`. English India spellout uses lakh and crore where its ICU rules select them. Other locales return `Unsupported` for these operations. The spellout thresholds can still select decimal formatting in any listed locale. PHP's spelled ordinals have no thresholds.
+Locale parsing uses the selected decimal and exponent symbols, Unicode digits and ICU's accepted separator and sign variants. Grouping widths still apply to the numeric prefix. For example, French `1 234,50 kg` parses as 1234.5 and `12 34` returns `None`. Parse failure maps PHP's `false` to `None`. An integer parse of the locale's NaN token can return the signed minimum.
 
-Large English spellouts preserve ICU's differences between integer and float inputs. For example, an integer of 10¹⁸ displays as grouped digits, and the same value as a float uses ICU's bounded substitution and spells an amount based on 2⁵⁴. PHP returns `false` on parse failure. It can also return the signed minimum for an integer parse of `NaN`, which is retained.
+The default spellout and ordinal tables cover `ar`, `ar_EG`, `bn`, `cs`, `da`, `de`, `de_CH`, `el`, `en`, `en_AU`, `en_CA`, `en_GB`, `en_IN`, `en_US`, `es`, `es_MX`, `fa`, `fi`, `fr`, `fr_CA`, `fr_CH`, `he`, `hi`, `hi_IN`, `id`, `it`, `ja`, `ko`, `nb`, `nl`, `pl`, `pt`, `pt_BR`, `pt_PT`, `ru`, `sv`, `th`, `tr`, `uk`, `vi`, `zh`, `zh_Hans` and `zh_Hant`. Enable `number-locale-all` for the other bundled ICU locale IDs. Each runtime supplies its own rule sets and locale fallbacks. For example, ICU falls back to English spellout for Bengali and to ordinary spellout for French spelled ordinals. English India uses lakh and crore where its rules select them. With a locale outside the compiled spellout set, spelling and ordinal operations return `Unsupported`. Threshold-triggered decimal formatting works across the decimal table. Spelled ordinals have no thresholds.
+
+The rule interpreter targets the shipped PHP ICU formatting rules. Custom rule text, arbitrary rule-set selection and parsing spelled numbers are outside the public API. ICU handles very large floating-point values differently from exact integers in spellout. For example, English 10¹⁸ as an integer displays as grouped digits, while the same value as a float uses ICU's bounded substitution and spells an amount based on 2⁵⁴.
 
 ## PHP values and formatting
 
@@ -306,7 +315,7 @@ from PHP's public timezone APIs via `conformance/tools/php_date_zones.php`.
 
 ### Date constructors
 
-Carbon accepts more natural-language date strings than this crate’s ISO and clock-word parser. RFC 9557 zone annotations are interpreted by Jiff. The corresponding PHP fixture sets the zone explicitly after parsing the instant. For format-driven parsing, rare time zone abbreviations and extended years are limited by the documented grammar and Jiff’s range.
+The PHP fixture for RFC 9557 zone annotations sets the zone explicitly after parsing the instant. For format-driven parsing, rare time zone abbreviations and extended years are limited by the documented grammar and Jiff’s range.
 
 ## Template boundaries
 

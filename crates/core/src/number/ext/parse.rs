@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::str::Chars;
 
 use super::locale::{Tables, rows};
@@ -15,7 +16,7 @@ pub(super) struct Syntax {
 
 impl Syntax {
     fn from_table(input: &str) -> Option<Self> {
-        let mut rows = rows(input).map(|row| row.split('\t').map(str::parse).collect::<Result<_, _>>().ok());
+        let mut rows = rows(input).map(code_points);
         Some(Self {
             digits: rows.next()??,
             ignored: rows.next()??,
@@ -23,6 +24,27 @@ impl Syntax {
             grouping: rows.next()??,
             minus: rows.next()??,
             plus: rows.next()??,
+        })
+    }
+
+    fn from_profile<'a>(input: &'a str, digits: &[u32]) -> Option<Profile<'a>> {
+        let mut fields = input.split('\t');
+        let primary = fields.next()?.parse().ok()?;
+        let secondary = fields.next()?.parse().ok()?;
+        let exponent = fields.next()?;
+        let mut classes = fields.map(code_points);
+        Some(Profile {
+            primary,
+            secondary,
+            exponent,
+            syntax: Self {
+                digits: digits.to_vec(),
+                ignored: classes.next()??,
+                decimal: classes.next()??,
+                grouping: classes.next()??,
+                minus: classes.next()??,
+                plus: classes.next()??,
+            },
         })
     }
 
@@ -48,7 +70,7 @@ impl Syntax {
         output.len() - start
     }
 
-    fn read(&self, input: &str) -> Option<Parsed> {
+    fn read(&self, input: &str, rules: ParseRules<'_>) -> Option<Parsed> {
         let mut cursor = input.chars();
         self.skip_marks(&mut cursor);
         let negative = has(&self.minus, cursor.clone().next()?);
@@ -57,24 +79,21 @@ impl Syntax {
             self.skip_marks(&mut cursor);
         }
         let remaining = cursor.as_str();
-        if remaining.starts_with('∞') {
+        if prefix(remaining, rules.infinity) {
             return Some(Parsed::Special(if negative {
                 f64::NEG_INFINITY
             } else {
                 f64::INFINITY
             }));
         }
-        if remaining
-            .as_bytes()
-            .get(..3)
-            .is_some_and(|s| s.eq_ignore_ascii_case(b"nan"))
-        {
+        if prefix(remaining, rules.nan) {
             return Some(Parsed::Special(f64::NAN));
         }
 
         let mut digits = String::new();
         let initial = self.take_digits(&mut cursor, &mut digits);
         let mut group = cursor.clone().next().filter(|&c| has(&self.grouping, c));
+        let mut group_size = initial;
         let mut grouped = false;
         while let Some(separator) = group {
             let mut next = cursor.clone();
@@ -86,12 +105,17 @@ impl Syntax {
                 }
                 break;
             }
-            if (!grouped && !(1..=3).contains(&initial)) || self.take_digits(&mut next, &mut digits) != 3 {
+            if (!grouped && !(1..=rules.secondary).contains(&group_size)) || (grouped && group_size != rules.secondary)
+            {
                 return None;
             }
+            group_size = self.take_digits(&mut next, &mut digits);
             cursor = next;
             grouped = true;
             group = cursor.clone().next().filter(|&c| c == separator);
+        }
+        if grouped && group_size != rules.primary {
+            return None;
         }
         let whole = digits.len();
         if cursor.clone().next().is_some_and(|c| has(&self.decimal, c)) {
@@ -101,7 +125,7 @@ impl Syntax {
         if digits.is_empty() {
             return None;
         }
-        let exponent = self.exponent(&mut cursor);
+        let exponent = self.exponent(&mut cursor, rules.exponent);
         Some(Parsed::Number {
             negative,
             digits,
@@ -110,12 +134,14 @@ impl Syntax {
         })
     }
 
-    fn exponent(&self, cursor: &mut Chars<'_>) -> i64 {
+    fn exponent(&self, cursor: &mut Chars<'_>, marker: &str) -> i64 {
         // Bidi controls may separate the exponent from its sign or digits.
         self.skip_marks(cursor);
-        if !matches!(cursor.next(), Some('e' | 'E')) {
+        let remaining = cursor.as_str();
+        if !prefix(remaining, marker) {
             return 0;
         }
+        *cursor = remaining[marker.len()..].chars();
         self.skip_marks(cursor);
         let mut negative = false;
         if let Some(c) = cursor.clone().next()
@@ -219,13 +245,103 @@ impl Parsed {
     }
 }
 
+fn code_points(row: &str) -> Option<Vec<u32>> {
+    row.split_ascii_whitespace().map(|value| value.parse().ok()).collect()
+}
+
+fn prefix(input: &str, token: &str) -> bool {
+    !token.is_empty()
+        && input
+            .get(..token.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(token))
+}
+
+struct ParseRules<'a> {
+    primary: usize,
+    secondary: usize,
+    exponent: &'a str,
+    infinity: &'a str,
+    nan: &'a str,
+}
+
+struct Profile<'a> {
+    primary: usize,
+    secondary: usize,
+    exponent: &'a str,
+    syntax: Syntax,
+}
+
+pub(super) struct LocalizedParser {
+    profiles: Vec<Profile<'static>>,
+    locales: BTreeMap<&'static str, usize>,
+}
+
+impl LocalizedParser {
+    pub(super) fn read(data: &'static str, english: &Syntax) -> Option<Self> {
+        let (profiles, locales) = data.split_once('\x1e')?;
+        let profiles = rows(profiles)
+            .map(|row| Syntax::from_profile(row, &english.digits))
+            .collect::<Option<_>>()?;
+        let locales = rows(locales)
+            .map(|row| {
+                let (locale, index) = row.split_once('\t')?;
+                Some((locale, index.parse().ok()?))
+            })
+            .collect::<Option<_>>()?;
+        Some(Self { profiles, locales })
+    }
+
+    pub(super) fn parse(
+        &self,
+        id: &str,
+        input: &str,
+        bits: Option<u32>,
+        infinity: &str,
+        nan: &str,
+    ) -> Option<PhpNumber> {
+        let profile = self.profiles.get(*self.locales.get(id)?)?;
+        profile
+            .syntax
+            .read(
+                input,
+                ParseRules {
+                    primary: profile.primary,
+                    secondary: profile.secondary,
+                    exponent: profile.exponent,
+                    infinity,
+                    nan,
+                },
+            )?
+            .convert(bits)
+    }
+}
+
+impl Parsed {
+    fn convert(&self, bits: Option<u32>) -> Option<PhpNumber> {
+        match bits {
+            Some(bits) => self.as_int(bits).map(PhpNumber::Int),
+            None => self.as_float().map(PhpNumber::Float),
+        }
+    }
+}
+
 impl Tables {
     pub(super) fn parse_number(&self, input: &str, bits: Option<u32>) -> Option<PhpNumber> {
-        let syntax = self.syntax.get_or_init(|| Syntax::from_table(self.parse)).as_ref()?;
-        let value = syntax.read(input)?;
-        match bits {
-            Some(bits) => value.as_int(bits).map(PhpNumber::Int),
-            None => value.as_float().map(PhpNumber::Float),
-        }
+        self.english_syntax()?
+            .read(
+                input,
+                ParseRules {
+                    primary: 3,
+                    secondary: 3,
+                    exponent: "E",
+                    infinity: "∞",
+                    nan: "NaN",
+                },
+            )?
+            .convert(bits)
+    }
+
+    pub(super) fn english_syntax(&self) -> Option<&Syntax> {
+        self.syntax.get_or_init(|| Syntax::from_table(self.parse)).as_ref()
     }
 }

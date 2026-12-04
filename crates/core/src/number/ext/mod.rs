@@ -4,19 +4,21 @@
 //! | --- | --- |
 //! | [`spell`], [`spell_with`], [`Locale::spell`] | `Number::spell()` |
 //! | [`spell_ordinal`], [`Locale::spell_ordinal`] | `Number::spellOrdinal()` |
-//! | [`parse`], [`parse_with`], [`parse_int`], [`parse_float`] | `Number::parse()`, `parseInt()`, `parseFloat()` |
+//! | [`parse`], [`parse_with`], [`parse_int`], [`parse_float`], [`Locale::parse`], [`Locale::parse_int`], [`Locale::parse_float`] | `Number::parse()`, `parseInt()`, `parseFloat()` |
 //! | [`Locale::format`], [`Locale::percentage`], [`Locale::currency`] | `Number::format()`, `Number::percentage()`, `Number::currency()` |
 //! | [`Locale::ordinal`] | `Number::ordinal()` |
 //! | [`Locale::new`], [`Locale::with_currency`], [`Locale::id`], [`Locale::default_currency`] | `Number::useLocale()`, `withLocale()`, `defaultLocale()`, `useCurrency()`, `withCurrency()`, `defaultCurrency()` |
 
 mod locale;
+mod localized;
 mod parse;
-mod spell;
+mod plural;
+mod rbnf;
 
 use super::{IcuData, Precision};
 use crate::{Error, PhpNumber, Result};
 use locale::{LocalePatterns, Tables, default_english, tables};
-use spell::Spellout;
+use rbnf::Kind;
 
 /// English `Number::spell($number)`.
 ///
@@ -25,7 +27,7 @@ use spell::Spellout;
 /// assert_eq!(spell(-21.05), "minus twenty-one point zero five");
 /// ~~~
 pub fn spell(number: impl Into<PhpNumber>) -> String {
-    default_english().spell(number.into(), Spellout::Cardinal, "en")
+    english_spell(number.into(), Kind::Spell)
 }
 
 /// English `Number::spell($number, after: $after, until: $until)`.
@@ -57,10 +59,10 @@ pub fn spell_with(number: impl Into<PhpNumber>, after: Option<i64>, until: Optio
 /// assert_eq!(spell_ordinal(1.25), "1.2");
 /// ~~~
 pub fn spell_ordinal(number: impl Into<PhpNumber>) -> String {
-    default_english().spell(number.into(), Spellout::Ordinal, "en")
+    english_spell(number.into(), Kind::SpellOrdinal)
 }
 
-/// The output type for English `Number::parse($string, $type)`.
+/// The output type for `Number::parse($string, $type)`.
 ///
 /// Laravel defaults to [`Self::Float`] when its type argument is omitted. PHP rejects an explicit
 /// `TYPE_DEFAULT` or `null` type.
@@ -140,7 +142,7 @@ pub fn parse_with(input: &str, output: ParseType, icu: IcuData) -> Result<Option
 pub fn parse_int(input: &str) -> Option<i64> {
     match default_english().parse_number(input, Some(64))? {
         PhpNumber::Int(n) => Some(n),
-        PhpNumber::Float(_) => unreachable!("integer parse"),
+        PhpNumber::Float(_) => None,
     }
 }
 
@@ -323,68 +325,115 @@ impl Locale<'_> {
             .currency(self.tables, number.into(), code, self.icu, precision)
     }
 
-    /// Spells an English number as `Number::spell($number, $locale, $after, $until)`.
+    /// Parses a localized decimal as `Number::parse($string, $type, $locale)`.
     ///
-    /// Numbers outside the exclusive spelling range are formatted using the context's locale.
+    /// ICU can stop after a valid prefix. Invalid leading text, invalid grouping and
+    /// integer overflow return `None`, which represents PHP's `false`.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::{PhpNumber, number::{IcuData, Locale, ParseType}};
+    /// let fr = Locale::new("fr", IcuData::Icu76).unwrap();
+    /// assert_eq!(fr.parse("1 234,50 kg", ParseType::Float), Some(PhpNumber::Float(1234.5)));
+    /// assert_eq!(fr.parse("kg 1 234", ParseType::Float), None);
+    /// ~~~
+    pub fn parse(&self, input: &str, output: ParseType) -> Option<PhpNumber> {
+        let parser = localized::data(self.icu).parser(self.tables)?;
+        let style = self.patterns.decimal();
+        parser.parse(self.id, input, output.bits(), style.infinity, style.nan)
+    }
+
+    /// Parses an integer as `Number::parseInt($string, $locale)`.
+    ///
+    /// PHP's `false` maps to `None`. Fractional values truncate toward zero.
     ///
     /// ~~~
     /// use laravel_rust_format_core::number::{IcuData, Locale};
-    /// let locale = Locale::new("en", IcuData::Icu76).unwrap();
-    /// assert_eq!(locale.spell(30, None, Some(50)).as_deref(), Ok("thirty"));
-    /// let india = Locale::new("en_IN", IcuData::Icu76).unwrap();
-    /// assert_eq!(india.spell(100000, None, None).as_deref(), Ok("one lakh"));
+    /// let de = Locale::new("de", IcuData::Icu76).unwrap();
+    /// assert_eq!(de.parse_int("−1.234,9"), Some(-1234));
+    /// ~~~
+    pub fn parse_int(&self, input: &str) -> Option<i64> {
+        match self.parse(input, ParseType::Int64)? {
+            PhpNumber::Int(value) => Some(value),
+            PhpNumber::Float(_) => None,
+        }
+    }
+
+    /// Parses a double as `Number::parseFloat($string, $locale)`.
+    ///
+    /// PHP's `false` maps to `None`. A successful parse preserves negative zero.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::number::{IcuData, Locale};
+    /// let fr = Locale::new("fr", IcuData::Icu76).unwrap();
+    /// assert_eq!(fr.parse_float("1\u{202f}234,50"), Some(1234.5));
+    /// ~~~
+    pub fn parse_float(&self, input: &str) -> Option<f64> {
+        self.parse(input, ParseType::Float).map(PhpNumber::as_f64)
+    }
+
+    /// Spells a number as `Number::spell($number, $locale, $after, $until)`.
+    ///
+    /// Numbers outside the exclusive spelling range use localized decimal formatting.
+    /// Additional rule sets are available with the `number-locale-all` feature.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::number::{IcuData, Locale};
+    /// let fr = Locale::new("fr", IcuData::Icu76).unwrap();
+    /// assert_eq!(fr.spell(30, None, Some(50)).as_deref(), Ok("trente"));
+    /// assert_eq!(fr.spell(1234, None, Some(1234)).as_deref(), Ok("1\u{202f}234"));
     /// ~~~
     pub fn spell(&self, number: impl Into<PhpNumber>, after: Option<i64>, until: Option<i64>) -> Result<String> {
         let number = number.into();
         if use_decimal(number, after, until) {
             return Ok(self.format(number, None));
         }
-        self.spellout(number, Spellout::Cardinal)
+        self.spellout(number, Kind::Spell)
     }
 
-    /// Spells an English ordinal as `Number::spellOrdinal($number, $locale)`.
+    /// Spells an ordinal as `Number::spellOrdinal($number, $locale)`.
+    ///
+    /// If ICU rejects the requested public rule set, Laravel uses the locale's ordinary spellout.
     ///
     /// ~~~
     /// use laravel_rust_format_core::number::{IcuData, Locale};
-    /// assert_eq!(Locale::new("en", IcuData::Icu76).unwrap().spell_ordinal(2).as_deref(), Ok("second"));
+    /// let de = Locale::new("de", IcuData::Icu76).unwrap();
+    /// assert_eq!(de.spell_ordinal(12).as_deref(), Ok("zwölfte"));
     /// ~~~
     pub fn spell_ordinal(&self, number: impl Into<PhpNumber>) -> Result<String> {
-        self.spellout(number.into(), Spellout::Ordinal)
+        self.spellout(number.into(), Kind::SpellOrdinal)
     }
 
-    /// Formats an English ordinal as `Number::ordinal($number, $locale)`.
+    /// Formats an ordinal as `Number::ordinal($number, $locale)`.
+    ///
+    /// The displayed digits and ordinal affix follow the locale's ICU rules.
     ///
     /// ~~~
     /// use laravel_rust_format_core::number::{IcuData, Locale};
-    /// assert_eq!(Locale::new("en", IcuData::Icu76).unwrap().ordinal(22).as_deref(), Ok("22nd"));
+    /// let es = Locale::new("es", IcuData::Icu76).unwrap();
+    /// assert_eq!(es.ordinal(22).as_deref(), Ok("22.º"));
     /// ~~~
     pub fn ordinal(&self, number: impl Into<PhpNumber>) -> Result<String> {
-        self.require_english()?;
-        let number = number.into();
+        self.spellout(number.into(), Kind::Ordinal)
+    }
+
+    fn spellout(&self, number: PhpNumber, kind: Kind) -> Result<String> {
+        let formats = localized::data(self.icu)
+            .formats(self.id)
+            .ok_or_else(|| Error::unsupported(format!("unsupported ICU spellout or ordinal locale {:?}", self.id)))?;
         if number == PhpNumber::Int(i64::MIN) {
             return Ok(self.format(number, None));
         }
-        Ok(super::ordinal(number))
+        formats
+            .format(number, self.patterns.decimal(), kind)
+            .ok_or_else(|| Error::unsupported(format!("unsupported ICU rule in locale {:?}", self.id)))
     }
+}
 
-    fn spellout(&self, number: PhpNumber, kind: Spellout) -> Result<String> {
-        self.require_english()?;
-        if number == PhpNumber::Int(i64::MIN) {
-            return Ok(self.format(number, None));
-        }
-        self.tables.spell_with_rules(number, kind, self.id)
-    }
-
-    fn require_english(&self) -> Result<()> {
-        if matches!(self.id, "en" | "en_US" | "en_GB" | "en_AU" | "en_CA" | "en_IN") {
-            Ok(())
-        } else {
-            Err(Error::unsupported(format!(
-                "unsupported ICU spellout or ordinal locale {:?}",
-                self.id
-            )))
-        }
-    }
+fn english_spell(number: PhpNumber, kind: Kind) -> String {
+    Locale::new("en", IcuData::default())
+        .or_else(|_| Locale::new("en", IcuData::Icu76))
+        .and_then(|locale| locale.spellout(number, kind))
+        .unwrap_or_else(|_| super::format(number))
 }
 
 fn require_tables(icu: IcuData) -> Result<&'static Tables> {

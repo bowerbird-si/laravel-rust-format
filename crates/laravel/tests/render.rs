@@ -400,6 +400,18 @@ fn accepts_carbon_keyword_options() {
 }
 
 #[test]
+fn renders_localized_number_spellout_and_ordinals() {
+    let env = environment(&FormattingConfig::default());
+    let rendered = env
+        .render_str(
+            "{{ 42|number_spell(locale='fr') }}|{{ 22|number_ordinal(locale='es') }}|{{ 12|number_spell_ordinal(locale='de') }}",
+            (),
+        )
+        .unwrap();
+    assert_eq!(rendered, "quarante-deux|22.º|zwölfte");
+}
+
+#[test]
 fn handles_absent_values_and_reports_invalid_operations() {
     let env = environment(&FormattingConfig::default());
     assert_eq!(
@@ -426,7 +438,7 @@ fn handles_absent_values_and_reports_invalid_operations() {
         ("{{ 'text'|str_match('/[/') }}", "str_match"),
         #[cfg(feature = "markdown")]
         ("{{ '**x**'|str_markdown(html_input='invalid') }}", "html_input"),
-        ("{{ 42|number_spell(locale='fr') }}", "unsupported"),
+        ("{{ 42|number_spell(locale='unknown') }}", "unsupported"),
         ("{{ '2026-01-01'|carbon_calendar('nonsense') }}", "as a date"),
         ("{{ 'text'|php_strip_tags([42]) }}", "expected a string"),
     ] {

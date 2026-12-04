@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Generate locale and English RBNF data with the PHP intl extension in the target runtime.
+ * Generate ICU locale formatting, parsing, and RBNF data with the PHP intl extension in the target runtime.
  *
  * php conformance/tools/number_ext_data.php [path/to/number/ext/data]
  *
@@ -188,7 +188,7 @@ foreach ($versions as $path) {
     $table = $versionParts[1];
     $registry .= "        \"$table\" => {\n";
     $registry .= "            static DATA: Tables = Tables::new(\n";
-    foreach (['locales.tsv', 'styles.tsv', 'currencies.tsv', 'english.rbnf', 'english-india.rbnf', 'parse.tsv'] as $file) {
+    foreach (['locales.tsv', 'styles.tsv', 'currencies.tsv', 'parse.tsv'] as $file) {
         $registry .= "                include_str!(\"icu$table-$file\"),\n";
     }
     $registry .= "            );\n            Some(&DATA)\n        }\n";
@@ -197,3 +197,6 @@ $registry .= "        _ => None,\n    }\n}\n";
 file_put_contents("$outDir/registry.rs", $registry);
 fprintf(STDERR, "ICU %s: %d locales, %d currency codes, %d patterns, %d currency maps\n",
     $version, count($localeRows), count($codes), count($patterns), count($currencyMaps));
+
+require_once __DIR__.'/number_locale_data.php';
+generateNumberLocaleData($outDir);

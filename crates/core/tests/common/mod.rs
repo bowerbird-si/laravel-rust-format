@@ -318,6 +318,12 @@ pub fn load_group(group: &str) -> Vec<(String, Runtime, Vec<Case>)> {
     for name in RUNTIMES {
         let runtime = Runtime::parse(name).expect("configured runtime name");
         let file = expected_root().join(name).join(format!("{group}.json"));
+        assert!(
+            !matches!(file.try_exists(), Ok(false)),
+            "{} has missing case IDs (all {} cases). Regenerate with conformance/generate.sh {group}, or obtain php8.4-icu72 from the CI production-runtime artifact.",
+            file.display(),
+            required.len(),
+        );
         let json = read_fixture(&file);
         let actual = case_ids(&json, &file);
         assert!(

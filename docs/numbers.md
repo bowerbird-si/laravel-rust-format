@@ -102,6 +102,19 @@ In `abbreviate` and `for_humans`, a supplied maximum takes precedence when forma
 
 Construct a context per locale and keep it for a request or closure. `with_currency` returns a copy with a different default currency. An explicit code in `Locale::currency` overrides that context's currency. A PHP-empty code (the empty string or `"0"`) uses its default.
 
-English parsing accepts a valid numeric prefix, including Unicode decimal digits and ICU's grouping equivalents. Leading whitespace and inconsistent group widths can cause parsing to return `None`. `parse_int` returns a signed 64-bit integer and follows ICU's truncation and overflow behavior. `parse_float` preserves signed zero. `parse_with` selects `ParseType::Int32`, `Int64`, or `Float` and an ICU table. The explicit PHP type values `null` and `NumberFormatter::TYPE_DEFAULT` raise `ValueError` on both tested runtimes.
+Parsing accepts a valid numeric prefix, including Unicode decimal digits and ICU's grouping equivalents. Leading whitespace and inconsistent group widths can cause parsing to return `None`. This is PHP's `false`. `parse_int` truncates toward zero and checks signed 64-bit overflow. `parse_float` preserves signed zero. Use `Locale::parse` with `ParseType::Int32`, `Int64` or `Float` to choose a type. The explicit PHP type values `null` and `NumberFormatter::TYPE_DEFAULT` raise `ValueError` on both tested runtimes.
+
+```rust
+use laravel_rust_format_core::number::{IcuData, Locale};
+let french = Locale::new("fr", IcuData::Icu76).unwrap();
+assert_eq!(french.parse_float("1 234,50 kg"), Some(1234.5));
+assert_eq!(french.parse_int("12 34"), None);
+assert_eq!(french.spell(30, None, Some(50)).as_deref(), Ok("trente"));
+assert_eq!(french.ordinal(1).as_deref(), Ok("1er"));
+let german = Locale::new("de", IcuData::Icu76).unwrap();
+assert_eq!(german.spell_ordinal(12).as_deref(), Ok("zwölfte"));
+```
+
+The `after` and `until` cutoffs select ordinary locale decimal formatting at either boundary and outside the spelling interval. Some locales use ordinary spellout for `spell_ordinal` because ICU does not expose a public `%spellout-ordinal` rule set there. Enable the core crate's `number-locale-all` feature to include spellout and ordinal rule sets for every bundled locale. Localized parsing is available across the decimal locale tables by default.
 
 Community package, not affiliated with Laravel.

@@ -52,7 +52,7 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 
 --------------------------------------------------------------------------------
 Unicode Character Database 15.0 and 16.0: case, categories, and Script_Extensions.
-ICU/CLDR 72.1 and 76.1: currency, locale patterns, English spellout and parsing data.
+ICU/CLDR 72.1 and 76.1: currency, locale patterns, locale spellout, ordinal, plural and parsing data.
 Copyright (c) 1991-2026 Unicode, Inc.
 Unicode License v3: https://www.unicode.org/license.txt
 ICU licence and third-party notices: https://unicode-org.github.io/icu/userguide/icu/license.html

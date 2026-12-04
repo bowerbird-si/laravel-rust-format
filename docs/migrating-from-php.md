@@ -242,10 +242,16 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `Number::spell($n, locale: 'en_GB')` | `locale.spell(n, None, None)?` on an `en_GB` context | `n\|number_spell(locale="en_GB")` |
 | `Number::spellOrdinal($n)` | `number::spell_ordinal(n)` or `locale.spell_ordinal(n)?` | `n\|number_spell_ordinal(locale)` |
 | `Number::ordinal($n, locale: 'en_GB')` | `locale.ordinal(n)?` on an `en_GB` context | `n\|number_ordinal(locale)` |
+| `Number::spell($n, 'fr', $after, $until)` | `locale.spell(n, after, until)?` | `n\|number_spell(locale="fr", after=after, until=until)` |
+| `Number::spellOrdinal($n, 'de')` | `locale.spell_ordinal(n)?` | `n\|number_spell_ordinal(locale="de")` |
+| `Number::ordinal($n, 'es')` | `locale.ordinal(n)?` | `n\|number_ordinal(locale="es")` |
 | `Number::parse($s)` | `number::parse(s)` | — |
 | `Number::parse($s, NumberFormatter::TYPE_INT32)` | `number::parse_with(s, ParseType::Int32, icu)?` | — |
 | `Number::parseInt($s)` | `number::parse_int(s)` | — |
 | `Number::parseFloat($s)` | `number::parse_float(s)` | — |
+| `Number::parse($s, NumberFormatter::TYPE_DOUBLE, 'fr')` | `locale.parse(s, ParseType::Float)` | — |
+| `Number::parseInt($s, 'fr')` | `locale.parse_int(s)` | — |
+| `Number::parseFloat($s, 'fr')` | `locale.parse_float(s)` | — |
 | `Number::format($n, locale: 'fr')` | `locale.format(n, None)` on a French context | `n\|number_format_intl(locale=locale)` |
 | `Number::percentage($n, precision: 2, locale: 'fr')` | `locale.percentage(n, Precision::Exact(2))` | `n\|number_percentage(2, locale=locale)` |
 | `Number::currency($n, in: 'EUR', locale: 'fr')` | `locale.currency(n, Some("EUR"), None)` | `n\|number_currency("EUR", locale=locale)` |
@@ -577,6 +583,6 @@ Keep the intended zone and freeze the comparison time when comparing snapshots. 
 
 Translation helpers `__()`, `trans_choice()` and `@lang` belong to the framework’s translation layer. Collection callbacks, `parse_url()` and view IDs are outside this formatting package.
 
-The package does not yet include a fluent `Stringable` type, general non-English number parsing and spellout, additional rounding modes, JSON decoding options, `Arr::join()`, or general `strtotime()` and `preg_split()` support.
+JSON decoding options are outside the current API.
 
 Community package, not affiliated with Laravel.

@@ -8,8 +8,6 @@ pub(super) fn tables(icu: IcuData) -> Option<&'static Tables> {
                 include_str!("icu72-locales.tsv"),
                 include_str!("icu72-styles.tsv"),
                 include_str!("icu72-currencies.tsv"),
-                include_str!("icu72-english.rbnf"),
-                include_str!("icu72-english-india.rbnf"),
                 include_str!("icu72-parse.tsv"),
             );
             Some(&DATA)
@@ -19,8 +17,6 @@ pub(super) fn tables(icu: IcuData) -> Option<&'static Tables> {
                 include_str!("icu76-locales.tsv"),
                 include_str!("icu76-styles.tsv"),
                 include_str!("icu76-currencies.tsv"),
-                include_str!("icu76-english.rbnf"),
-                include_str!("icu76-english-india.rbnf"),
                 include_str!("icu76-parse.tsv"),
             );
             Some(&DATA)

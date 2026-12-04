@@ -6,11 +6,7 @@ pub(super) struct Tables {
     pub locales: &'static str,
     pub styles: &'static str,
     pub currencies: &'static str,
-    pub english: &'static str,
-    pub english_india: &'static str,
     pub parse: &'static str,
-    pub rules: OnceLock<Option<super::spell::RuleBook>>,
-    pub indian_rules: OnceLock<Option<super::spell::RuleBook>>,
     pub syntax: OnceLock<Option<super::parse::Syntax>>,
     index: OnceLock<Index>,
 }
@@ -22,24 +18,13 @@ struct Index {
 }
 
 impl Tables {
-    const fn new(
-        locales: &'static str,
-        styles: &'static str,
-        currencies: &'static str,
-        english: &'static str,
-        english_india: &'static str,
-        parse: &'static str,
-    ) -> Self {
+    const fn new(locales: &'static str, styles: &'static str, currencies: &'static str, parse: &'static str) -> Self {
         Self {
             locales,
             styles,
             currencies,
-            english,
-            english_india,
             parse,
             index: OnceLock::new(),
-            rules: OnceLock::new(),
-            indian_rules: OnceLock::new(),
             syntax: OnceLock::new(),
         }
     }
@@ -106,6 +91,10 @@ pub(super) struct LocalePatterns {
 }
 
 impl LocalePatterns {
+    pub(super) fn decimal(&self) -> &'static Style {
+        self.decimal
+    }
+
     pub fn format(&self, input: PhpNumber, precision: Option<Precision>) -> String {
         self.decimal.render(input, precision, 0, None)
     }
@@ -155,16 +144,16 @@ impl LocalePatterns {
 type Affix = (&'static str, &'static str);
 
 #[derive(Debug)]
-struct Style {
+pub(super) struct Style {
     digits: [char; 10],
     primary: usize,
     secondary: usize,
-    point: &'static str,
+    pub(super) point: &'static str,
     separator: &'static str,
     minimum: usize,
     maximum: i32,
-    infinity: &'static str,
-    nan: &'static str,
+    pub(super) infinity: &'static str,
+    pub(super) nan: &'static str,
     positive: Affix,
     negative: Affix,
     infinite: Affix,
@@ -246,17 +235,52 @@ impl Style {
         }
     }
 
+    pub(super) fn format_rule(&self, input: PhpNumber, pattern: &str) -> String {
+        if let Some((_, sign)) = special(input.as_f64()) {
+            return match sign {
+                Sign::Nan => self.nan.to_owned(),
+                Sign::NegativeInfinity => format!(
+                    "{}{}{}",
+                    self.negative_infinite.0, self.infinity, self.negative_infinite.1
+                ),
+                _ => self.infinity.to_owned(),
+            };
+        }
+        let (whole, fraction) = pattern.split_once('.').unwrap_or((pattern, ""));
+        let minimum = fraction.bytes().filter(|&b| b == b'0').count();
+        let maximum = fraction.bytes().filter(|b| matches!(b, b'0' | b'#')).count();
+        let mut decimal = Decimal::from_number(input);
+        decimal.round(maximum as i32);
+        let body = decimal.write(minimum, false);
+        let (integer, fraction) = body.split_once('.').unwrap_or((&body, ""));
+        let mut groups = whole.rsplit(',');
+        let primary = groups.next().map_or(0, str::len);
+        let secondary = if whole.bytes().filter(|&b| b == b',').count() >= 2 {
+            groups.next().map_or(primary, str::len)
+        } else {
+            primary
+        };
+        let grouping = if whole.contains(',') { primary } else { 0 };
+        let minimum_integer = whole.bytes().filter(|&b| b == b'0').count();
+        let padded = format!("{integer:0>minimum_integer$}");
+        let mut result = self.localize_parts(&padded, fraction, grouping, secondary);
+        if input.as_f64().is_sign_negative() {
+            result = format!("{}{result}{}", self.negative.0, self.negative.1);
+        }
+        result
+    }
+
     fn localize(&self, body: &str) -> String {
-        let digit = |n: u8| self.digits[usize::from(n - b'0')];
         let (whole, fraction) = body.split_once('.').unwrap_or((body, ""));
+        self.localize_parts(whole, fraction, self.primary, self.secondary)
+    }
+
+    fn localize_parts(&self, whole: &str, fraction: &str, primary: usize, secondary: usize) -> String {
+        let digit = |n: u8| self.digits[usize::from(n - b'0')];
         let mut out = String::new();
         for (i, n) in whole.bytes().enumerate() {
             let remaining = whole.len() - i;
-            if i != 0
-                && self.primary != 0
-                && remaining >= self.primary
-                && (remaining - self.primary).is_multiple_of(self.secondary)
-            {
+            if i != 0 && primary != 0 && remaining >= primary && (remaining - primary).is_multiple_of(secondary) {
                 out.push_str(self.separator);
             }
             out.push(digit(n));

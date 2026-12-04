@@ -138,11 +138,11 @@ Pass @language=none` to `str_slug` to skip transliteration. The filter uses the 
 | `number_currency(code=none, precision=none, locale=none)` | `Number::currency` | `1234.5\|number_currency("JPY")` | `¥1,234` |
 | `number_abbreviate(precision=0, max_precision=none, locale=none)` | `Number::abbreviate` | `999.5\|number_abbreviate` | `1K` |
 | `number_for_humans(precision=0, max_precision=none, abbreviate=false, locale=none)` | `Number::forHumans` | `1200\|number_for_humans(max_precision=2)` | `1.2 thousand` |
-| `number_ordinal(locale=none)` | `Number::ordinal` | `(-1)\|number_ordinal` | `−1st` |
+| `number_ordinal(locale=none)` | `Number::ordinal` | `1\|number_ordinal(locale="fr")` | `1er` |
 | `number_spell(locale=none, after=none, until=none)` | `Number::spell` | `100000\|number_spell(locale="en_IN")` | `one lakh` |
-| `number_spell_ordinal(locale=none)` | `Number::spellOrdinal` | `123\|number_spell_ordinal` | `one hundred twenty-third` |
+| `number_spell_ordinal(locale=none)` | `Number::spellOrdinal` | `12\|number_spell_ordinal(locale="de")` | `zwölfte` |
 
-`max_precision` wins when both precision arguments are set. The base precision still controls whether the zero branch of `number_abbreviate` and `number_for_humans` localizes zero. Without either, `number_format_intl` uses up to three fractional digits. `number_currency` uses the configured default code when `code` is omitted, `none`, `""` or `"0"`. Currency-specific digits apply when `precision` is omitted. A code rejected by the formatter raises a template error. Supply a locale such as `"fr"` for localized decimals, percentages, currencies and magnitude labels. Number spelling and ordinals support the English locales listed in [Parity](parity.md#localized-numbers-and-parsing).
+`max_precision` wins when both precision arguments are set. The base precision still controls whether the zero branch of `number_abbreviate` and `number_for_humans` localizes zero. Without either, `number_format_intl` uses up to three fractional digits. `number_currency` uses the configured default code when `code` is omitted, `none`, `""` or `"0"`. Currency-specific digits apply when `precision` is omitted. A code rejected by the formatter raises a template error. Supply a locale such as `"fr"` for localized decimals, percentages, currencies and magnitude labels. The same `locale=` argument selects the spellout and ordinal rules available in the core crate. See [Parity](parity.md#localized-numbers-and-parsing) for the included locales. To enable the extra rule sets in an application that uses the adapter, add a dependency on the core crate with the `number-locale-all` feature.
 
 ## Dates and relative times
 

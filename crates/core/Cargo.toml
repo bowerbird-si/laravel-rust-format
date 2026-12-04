@@ -21,6 +21,7 @@ random = ["dep:getrandom"]
 serde_json = ["dep:serde_json"]
 # All 824 Carbon locale codes. The curated 28 are always available.
 carbon-locale-all = []
+number-locale-all = []
 
 [dependencies]
 comrak = { version = "0.57", default-features = false, optional = true }
