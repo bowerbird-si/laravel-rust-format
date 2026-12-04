@@ -1,3 +1,7 @@
+//! Laravel `Stringable` chains, `preg_split` and `scan` against the PHP fixtures.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{Case, Outcome, V, php_values, unknown};
