@@ -33,7 +33,7 @@ Initial release contents for 0.1.0. The adapter requires `laravel-rust` 0.2.
 - `CarbonInput::to_zoned_datetime` returns `Result<ZonedDateTime>`. Carbon formatters, string conversions, relative times, calendar comparisons and properties propagate errors for civil values outside Jiff’s UTC timestamp range.
 - PHP `number_format` and the default padding and wrapping helpers return `Result`. Padding, repetition, wrapping, masking and other size-driven helpers check output sizes and report allocation failures.
 - PHP value conformance compares exception categories from the Rust error kinds.
-- Fixture tests require every case ID on all three supported runtimes. Daily compatibility checks compare PHP outputs by case ID and report runtime metadata changes separately.
+- Fixture tests require every case ID on all three supported runtimes. The manually run compatibility workflow compares PHP outputs by case ID and reports runtime metadata changes separately.
 
 ### Fixed
 
