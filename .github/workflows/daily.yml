@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PCRE2_SYS_STATIC: "1"
+
 jobs:
   framework-head:
     name: adapter against laravel/rust-framework 0.x
