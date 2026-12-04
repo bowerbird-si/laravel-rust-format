@@ -14,7 +14,7 @@ use jiff::civil::{Date, DateTime, Time};
 use jiff::tz::AmbiguousOffset;
 use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 
-use super::{CarbonInput, Locale};
+use super::{CarbonInput, Interval, IntervalParts, Locale, interval::DEFAULT_RATIOS};
 use crate::Result;
 
 const NO_ZERO_DIFF: u32 = 1;
@@ -158,6 +158,22 @@ impl<'a> DiffForHumans<'a> {
             join: Join::Default,
             minimum: Some(Unit::Second),
             skip: &[],
+        }
+    }
+
+    /// The standalone defaults of Carbon's `CarbonInterval::forHumans()`: absolute syntax
+    /// and as many parts as the interval contains, through seconds.
+    ///
+    /// ```
+    /// use laravel_rust_format_core::carbon::{DiffForHumans, Interval};
+    /// let interval = Interval::from_spec("PT1H30M").unwrap();
+    /// assert_eq!(interval.for_humans(&DiffForHumans::for_interval()).unwrap(), "1 hour 30 minutes");
+    /// ```
+    pub const fn for_interval() -> Self {
+        Self {
+            syntax: DiffSyntax::Absolute,
+            parts: usize::MAX,
+            ..Self::new()
         }
     }
 
@@ -518,6 +534,32 @@ impl<'a> DiffForHumans<'a> {
             interval.months = 0;
             interval.days = total_days;
         }
+        self.select_parts(interval, syntax, future)
+    }
+
+    pub(super) fn render_interval(&self, parts: IntervalParts) -> Result<String> {
+        let syntax = if self.syntax == DiffSyntax::Auto {
+            DiffSyntax::Absolute
+        } else {
+            self.syntax
+        };
+        let interval = RawInterval {
+            years: parts.years,
+            months: parts.months,
+            days: parts.days,
+            clock: [parts.hours, parts.minutes, parts.seconds, parts.microseconds],
+        };
+        self.locale.render_difference(
+            self.select_parts(interval, syntax, parts.invert)?,
+            &self.join,
+            self.short,
+            self.article,
+            self.parts,
+            self.options,
+        )
+    }
+
+    fn select_parts(&self, interval: RawInterval, syntax: DiffSyntax, future: bool) -> Result<Difference> {
         let interval = match self.options & (ROUND | CEIL | FLOOR) {
             0 => interval,
             flags => {
@@ -532,10 +574,10 @@ impl<'a> DiffForHumans<'a> {
             }
         };
 
-        let mut values = interval.display_values();
-        for (index, &factor) in CASCADE.iter().enumerate() {
+        let mut values = interval.display_values().map(i128::from);
+        for (index, &factor) in DEFAULT_RATIOS.iter().enumerate() {
             if values[index] != 0 && self.skips(UNITS[index], false) {
-                values[index + 1] += values[index] * factor;
+                values[index + 1] += values[index] * i128::from(factor);
                 values[index] = 0;
             }
         }
@@ -543,7 +585,10 @@ impl<'a> DiffForHumans<'a> {
         let mut fallback = Unit::Second;
         for (unit, count) in UNITS.into_iter().zip(values) {
             if count > 0 {
-                selected.push((unit, count));
+                selected.push((
+                    unit,
+                    i64::try_from(count).map_err(|_| crate::Error::invalid_argument("interval component overflow"))?,
+                ));
             } else if self.options & SEQUENTIAL_PARTS_ONLY != 0 && !selected.is_empty() {
                 break;
             }
@@ -596,7 +641,6 @@ pub(super) enum Unit {
 
 use Unit::{Day, Hour, Microsecond, Millisecond, Minute, Month, Second, Week, Year};
 const UNITS: [Unit; 9] = [Year, Month, Week, Day, Hour, Minute, Second, Millisecond, Microsecond];
-const CASCADE: [i64; 8] = [12, 4, 7, 24, 60, 60, 1000, 1000];
 const ROUNDING_UNITS: [Unit; 8] = [Year, Month, Week, Day, Hour, Minute, Second, Microsecond];
 
 impl Unit {
@@ -644,15 +688,61 @@ impl Unit {
     }
 }
 
+/// Carbon's `$date->diff($other)`, returning a signed calendar interval in the first
+/// operand's time zone. The second operand is always explicit.
+///
+/// ```
+/// use jiff::civil::date;
+/// use laravel_rust_format_core::carbon::diff;
+/// assert_eq!(diff(date(2024, 2, 29), date(2024, 1, 31)).unwrap().format("%R %m %d %a"), "- 0 29 29");
+/// ```
+pub fn diff(date: impl CarbonInput, other: impl CarbonInput) -> Result<Interval> {
+    diff_as_carbon_interval(date, other, false)
+}
+
+/// Carbon's `$date->diffAsCarbonInterval($other, $absolute)`. The absolute flag clears
+/// the sign after decomposition so direction-sensitive month borrowing is preserved.
+///
+/// ```
+/// use jiff::civil::date;
+/// use laravel_rust_format_core::carbon::diff_as_carbon_interval;
+/// let interval = diff_as_carbon_interval(date(2024, 1, 3), date(2024, 1, 1), true).unwrap();
+/// assert_eq!(interval.format("%R %d %a"), "+ 2 2");
+/// ```
+pub fn diff_as_carbon_interval(date: impl CarbonInput, other: impl CarbonInput, absolute: bool) -> Result<Interval> {
+    let start = super::calendar::date_input(date)?;
+    let end = super::calendar::date_input(other)?;
+    let reference = end.with_time_zone(start.time_zone().clone());
+    let inverted = micros(start.timestamp()) > micros(reference.timestamp());
+    let (earlier, later) = if inverted {
+        (&reference, &start)
+    } else {
+        (&start, &reference)
+    };
+    let (raw, days) = calendar_interval(earlier, later, inverted)?;
+    let [hours, minutes, seconds, microseconds] = raw.clock;
+    let parts = IntervalParts {
+        years: raw.years,
+        months: raw.months,
+        days: raw.days.abs(),
+        hours: hours.abs(),
+        minutes: minutes.abs(),
+        seconds: seconds.abs(),
+        microseconds,
+        invert: inverted && !absolute,
+    };
+    Ok(Interval::from_difference(parts, days, start, end, absolute))
+}
+
 #[derive(Clone, Copy)]
-struct Interval {
+struct RawInterval {
     years: i64,
     months: i64,
     days: i64,
     clock: [i64; 4],
 }
 
-impl Interval {
+impl RawInterval {
     fn display_values(self) -> [i64; 9] {
         let [hours, minutes, seconds, micros] = self.clock;
         [
@@ -695,21 +785,24 @@ impl Interval {
         // years repeat every 400 years, so the synthetic date stays inside Jiff's range
         // even when a skip option replaces the calendar interval with several millennia of days.
         const DAYS_PER_GREGORIAN_CYCLE: i64 = 146_097;
-        let omitted_cycles = self.years / 400 + self.days / DAYS_PER_GREGORIAN_CYCLE;
-        let year = 2000 + (self.years % 400) as i16;
-        let month = (self.months + 1) as i8;
+        let months = i128::from(self.years) * 12 + i128::from(self.months);
+        let [hours, minutes, seconds, micros] = self.clock.map(i128::from);
+        let interval_time = ((hours * 60 + minutes) * 60 + seconds) * i128::from(MICROS_PER_SECOND) + micros;
+        let interval_time = i128::from(self.days) * i128::from(MICROS_PER_DAY) + interval_time;
+        let cycle = i128::from(DAYS_PER_GREGORIAN_CYCLE) * i128::from(MICROS_PER_DAY);
+        let omitted_cycles = months / 4800 + interval_time / cycle;
+        let months = months % 4800;
+        let year = 2000 + months.div_euclid(12) as i16;
+        let month = (months.rem_euclid(12) + 1) as i8;
         let base = jiff::civil::date(year, month, 1).at(0, 0, 0, 0);
-        let [hours, minutes, seconds, micros] = self.clock;
-        let interval_time = (hours * 3600 + minutes * 60 + seconds) * MICROS_PER_SECOND + micros;
-        let days = self.days % DAYS_PER_GREGORIAN_CYCLE;
         let date = base
-            .checked_add(SignedDuration::from_micros(days * MICROS_PER_DAY + interval_time))
-            .map_err(date_error)?;
+            .checked_add(SignedDuration::from_micros((interval_time % cycle) as i64))
+            .map_err(|error| crate::Error::invalid_argument(error.to_string()))?;
         let origin = jiff::civil::date(2000, 1, 1).at(0, 0, 0, 0);
         let date = if omitted_cycles == 0 && date < origin {
-            // Carbon flips the synthetic interval before rounding when adding
-            // its mixed-sign fields lands before the rounding origin.
-            origin.checked_add(origin.duration_since(date)).map_err(date_error)?
+            origin
+                .checked_add(origin.duration_since(date))
+                .map_err(|error| crate::Error::invalid_argument(error.to_string()))?
         } else {
             date
         };
@@ -760,7 +853,8 @@ impl Interval {
             }
         };
         Ok(Self {
-            years: omitted_cycles * 400 + i64::from(rounded_date.year() - 2000),
+            years: i64::try_from(omitted_cycles * 400 + i128::from(rounded_date.year() - 2000))
+                .map_err(|_| crate::Error::invalid_argument("interval component overflow"))?,
             months: i64::from(rounded_date.month() - 1),
             days: i64::from(rounded_date.day() - 1),
             clock: clock_values(rounded_time),
@@ -810,7 +904,7 @@ fn shift_days(date: Date, days: i64) -> Result<Date> {
 /// PHP's calendar fields retain the direction of the month borrow, even though the residual
 /// time is measured from the earlier side. Subtracting back from March 1 to January 31 borrows
 /// from January. Subtracting forward borrows February first.
-fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: bool) -> Result<(Interval, i64)> {
+fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: bool) -> Result<(RawInterval, i64)> {
     let a = earlier.date();
     let b = later.date();
     let elapsed = micros(later.timestamp()) - micros(earlier.timestamp());
@@ -821,7 +915,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
         let days = a.duration_since(b).as_secs() / 86400;
         let clock = clock_values(elapsed - i64::from(offset_delta) * MICROS_PER_SECOND);
         return Ok((
-            Interval {
+            RawInterval {
                 years: 0,
                 months: 0,
                 days,
@@ -939,7 +1033,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
         }
     }
     Ok((
-        Interval {
+        RawInterval {
             years: months / 12,
             months: months % 12,
             days: days - i64::from(first_fold_borrow),

@@ -619,6 +619,57 @@ fn signed_pad(value: i32, width: usize) -> String {
     format!("{sign}{:0width$}", value.unsigned_abs())
 }
 
+/// Carbon's `$date->locale($locale)->startOfWeek()`, using the locale's first weekday.
+///
+/// ```
+/// use jiff::civil::date;
+/// use laravel_rust_format_core::carbon::{Locale, start_of_week_in};
+/// assert_eq!(start_of_week_in(Locale::new("ar"), date(2024, 5, 15)).unwrap().date(), date(2024, 5, 11));
+/// ```
+pub fn start_of_week_in(locale: Locale, date: impl CarbonInput) -> Result<ZonedDateTime> {
+    super::start_of_week_on(date, locale_weekday(locale, 0)?)
+}
+
+/// Carbon's `$date->locale($locale)->endOfWeek()`, including the last microsecond.
+///
+/// ```
+/// use jiff::civil::date;
+/// use laravel_rust_format_core::carbon::{Locale, end_of_week_in};
+/// assert_eq!(end_of_week_in(Locale::new("ar"), date(2024, 5, 15)).unwrap().date(), date(2024, 5, 17));
+/// ```
+pub fn end_of_week_in(locale: Locale, date: impl CarbonInput) -> Result<ZonedDateTime> {
+    super::end_of_week_on(date, locale_weekday(locale, 6)?)
+}
+
+fn locale_weekday(locale: Locale, offset: i32) -> Result<jiff::civil::Weekday> {
+    jiff::civil::Weekday::from_sunday_zero_offset(((locale.data().week[0] + offset) % 7) as i8)
+        .map_err(|error| crate::Error::invalid_argument(error.to_string()))
+}
+
+/// Carbon's locale-sensitive `$date->week()`. The first day and the week containing
+/// New Year follow the locale. Use [`iso_week_of_year`] for Carbon's standard ISO week.
+///
+/// ```
+/// use jiff::civil::date;
+/// use laravel_rust_format_core::carbon::{Locale, week_of_year_in};
+/// assert_eq!(week_of_year_in(Locale::new("en"), date(2021, 1, 1)).unwrap(), 1);
+/// ```
+pub fn week_of_year_in(locale: Locale, date: impl CarbonInput) -> Result<i32> {
+    Ok(week_date(&date.to_zoned_datetime()?, locale.data().week).0)
+}
+
+/// Carbon's `$date->weekOfYear` property or `$date->isoWeek()`. ISO weeks start
+/// on Monday, and week one contains January 4.
+///
+/// ```
+/// use jiff::civil::date;
+/// use laravel_rust_format_core::carbon::iso_week_of_year;
+/// assert_eq!(iso_week_of_year(date(2021, 1, 1)).unwrap(), 53);
+/// ```
+pub fn iso_week_of_year(date: impl CarbonInput) -> Result<i32> {
+    Ok(week_date(&date.to_zoned_datetime()?, [1, 4]).0)
+}
+
 fn week_date(date: &ZonedDateTime, [first_day, january_day]: [i32; 2]) -> (i32, i32) {
     let day = i32::from(date.day_of_year()) - 1;
     let year = i32::from(date.year());

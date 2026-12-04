@@ -271,6 +271,20 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `Carbon::parse($text, $tz)` | `carbon::parse(text, &tz, now)` | `text\|carbon_parse(tz=zone)` |
 | `Carbon::createFromFormat($format, $text, $tz)` | `carbon::create_from_format(format, text, &tz)` | `text\|carbon_create_from_format(format, tz=zone)` |
 | `Carbon::createFromTimestamp($seconds, $tz)` | `carbon::create_from_timestamp(seconds, &tz)` | Pass seconds and `tz=` to the date filters |
+| `new CarbonInterval($spec)` | `carbon::Interval::from_spec(spec)` | `spec\|interval_for_humans` formats the interval |
+| `CarbonInterval::fromString($text)` | `carbon::Interval::from_string(text)` | |
+| `$interval->cascade()->forHumans(['join' => true])` | `interval.cascade()?.for_humans(&DiffForHumans::for_interval().join())` | `spec\|interval_for_humans(join=true, cascade=true)` |
+| `$interval->format($pattern)` | `interval.format(pattern)` | |
+| `$interval->spec()` | `interval.spec()` | |
+| `$interval->total('hours')` | `interval.total(CalendarUnit::Hour)` | |
+| `$date->diff($other)` | `carbon::diff(date, other)` | |
+| `$date->diffAsCarbonInterval($other, $absolute)` | `carbon::diff_as_carbon_interval(date, other, absolute)` | |
+| `CarbonPeriod::createFromIso($spec)` | `carbon::Period::from_spec(spec)` | |
+| `$period->spec()` / `$period->toString()` | `period.spec()` / `period.to_string()` | |
+| `$period->toArray()` | `period.to_array()` | Pass the collected dates to the template |
+| `$date->shiftTimezone($zone)` | `carbon::shift_timezone(date, zone)` | |
+| `$date->locale($locale)->startOfWeek()` / `endOfWeek()` | `carbon::start_of_week_in(locale, date)` / `end_of_week_in(locale, date)` | |
+| `$date->week()` / `$date->weekOfYear` | `carbon::week_of_year_in(locale, date)` / `iso_week_of_year(date)` | |
 | `$date->toDateTimeString('minute')` | `carbon::to_date_time_string_with(date, DateTimePrecision::Minute)` | `date\|carbon_date_time_string("minute")` |
 | `$date->toISOString(true)` | `carbon::to_iso_string_keep_offset(date)` | `date\|carbon_iso_string(keep_offset=true)` |
 | `$date->locale($code)->diffForHumans(['parts' => 2, 'join' => true])` | `DiffForHumans::new().locale(locale).parts(2).join().apply(date, Relative::Now(now))` | `date\|diff_for_humans(parts=2, join=true, locale=code)` |
@@ -560,6 +574,6 @@ Keep the intended zone and freeze the comparison time when comparing snapshots. 
 
 Translation helpers `__()`, `trans_choice()` and `@lang` belong to the framework’s translation layer. Collection callbacks, `parse_url()` and view IDs are outside this formatting package.
 
-The package does not yet include general non-English number parsing and spellout, additional rounding modes, JSON decoding options, `Arr::join()`, `CarbonInterval` or `CarbonPeriod` types, or general `strtotime()` support.
+The package does not yet include a fluent `Stringable` type, general non-English number parsing and spellout, additional rounding modes, JSON decoding options, `Arr::join()`, or general `strtotime()` and `preg_split()` support.
 
 Community package, not affiliated with Laravel.

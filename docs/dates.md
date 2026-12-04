@@ -243,3 +243,56 @@ assert_eq!(
 ```
 
 Community package, not affiliated with Laravel.
+
+## Durations and date periods
+
+`Interval` preserves Carbon's component fields, including unbalanced units and
+the invert flag. Cascade explicitly to carry between units. Carbon counts four
+weeks per month when cascading. To specify a different ratio, pass a
+`CascadeFactors` value to `cascade_with` or `total_with`.
+
+```rust
+use laravel_rust_format_core::carbon::{CalendarUnit, DiffForHumans, Interval, Locale};
+
+let duration = Interval::minutes(90).cascade()?;
+let options = DiffForHumans::for_interval().join().locale(Locale::new("fr"));
+assert_eq!(duration.for_humans(&options)?, "1 heure et 30 minutes");
+assert_eq!(duration.format("%H:%I"), "01:30");
+assert_eq!(duration.total(CalendarUnit::Hour)?, 1.5);
+# Ok::<(), laravel_rust_format_core::Error>(())
+```
+
+Use `Interval::from_spec` for ISO duration designators, `from_string` for compact
+English units such as `2h 5m`, or `from_parts` to supply the raw fields. The
+default `spec()` drops the invert flag and microseconds. The two switches to
+`spec_with` request those components using Carbon's serialization rules.
+
+`diff(a, b)` and `diff_as_carbon_interval(a, b, absolute)` return the native
+calendar fields in the first date's time zone. `format("%a")` prints total days,
+and `total` uses the original endpoints where available.
+
+Use `Interval::from(span)` and `Span::try_from(interval)` to move between
+Jiff and Carbon units. Weeks collapse into days, and the conversion to Jiff
+requires a common sign on all fields. Diff metadata stays with the interval.
+
+```rust
+use jiff::civil::date;
+use laravel_rust_format_core::carbon::{Period, diff};
+
+assert_eq!(diff(date(2024, 1, 31), date(2024, 3, 1))?.format("%m months %d days (%a total)"),
+           "1 months 1 days (30 total)");
+let period = Period::from_spec("R3/2024-01-31/P1M")?;
+let dates = period.to_array()?;
+assert_eq!(dates[1].date(), date(2024, 3, 2));
+# Ok::<(), laravel_rust_format_core::Error>(())
+```
+
+A period can have a recurrence count, an end, or both. The count describes
+yielded dates, including after excluding the start. Calendar-only steps keep
+local time across DST. Periods with time fields step in UTC and return dates in
+the original zone. A caller can use `iter_capped` with an open period. The
+`to_array` method applies the crate's collection budget.
+
+`shift_timezone` keeps the clock fields when changing zones. Use
+`start_of_week_in`, `end_of_week_in` and `week_of_year_in` for locale-specific
+weeks, or `iso_week_of_year` for the ISO week number.

@@ -631,3 +631,24 @@ fn renders_split_scan_and_boolean_filters() {
     assert_eq!(err.kind(), ErrorKind::InvalidOperation);
     assert!(err.to_string().contains("str_split"));
 }
+
+#[test]
+fn renders_intervals_from_specs_or_seconds() {
+    let mut env = Environment::new();
+    register_filters(&mut env, &FormattingConfig::default());
+    let values = context! { seconds => 5400, duration => "PT1H30M" };
+    assert_eq!(
+        env.render_str(
+            "{{ seconds|interval_for_humans(join=true, cascade=true) }} / {{ duration|interval_for_humans(locale='fr', join=true) }}",
+            values.clone(),
+        ).unwrap(),
+        "1 hour and 30 minutes / 1 heure et 30 minutes"
+    );
+    for expression in [
+        "{{ duration|interval_for_humans(unknown=true) }}",
+        "{{ 1.5|interval_for_humans }}",
+        "{{ 'invalid'|interval_for_humans }}",
+    ] {
+        assert!(env.render_str(expression, values.clone()).is_err());
+    }
+}

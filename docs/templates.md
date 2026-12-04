@@ -146,6 +146,19 @@ Pass @language=none` to `str_slug` to skip transliteration. The filter uses the 
 
 ## Dates and relative times
 
+Use `interval_for_humans(short=false, parts=-1, join=false, locale="en", cascade=false)`
+for a stored ISO duration or integer seconds. It formats the duration without an application clock.
+
+```jinja
+{{ 5400|interval_for_humans(join=true, cascade=true) }}
+{{ "PT1H30M"|interval_for_humans(locale="fr", join=true) }}
+```
+
+These render as `1 hour and 30 minutes` and `1 heure et 30 minutes`. A malformed
+ISO duration or a fractional number of seconds is a template error. Build bounded
+periods in the view model and pass their ISO text or collected dates to the template.
+
+
 | Filter | PHP equivalent | Example expression | Output |
 | --- | --- | --- | --- |
 | `carbon_parse(tz=none)` | `Carbon::parse($value, $tz)` | `"2024-02-29"\|carbon_parse(tz="Europe/Paris")\|carbon_date_string` | `2024-02-29` |

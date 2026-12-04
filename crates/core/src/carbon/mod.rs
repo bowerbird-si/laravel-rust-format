@@ -6,7 +6,9 @@ mod diff;
 mod dst;
 mod format;
 mod input;
+mod interval;
 mod parse;
+mod period;
 
 pub use diff::*;
 pub use format::*;
@@ -17,3 +19,6 @@ mod calendar;
 mod locale;
 pub use calendar::*;
 pub use locale::*;
+
+pub use interval::{CascadeFactors, Interval, IntervalParts};
+pub use period::{Period, PeriodIter};

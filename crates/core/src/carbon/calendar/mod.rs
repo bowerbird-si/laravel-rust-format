@@ -97,7 +97,7 @@ pub enum CalendarUnit {
 const MICROS_PER_SECOND: i64 = 1_000_000;
 const MICROS_PER_DAY: i64 = 86_400 * MICROS_PER_SECOND;
 
-fn date_input(input: impl CarbonInput) -> Result<ZonedDateTime> {
+pub(super) fn date_input(input: impl CarbonInput) -> Result<ZonedDateTime> {
     let zoned = input.to_zoned_datetime()?;
     let nanos = zoned.timestamp().as_nanosecond();
     if nanos % 1_000 == 0 {
@@ -223,6 +223,22 @@ pub fn set_iso_date(date: impl CarbonInput, year: i64, week: i64, day: i64) -> R
 /// ```
 pub fn set_timezone(date: impl CarbonInput, zone: TimeZone) -> Result<ZonedDateTime> {
     Ok(date_input(date)?.with_time_zone(zone))
+}
+
+/// Carbon's `shiftTimezone($zone)`. Reinterpret the local date and clock in the new
+/// zone. A nonexistent local time moves forward by the offset change.
+///
+/// ```
+/// use jiff::{civil::date, tz::TimeZone};
+/// use laravel_rust_format_core::carbon::shift_timezone;
+/// let ny = TimeZone::get("America/New_York").unwrap();
+/// let shifted = shift_timezone(date(2024, 1, 1), ny).unwrap();
+/// assert_eq!(shifted.to_string(), "2024-01-01T00:00:00-05:00[America/New_York]");
+/// ```
+pub fn shift_timezone(date: impl CarbonInput, zone: TimeZone) -> Result<ZonedDateTime> {
+    let source = date_input(date)?;
+    let target = source.with_time_zone(zone);
+    resolve_wall(&target, source.datetime())
 }
 
 /// Carbon's `copy()`. Returns an owned Jiff value. Calendar functions leave their inputs unchanged.

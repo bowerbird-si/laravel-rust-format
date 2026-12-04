@@ -107,6 +107,7 @@
 //! | `carbon_iso_format` | `format, locale="en"` | `$date->isoFormat($format)` | `zoned\|carbon_iso_format("LLLL", locale="fr")` → `mardi 14 juillet 2026 09:00` |
 //! | `carbon_translated_format` | `format, locale="en"` | `$date->translatedFormat($format)` | `zoned\|carbon_translated_format("l j F", locale="fr")` → `mardi 14 juillet` |
 //! | `carbon_calendar` | `reference, locale="en"` | `$date->calendar($reference)` | `zoned\|carbon_calendar(other, locale="fr")` → `Aujourd’hui à 09:00` |
+//! | `interval_for_humans` | `short=false, parts=-1, join=false, locale="en", cascade=false` | `$interval->forHumans($options)` | `5400\|interval_for_humans(join=true, cascade=true)` → `1 hour and 30 minutes` |
 //! | `carbon_diff_for_humans_in` | `other, locale="en"` | `$date->diffForHumans($other)` | `zoned\|carbon_diff_for_humans_in(other, locale="fr")` → `2 heures avant` |
 //! | `php_trim`, `php_ltrim`, `php_rtrim` | `characters=none` (PHP byte mask) | PHP trim functions | `"abc!cab" \| php_trim("a..c")` → `!` |
 //! | `arr_join` | `glue`, `final_glue=""` | `Arr::join()` | `["a", "b"] \| arr_join(", ", " and ")` → `a and b` |

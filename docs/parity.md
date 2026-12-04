@@ -223,6 +223,23 @@ Large English spellouts preserve ICU's differences between integer and float inp
   calendar patterns, and the optional second argument to `isoFormat` are outside the Rust API.
 - `diff_for_humans_in` uses Carbon’s default one-part options. `DiffForHumans::locale` applies options to the selected locale’s units, list punctuation and relative wording. Calendar references are plain dates or times without an independently selected locale.
 
+### Intervals and periods
+
+- Interval construction supports explicit integer fields, ISO duration designators
+  and compact English unit definitions. It covers the standard Carbon fractional
+  duration forms. PHP's alternative date-shaped duration syntax and natural-language
+  relative phrases such as `next Monday` are outside this parser.
+- Cascade factors are local positive integer ratios for adjacent units. Arbitrary
+  graphs, disabled edges and global Carbon settings are outside this API.
+- Period builders use an explicit start. Period text uses English, and ISO output
+  follows Carbon's offset spelling and omits the implicit step. The format also
+  omits exclusion flags, step signs and fractional seconds. Carbon's filter callbacks, custom translators and interval step closures are outside this API.
+  Iteration needs a recurrence count, end or caller cap. Returning dates as a vector
+  is subject to the crate's collection budget. Iteration stops at the Jiff range boundary.
+- A Jiff span has a single sign and a limited field range. Period steps use that
+  representation. Carbon interval fields can also be mixed-sign, and converting
+  those fields to a Jiff span returns an error.
+
 ### Date constructors
 
 Carbon accepts more natural-language date strings than this crate’s ISO and clock-word parser. RFC 9557 zone annotations are interpreted by Jiff. The corresponding PHP fixture sets the zone explicitly after parsing the instant. For format-driven parsing, rare time zone abbreviations and extended years are limited by the documented grammar and Jiff’s range.

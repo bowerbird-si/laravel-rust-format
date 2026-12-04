@@ -57,6 +57,7 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
         "carbon_parse",
         "carbon_create_from_format",
         "carbon_date_time_string",
+        "interval_for_humans",
         "str_append",
         "str_prepend",
         "arr_join",

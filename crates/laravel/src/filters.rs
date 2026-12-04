@@ -657,6 +657,36 @@ fn register_date_filters(env: &mut Environment<'static>, limits: Limits, timezon
             carbon::diff_for_humans_in(locale, parse(value, tz)?, Relative::To(&parse(&other, tz)?)).map_err(core_error)
         }
     });
+    add_filter(env, limits, "interval_for_humans", |value, args| {
+        let options = DiffForHumans::for_interval();
+        let short = args.optional("short")?.unwrap_or(false);
+        let parts = args.optional("parts")?.unwrap_or(-1);
+        let join = args.optional("join")?.unwrap_or(false);
+        let locale = carbon_locale(args)?;
+        let cascade = args.optional("cascade")?.unwrap_or(false);
+        args.finish()?;
+        let mut options = options.parts(parts).locale(locale);
+        if short {
+            options = options.short();
+        }
+        if join {
+            options = options.join();
+        }
+        let interval = if value.kind() == ValueKind::Number {
+            let PhpNumber::Int(count) = read_number(value)? else {
+                return Err(invalid("expected whole seconds"));
+            };
+            carbon::Interval::seconds(count)
+        } else {
+            carbon::Interval::from_spec(text(value)?).map_err(core_error)?
+        };
+        let interval = if cascade {
+            interval.cascade().map_err(core_error)?
+        } else {
+            interval
+        };
+        interval.for_humans(&options).map_err(core_error)
+    });
     add_filter(env, limits, "diff_for_humans", move |value, args| {
         let other = args.next("other")?;
         diff_for_humans(args, |diff, tz| {
