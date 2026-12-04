@@ -227,7 +227,7 @@ property!(
     "$date->dst",
     "Reports the daylight-saving flag at the input instant.",
     bool,
-    |date: ZonedDateTime| date.time_zone().to_offset_info(date.timestamp()).dst().is_dst(),
+    |date: ZonedDateTime| crate::carbon::dst::php_is_dst(date.time_zone(), date.timestamp()),
     false
 );
 property!(

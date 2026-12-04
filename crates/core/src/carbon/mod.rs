@@ -3,6 +3,7 @@
 //! `diffForHumans()` in English.
 
 mod diff;
+mod dst;
 mod format;
 mod input;
 
