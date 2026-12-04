@@ -9,3 +9,14 @@ mod input;
 pub use diff::*;
 pub use format::*;
 pub use input::CarbonInput;
+
+#[cfg(feature = "carbon-calendar")]
+mod calendar;
+#[cfg(feature = "carbon-locale")]
+mod locale;
+#[cfg(feature = "carbon-calendar")]
+#[allow(unused_imports)] // remove once the module has items
+pub use calendar::*;
+#[cfg(feature = "carbon-locale")]
+#[allow(unused_imports)] // remove once the module has items
+pub use locale::*;
