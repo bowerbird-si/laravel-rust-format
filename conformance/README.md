@@ -52,8 +52,15 @@ object with a `"t"` tag:
 | `{"t": "float", "v": "1.005", "bits": "3ff0147ae147ae14"}` | a float, exactly (the bits win) |
 | `{"t": "float", "v": "NAN"}` (also `"INF"`, `"-INF"`, `"-0"`) | special floats, in cases |
 | `{"t": "int", "v": "9223372036854775807"}` | an int written as a string |
-| `{"t": "map", "v": [["key", 1], ["other", 2]]}` | a PHP array with string keys, in order |
+| `{"t": "map", "v": [["key", 1], [4, 2]]}` | a PHP array with string or integer keys, in order |
 | `{"t": "date", "v": "2026-03-29T03:00:00+02:00[Europe/Amsterdam]"}` | a `CarbonImmutable` (RFC 9557) |
 | `{"t": "error", "class": "ValueError", "message": "…"}` | PHP threw |
 
 Expected files always tag floats, so a test can tell `0.0` from `-0.0` and compare exact bits.
+
+PHP applies normal array key conversion to tagged map inputs, so `"4"` and `4` address the
+same key. Expected map keys retain the type PHP stored. Arrays with sequential keys starting
+at zero are encoded as JSON lists.
+
+Run `python3 conformance/tools/php_values.py` to regenerate the seeded PHP value, `sprintf`
+and JSON cases, then run `conformance/generate.sh php_values php_sprintf php_json`.

@@ -64,7 +64,7 @@ Once you register the [service provider](docs/laravel-integration.md), you can w
 
 | Module | What it covers |
 | --- | --- |
-| [`php`](docs/php-functions.md) | `number_format`, `round`, numeric `echo` and ASCII case helpers |
+| [`php`](docs/php-functions.md) | `number_format`, `round`, `echo`, PHP value casts and equality, arrays, `sprintf`, JSON and ASCII case helpers |
 | [`str`](docs/strings.md) | Display-width and word limits, Unicode case, transliteration, slugs and English inflection |
 | [`number`](docs/numbers.md) | English decimals, currencies, file sizes, percentages, abbreviations, ordinals and ranges |
 | [`carbon`](docs/dates.md) | PHP date letters, Carbon’s string conversions and English relative times |
@@ -137,11 +137,14 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `carbon_format` | 593 | 593 | 593 |
 | `number` | 1108 | 1108 | 1108 |
 | `php` | 1157 | 1157 | 1157 |
+| `php_json` | 852 | 852 | 852 |
+| `php_sprintf` | 1708 | 1708 | 1708 |
+| `php_values` | 1869 | 1869 | 1869 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 9510 | 9510 | 9510 |
+| **Total** | 13939 | 13939 | 13939 |
 
 ## Which helpers should I use?
 
@@ -149,6 +152,7 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | --- | --- |
 | Laravel for Rust’s `Str` trait | You want native Rust string helpers. Its `limit` counts Unicode scalars and its `slug` keeps accented letters. |
 | Laravel for Rust’s `date` and `for_humans` | You use strftime patterns such as `%Y-%m-%d` and prefer the framework’s wording, such as `in 2 hours`. |
+| This crate’s `php` value helpers | A migrated template needs PHP truthiness, loose equality, casting, formatting or JSON bytes. New Rust code can use native Rust semantics. |
 | This crate’s `str` and `carbon` helpers | You need Laravel’s display width or transliteration, PHP patterns such as `Y-m-d`, or Carbon wording such as `2 hours from now`. The MiniJinja date filters are `carbon_format` and `diff_for_humans`. |
 
 ## Compatibility
