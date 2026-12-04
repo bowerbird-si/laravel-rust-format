@@ -16,7 +16,11 @@ fn carbon_format_matches_php() {
         let value = match case.func.as_str() {
             "format" => carbon::format(date, case.arg(1).str()),
             "to_iso8601_string" => carbon::to_iso8601_string(date),
-            "to_iso_string" => return Ok(carbon::to_iso_string(date).map_or(V::Null, V::Str)),
+            "to_iso_string" => {
+                return Ok(carbon::to_iso_string(date)
+                    .map_err(|error| error.to_string())?
+                    .map_or(V::Null, V::Str));
+            }
             "to_date_string" => carbon::to_date_string(date),
             "to_time_string" => carbon::to_time_string(date),
             "to_date_time_string" => carbon::to_date_time_string(date),
@@ -29,7 +33,7 @@ fn carbon_format_matches_php() {
             "to_w3c_string" => carbon::to_w3c_string(date),
             _ => return unknown(case),
         };
-        Ok(V::Str(value))
+        value.map(V::Str).map_err(|error| error.to_string())
     });
 }
 
@@ -55,11 +59,14 @@ fn zoned(value: &V) -> ZonedDateTime {
 #[test]
 fn carbon_format_accepts_jiff_inputs_and_truncates_nanoseconds() {
     let date = jiff::civil::date(2026, 12, 3);
-    assert_eq!(carbon::format(date, "Y-m-d H:i:s e"), "2026-12-03 00:00:00 UTC");
+    assert_eq!(
+        carbon::format(date, "Y-m-d H:i:s e").unwrap(),
+        "2026-12-03 00:00:00 UTC"
+    );
 
     let datetime = jiff::civil::datetime(2026, 12, 3, 0, 0, 0, 123_999_999);
-    assert_eq!(carbon::format(datetime, "u v"), "123999 123");
+    assert_eq!(carbon::format(datetime, "u v").unwrap(), "123999 123");
 
     let timestamp: Timestamp = "1969-12-31T23:59:59.999999999Z".parse().unwrap();
-    assert_eq!(carbon::format(timestamp, "U u v B"), "-1 999999 999 041");
+    assert_eq!(carbon::format(timestamp, "U u v B").unwrap(), "-1 999999 999 041");
 }

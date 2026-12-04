@@ -30,5 +30,16 @@ Initial release contents for 0.1.0.
 - PHP width measurement and Laravel string limits use one PHP 8.4 mbstring table.
 - English and localized Carbon relative times share the same interval selection.
 - `php::echo` accepts all supported PHP value kinds. Primitive numeric calls and `PhpNumber` calls retain their behavior. A generic caller bounded by `Into<PhpNumber>` can explicitly convert to `PhpNumber` before calling `echo`.
+- `CarbonInput::to_zoned_datetime` returns `Result<ZonedDateTime>`. Carbon formatters, string conversions, relative times, calendar comparisons and properties propagate errors for civil values outside Jiff’s UTC timestamp range.
+- PHP `number_format` and the default padding and wrapping helpers return `Result`. Padding, repetition, wrapping, masking and other size-driven helpers check output sizes and report allocation failures.
+- PHP value conformance compares exception categories from the Rust error kinds.
+- Fixture tests require every case ID on all three supported runtimes. Daily compatibility checks compare PHP outputs by case ID and report runtime metadata changes separately.
+
+### Fixed
+
+- MiniJinja’s `php_round` preserves floats, including signed zero and the scientific notation used by PHP’s `echo`.
+- `htmlspecialchars` applies document-specific numeric-reference rules when using `ENT_DISALLOWED` with double encoding disabled.
+- `PhpArray` uses an index for key lookup and replacement while preserving iteration order.
+- Recorded the Comrak U+E000 numeric-entity difference in the Markdown conformance registry.
 
 [Unreleased]: https://github.com/bowerbird-si/laravel-rust-format

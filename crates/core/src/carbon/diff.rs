@@ -15,6 +15,7 @@ use jiff::tz::AmbiguousOffset;
 use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 
 use super::CarbonInput;
+use crate::Result;
 
 const NO_ZERO_DIFF: u32 = 1;
 const JUST_NOW: u32 = 2;
@@ -37,8 +38,8 @@ const MICROS_PER_DAY: i64 = 86_400 * MICROS_PER_SECOND;
 /// use laravel_rust_format_core::carbon::{Relative, diff_for_humans};
 /// let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
 /// let date = jiff::civil::date(2026, 12, 4).at(14, 30, 0, 0);
-/// assert_eq!(diff_for_humans(date, Relative::To(&now)), "1 day after");
-/// assert_eq!(diff_for_humans(date, Relative::Now(now)), "1 day from now");
+/// assert_eq!(diff_for_humans(date, Relative::To(&now)).unwrap(), "1 day after");
+/// assert_eq!(diff_for_humans(date, Relative::Now(now)).unwrap(), "1 day from now");
 /// ```
 #[derive(Clone, Debug)]
 pub enum Relative<'a> {
@@ -55,7 +56,7 @@ pub enum Relative<'a> {
 /// let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
 /// let earlier = jiff::civil::date(2026, 12, 3).at(14, 27, 0, 0);
 /// assert_eq!(DiffForHumans::new().syntax(DiffSyntax::RelativeToOther)
-///     .apply(earlier, Relative::Now(now)), "3 minutes before");
+///     .apply(earlier, Relative::Now(now)).unwrap(), "3 minutes before");
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DiffSyntax {
@@ -83,9 +84,9 @@ pub enum DiffSyntax {
 /// use laravel_rust_format_core::carbon::{Relative, diff_for_humans};
 /// let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
 /// let earlier = jiff::civil::date(2026, 12, 3).at(13, 0, 0, 0);
-/// assert_eq!(diff_for_humans(earlier, Relative::Now(now)), "1 hour ago");
+/// assert_eq!(diff_for_humans(earlier, Relative::Now(now)).unwrap(), "1 hour ago");
 /// ```
-pub fn diff_for_humans(date: impl CarbonInput, relative: Relative<'_>) -> String {
+pub fn diff_for_humans(date: impl CarbonInput, relative: Relative<'_>) -> Result<String> {
     DiffForHumans::new().apply(date, relative)
 }
 
@@ -109,7 +110,7 @@ pub fn diff_for_humans(date: impl CarbonInput, relative: Relative<'_>) -> String
 /// use laravel_rust_format_core::carbon::{DiffForHumans, Relative};
 /// let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
 /// let earlier = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
-/// assert_eq!(DiffForHumans::new().parts(2).join().apply(earlier, Relative::Now(now)),
+/// assert_eq!(DiffForHumans::new().parts(2).join().apply(earlier, Relative::Now(now)).unwrap(),
 ///     "2 hours and 30 minutes ago");
 /// ```
 #[must_use]
@@ -141,7 +142,7 @@ impl<'a> DiffForHumans<'a> {
     /// ```
     /// use laravel_rust_format_core::carbon::{DiffForHumans, Relative};
     /// let now: jiff::ZonedDateTime = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
-    /// assert_eq!(DiffForHumans::new().apply(&now, Relative::To(&now)), "0 seconds before");
+    /// assert_eq!(DiffForHumans::new().apply(&now, Relative::To(&now)).unwrap(), "0 seconds before");
     /// ```
     pub const fn new() -> Self {
         Self {
@@ -164,7 +165,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(13, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().syntax(DiffSyntax::RelativeToOther)
-    ///     .apply(date, Relative::Now(now)), "1 hour before");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "1 hour before");
     /// ```
     pub fn syntax(mut self, syntax: DiffSyntax) -> Self {
         self.syntax = syntax;
@@ -178,7 +179,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(13, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().absolute()
-    ///     .apply(date, Relative::Now(now)), "1 hour");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "1 hour");
     /// ```
     pub fn absolute(self) -> Self {
         self.syntax(DiffSyntax::Absolute)
@@ -191,7 +192,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(14, 27, 0, 0);
     /// assert_eq!(DiffForHumans::new().short()
-    ///     .apply(date, Relative::Now(now)), "3m ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "3m ago");
     /// ```
     pub fn short(mut self) -> Self {
         self.short = true;
@@ -207,7 +208,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().parts(2)
-    ///     .apply(date, Relative::Now(now)), "2 hours 30 minutes ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours 30 minutes ago");
     /// ```
     pub fn parts(mut self, parts: i32) -> Self {
         self.parts = if parts == -1 { usize::MAX } else { parts.max(0) as usize };
@@ -221,7 +222,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().parts(2).join()
-    ///     .apply(date, Relative::Now(now)), "2 hours and 30 minutes ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours and 30 minutes ago");
     /// ```
     pub fn join(self) -> Self {
         self.join_with_last(", ", " and ")
@@ -234,7 +235,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().parts(2).join_with(" / ")
-    ///     .apply(date, Relative::Now(now)), "2 hours / 30 minutes ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours / 30 minutes ago");
     /// ```
     pub fn join_with(self, glue: &'a str) -> Self {
         self.join_with_last(glue, glue)
@@ -248,7 +249,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 0, 10, 0);
     /// assert_eq!(DiffForHumans::new().parts(3).join_with_last(", ", " + ")
-    ///     .apply(date, Relative::Now(now)), "2 hours, 29 minutes + 50 seconds ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours, 29 minutes + 50 seconds ago");
     /// ```
     pub fn join_with_last(mut self, glue: &'a str, last_glue: &'a str) -> Self {
         self.join = Join::Glue(glue, last_glue);
@@ -264,7 +265,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().parts(2).join_using(&|labels| labels.join(" + "))
-    ///     .apply(date, Relative::Now(now)), "2 hours + 30 minutes ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours + 30 minutes ago");
     /// ```
     pub fn join_using(mut self, join: &'a dyn Fn(&[String]) -> String) -> Self {
         self.join = Join::Custom(join);
@@ -278,7 +279,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(13, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().a_unit()
-    ///     .apply(date, Relative::Now(now)), "an hour ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "an hour ago");
     /// ```
     pub fn a_unit(mut self) -> Self {
         self.article = true;
@@ -294,7 +295,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(14, 28, 0, 0);
     /// assert_eq!(DiffForHumans::new().minimum_unit("hour")
-    ///     .apply(date, Relative::Now(now)), "0 hours ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "0 hours ago");
     /// ```
     pub fn minimum_unit(mut self, unit: &str) -> Self {
         self.minimum = UNITS.iter().copied().find(|u| unit == u.name() || unit == u.short());
@@ -309,7 +310,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().skip(&["hour"])
-    ///     .apply(date, Relative::Now(now)), "150 minutes ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "150 minutes ago");
     /// ```
     pub fn skip(mut self, units: &'a [&'a str]) -> Self {
         self.skip = units;
@@ -324,7 +325,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(14, 30, 0, 0);
     /// assert_eq!(DiffForHumans::new().options(6)
-    ///     .apply(date, Relative::Now(now)), "just now");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "just now");
     /// ```
     pub fn options(mut self, options: u32) -> Self {
         self.options = options;
@@ -338,7 +339,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(14, 30, 0, 0);
     /// assert_eq!(DiffForHumans::new().no_zero_diff()
-    ///     .apply(date, Relative::Now(now)), "1 second ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "1 second ago");
     /// ```
     pub fn no_zero_diff(self) -> Self {
         self.flag(NO_ZERO_DIFF)
@@ -351,7 +352,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(14, 30, 0, 0);
     /// assert_eq!(DiffForHumans::new().just_now()
-    ///     .apply(date, Relative::Now(now)), "just now");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "just now");
     /// ```
     pub fn just_now(self) -> Self {
         self.flag(JUST_NOW)
@@ -365,7 +366,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 2).at(14, 30, 0, 0);
     /// assert_eq!(DiffForHumans::new().one_day_words()
-    ///     .apply(date, Relative::Now(now)), "yesterday");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "yesterday");
     /// ```
     pub fn one_day_words(self) -> Self {
         self.flag(ONE_DAY_WORDS)
@@ -379,7 +380,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 1).at(14, 30, 0, 0);
     /// assert_eq!(DiffForHumans::new().two_day_words()
-    ///     .apply(date, Relative::Now(now)), "before yesterday");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "before yesterday");
     /// ```
     pub fn two_day_words(self) -> Self {
         self.flag(TWO_DAY_WORDS)
@@ -392,7 +393,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 2).at(14, 25, 0, 0);
     /// assert_eq!(DiffForHumans::new().parts(3).sequential_parts_only()
-    ///     .apply(date, Relative::Now(now)), "1 day ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "1 day ago");
     /// ```
     pub fn sequential_parts_only(self) -> Self {
         self.flag(SEQUENTIAL_PARTS_ONLY)
@@ -405,7 +406,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(13, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().round()
-    ///     .apply(date, Relative::Now(now)), "2 hours ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours ago");
     /// ```
     pub fn round(self) -> Self {
         self.flag(ROUND)
@@ -418,7 +419,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(13, 29, 0, 0);
     /// assert_eq!(DiffForHumans::new().ceil()
-    ///     .apply(date, Relative::Now(now)), "2 hours ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "2 hours ago");
     /// ```
     pub fn ceil(self) -> Self {
         self.flag(CEIL)
@@ -432,7 +433,7 @@ impl<'a> DiffForHumans<'a> {
     /// # let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let date = jiff::civil::date(2026, 12, 3).at(12, 31, 0, 0);
     /// assert_eq!(DiffForHumans::new().floor()
-    ///     .apply(date, Relative::Now(now)), "1 hour ago");
+    ///     .apply(date, Relative::Now(now)).unwrap(), "1 hour ago");
     /// ```
     pub fn floor(self) -> Self {
         self.flag(FLOOR)
@@ -450,19 +451,19 @@ impl<'a> DiffForHumans<'a> {
     /// let now = "2026-12-03T14:30:00+00:00[UTC]".parse().unwrap();
     /// let earlier = jiff::civil::date(2026, 12, 3).at(13, 0, 0, 0);
     /// assert_eq!(DiffForHumans::new().round().absolute()
-    ///     .apply(earlier, Relative::Now(now)), "2 hours");
+    ///     .apply(earlier, Relative::Now(now)).unwrap(), "2 hours");
     /// ```
-    pub fn apply(&self, date: impl CarbonInput, relative: Relative<'_>) -> String {
+    pub fn apply(&self, date: impl CarbonInput, relative: Relative<'_>) -> Result<String> {
         let Difference {
             parts: selected,
             empty,
             syntax,
             future,
-        } = self.difference(date, relative);
+        } = self.difference(date, relative)?;
         let absolute = syntax == DiffSyntax::Absolute;
         let clock_wording = syntax == DiffSyntax::RelativeToNow;
         if empty && clock_wording && self.options & JUST_NOW != 0 {
-            return "just now".into();
+            return Ok("just now".into());
         }
 
         let labels: Vec<_> = selected
@@ -483,10 +484,10 @@ impl<'a> DiffForHumans<'a> {
 
         if self.parts == 1 && clock_wording && !self.short {
             match (selected[0], future) {
-                ((Unit::Day, 1), false) if self.options & ONE_DAY_WORDS != 0 => return "yesterday".into(),
-                ((Unit::Day, 1), true) if self.options & ONE_DAY_WORDS != 0 => return "tomorrow".into(),
-                ((Unit::Day, 2), false) if self.options & TWO_DAY_WORDS != 0 => return "before yesterday".into(),
-                ((Unit::Day, 2), true) if self.options & TWO_DAY_WORDS != 0 => return "after tomorrow".into(),
+                ((Unit::Day, 1), false) if self.options & ONE_DAY_WORDS != 0 => return Ok("yesterday".into()),
+                ((Unit::Day, 1), true) if self.options & ONE_DAY_WORDS != 0 => return Ok("tomorrow".into()),
+                ((Unit::Day, 2), false) if self.options & TWO_DAY_WORDS != 0 => return Ok("before yesterday".into()),
+                ((Unit::Day, 2), true) if self.options & TWO_DAY_WORDS != 0 => return Ok("after tomorrow".into()),
                 _ => {}
             }
         }
@@ -504,11 +505,11 @@ impl<'a> DiffForHumans<'a> {
             (_, true) => " after",
             (_, false) => " before",
         };
-        joined + suffix
+        Ok(joined + suffix)
     }
 
-    pub(super) fn difference(&self, date: impl CarbonInput, relative: Relative<'_>) -> Difference {
-        let date = date.to_zoned_datetime();
+    pub(super) fn difference(&self, date: impl CarbonInput, relative: Relative<'_>) -> Result<Difference> {
+        let date = date.to_zoned_datetime()?;
         let (reference, automatic_syntax) = match &relative {
             Relative::Now(now) => (now, DiffSyntax::RelativeToNow),
             Relative::To(other) => (*other, DiffSyntax::RelativeToOther),
@@ -583,12 +584,12 @@ impl<'a> DiffForHumans<'a> {
             selected.push((fallback, count));
         }
 
-        Difference {
+        Ok(Difference {
             parts: selected,
             empty,
             syntax,
             future,
-        }
+        })
     }
 
     fn skips(&self, unit: Unit, case_sensitive: bool) -> bool {
@@ -842,13 +843,29 @@ fn shift_days(date: Date, days: i64) -> Date {
 fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: bool) -> (Interval, i64) {
     let a = earlier.date();
     let b = later.date();
+    let elapsed = micros(later.timestamp()) - micros(earlier.timestamp());
+    let offset_delta = later.offset().seconds() - earlier.offset().seconds();
+    if b < a {
+        // A backward offset transition can move the clock into the previous day.
+        // PHP counts the reversed civil day and adds the repeated time to the elapsed time.
+        let days = a.duration_since(b).as_secs() / 86400;
+        let clock = clock_values(elapsed - i64::from(offset_delta) * MICROS_PER_SECOND);
+        return (
+            Interval {
+                years: 0,
+                months: 0,
+                days,
+                clock,
+            },
+            days,
+        );
+    }
+
     let mut months = i64::from(b.year() - a.year()) * 12 + i64::from(b.month() - a.month());
     let mut days = i64::from(b.day() - a.day());
     let mut total_days = b.duration_since(a).as_secs() / 86400;
     let clock_delta = time_micros(later.time()) - time_micros(earlier.time());
 
-    let elapsed = micros(later.timestamp()) - micros(earlier.timestamp());
-    let offset_delta = later.offset().seconds() - earlier.offset().seconds();
     let mut clock = if a == b {
         if clock_delta < 0 {
             clock_values(elapsed)

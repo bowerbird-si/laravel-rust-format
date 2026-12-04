@@ -22,11 +22,11 @@
 //! use laravel_rust_format_core::php::{echo, number_format};
 //!
 //! assert_eq!(format!("{:.2}", 1.005), "1.00");
-//! assert_eq!(number_format(1.005, 2), "1.01");
+//! assert_eq!(number_format(1.005, 2).unwrap(), "1.01");
 //! assert_eq!(format!("{:.2}", 0.285), "0.28");
-//! assert_eq!(number_format(0.285, 2), "0.29");
+//! assert_eq!(number_format(0.285, 2).unwrap(), "0.29");
 //! assert_eq!(format!("{:.0}", 2.5), "2");
-//! assert_eq!(number_format(2.5, 0), "3");
+//! assert_eq!(number_format(2.5, 0).unwrap(), "3");
 //! assert_eq!(format!("{}", 0.1 + 0.2), "0.30000000000000004");
 //! assert_eq!(echo(0.1 + 0.2), "0.3");
 //! ```
@@ -44,7 +44,7 @@ pub use value::{AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, arra
 mod strings;
 pub use strings::*;
 
-use crate::PhpNumber;
+use crate::{Error, PhpNumber, Result};
 
 /// PHP's `number_format($num, $decimals)` with a decimal point and comma grouping.
 ///
@@ -55,11 +55,11 @@ use crate::PhpNumber;
 /// ```
 /// use laravel_rust_format_core::php::number_format;
 ///
-/// assert_eq!(number_format(9_007_199_254_740_993_i64, 0), "9,007,199,254,740,993");
-/// assert_eq!(number_format(1234.5, -2), "1,200");
-/// assert_eq!(number_format(-0.4, 0), "0");
+/// assert_eq!(number_format(9_007_199_254_740_993_i64, 0).unwrap(), "9,007,199,254,740,993");
+/// assert_eq!(number_format(1234.5, -2).unwrap(), "1,200");
+/// assert_eq!(number_format(-0.4, 0).unwrap(), "0");
 /// ```
-pub fn number_format(num: impl Into<PhpNumber>, decimals: i32) -> String {
+pub fn number_format(num: impl Into<PhpNumber>, decimals: i32) -> Result<String> {
     number_format_with(num, decimals, ".", ",")
 }
 
@@ -71,11 +71,16 @@ pub fn number_format(num: impl Into<PhpNumber>, decimals: i32) -> String {
 /// ```
 /// use laravel_rust_format_core::php::number_format_with;
 ///
-/// assert_eq!(number_format_with(1234.5, 2, ",", "\u{202f}"), "1\u{202f}234,50");
-/// assert_eq!(number_format_with(1234.5, 2, "", ""), "123450");
-/// assert_eq!(number_format_with(f64::NEG_INFINITY, 2, ",", ""), "inf");
+/// assert_eq!(number_format_with(1234.5, 2, ",", "\u{202f}").unwrap(), "1\u{202f}234,50");
+/// assert_eq!(number_format_with(1234.5, 2, "", "").unwrap(), "123450");
+/// assert_eq!(number_format_with(f64::NEG_INFINITY, 2, ",", "").unwrap(), "inf");
 /// ```
-pub fn number_format_with(num: impl Into<PhpNumber>, decimals: i32, dec_point: &str, thousands_sep: &str) -> String {
+pub fn number_format_with(
+    num: impl Into<PhpNumber>,
+    decimals: i32,
+    dec_point: &str,
+    thousands_sep: &str,
+) -> Result<String> {
     let places = decimals.max(0) as usize;
     let number = match num.into() {
         // For negative precision PHP also uses exact integer rounding for integral floats
@@ -94,10 +99,10 @@ pub fn number_format_with(num: impl Into<PhpNumber>, decimals: i32, dec_point: &
         }
         PhpNumber::Float(value) => {
             if value.is_nan() {
-                return "nan".into();
+                return Ok("nan".into());
             }
             if value.is_infinite() {
-                return "inf".into();
+                return Ok("inf".into());
             }
             let magnitude = round(value.abs(), decimals);
             // PHP's fixed-point conversion computes at most 318 fractional digits.
@@ -108,13 +113,15 @@ pub fn number_format_with(num: impl Into<PhpNumber>, decimals: i32, dec_point: &
 
     let (whole, fraction) = digits.split_once('.').unwrap_or((&digits, ""));
     let groups = (whole.len() - 1) / 3;
-    let mut formatted = String::with_capacity(
-        usize::from(negative)
-            + whole.len()
-            + groups * thousands_sep.len()
-            + usize::from(places != 0) * dec_point.len()
-            + places,
-    );
+    let too_large = || Error::invalid_argument("number_format(): output too large");
+    let capacity = groups
+        .checked_mul(thousands_sep.len())
+        .and_then(|bytes| bytes.checked_add(whole.len() + usize::from(negative)))
+        .and_then(|bytes| bytes.checked_add(if places != 0 { dec_point.len() } else { 0 }))
+        .and_then(|bytes| bytes.checked_add(places))
+        .ok_or_else(too_large)?;
+    let mut formatted = String::new();
+    formatted.try_reserve_exact(capacity).map_err(|_| too_large())?;
 
     if negative {
         formatted.push('-');
@@ -131,7 +138,7 @@ pub fn number_format_with(num: impl Into<PhpNumber>, decimals: i32, dec_point: &
         formatted.extend(std::iter::repeat_n('0', places - fraction.len()));
     }
 
-    formatted
+    Ok(formatted)
 }
 
 fn rounded_magnitude(value: u64, decimals: i32) -> u128 {

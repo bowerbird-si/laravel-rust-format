@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::{Error, PhpNumber, Result};
 
 /// An owned PHP value in the supported scalar and array types.
@@ -110,10 +112,17 @@ impl PhpKey {
 /// assert_eq!(array.entries().map(|(key, _)| key).collect::<Vec<_>>(),
 ///            [PhpKeyRef::String("01"), PhpKeyRef::Int(1)]);
 /// ```
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default)]
 pub struct PhpArray {
     entries: Vec<(PhpKey, PhpValue)>,
     greatest_int: Option<i64>,
+    positions: HashMap<PhpKey, usize>,
+}
+
+impl PartialEq for PhpArray {
+    fn eq(&self, other: &Self) -> bool {
+        self.entries == other.entries
+    }
 }
 
 impl PhpArray {
@@ -127,8 +136,8 @@ impl PhpArray {
     /// ```
     pub fn insert(&mut self, key: PhpKey, value: PhpValue) -> Option<PhpValue> {
         let key = key.normalized();
-        if let Some((_, previous)) = self.entries.iter_mut().find(|(existing, _)| *existing == key) {
-            return Some(std::mem::replace(previous, value));
+        if let Some(&position) = self.positions.get(&key) {
+            return Some(std::mem::replace(&mut self.entries[position].1, value));
         }
         self.push_entry(key, value);
         None
@@ -146,7 +155,7 @@ impl PhpArray {
         let key = match self.greatest_int {
             Some(key) => key
                 .checked_add(1)
-                .ok_or_else(|| Error::invalid_argument("PHP array index overflow"))?,
+                .ok_or_else(|| Error::new(crate::ErrorKind::ArrayIndexOverflow, "PHP array index overflow"))?,
             None => 0,
         };
         self.push_entry(PhpKey::Int(key), value);
@@ -157,6 +166,7 @@ impl PhpArray {
         if let PhpKey::Int(index) = key {
             self.greatest_int = Some(self.greatest_int.map_or(index, |highest| highest.max(index)));
         }
+        self.positions.insert(key.clone(), self.entries.len());
         self.entries.push((key, value));
     }
 }
@@ -461,6 +471,6 @@ fn require_array(kind: PhpKind<'_>) -> Result<()> {
     if matches!(kind, PhpKind::Array(_)) {
         Ok(())
     } else {
-        Err(Error::invalid_argument("expected a PHP array"))
+        Err(Error::new(crate::ErrorKind::TypeError, "expected a PHP array"))
     }
 }

@@ -4,9 +4,9 @@ macro_rules! property {
     ($name:ident, $php:literal, $note:literal, $type:ty, $value:expr, $example:literal) => {
         #[doc = concat!("Carbon's `", $php, "`. ", $note, "\n\n```\n",
             "use jiff::civil::datetime;\nuse laravel_rust_format_core::carbon::", stringify!($name), ";\n",
-            "assert_eq!(", stringify!($name), "(datetime(2021, 1, 1, 5, 6, 7, 123_456_000)), ", stringify!($example), ");\n```")]
-        pub fn $name(date: impl CarbonInput) -> $type {
-            $value(date_input(date))
+            "assert_eq!(", stringify!($name), "(datetime(2021, 1, 1, 5, 6, 7, 123_456_000)).unwrap(), ", stringify!($example), ");\n```")]
+        pub fn $name(date: impl CarbonInput) -> Result<$type> {
+            Ok($value(date_input(date)?))
         }
     };
 }
@@ -144,7 +144,7 @@ property!(
     "$date->quarter",
     "January through March are quarter 1.",
     i8,
-    |date: ZonedDateTime| (date.month() - 1) / 3 + 1,
+    |date: ZonedDateTime| quarter_of(date.month()),
     1
 );
 property!(
@@ -243,7 +243,7 @@ property!(
     "$date->timezoneName",
     "Returns the IANA name for named zones.",
     String,
-    |date: ZonedDateTime| super::super::format(&date, "e"),
+    |date: ZonedDateTime| super::super::format::format_zoned(&date, "e"),
     "UTC"
 );
 property!(
@@ -251,7 +251,7 @@ property!(
     "format('T')",
     "The abbreviation depends on the offset history of the input zone.",
     String,
-    |date: ZonedDateTime| super::super::format(&date, "T"),
+    |date: ZonedDateTime| super::super::format::format_zoned(&date, "T"),
     "UTC"
 );
 property!(
@@ -284,7 +284,11 @@ fn timestamp_micros_f64(date: &ZonedDateTime) -> f64 {
     seconds as f64 * 1_000_000.0 + f64::from(date.subsec_nanosecond() / 1_000)
 }
 
-fn ordinal(year: i16, size: i16, symmetric: bool) -> i16 {
+pub(super) fn quarter_of(month: i8) -> i8 {
+    (month - 1) / 3 + 1
+}
+
+pub(super) fn ordinal(year: i16, size: i16, symmetric: bool) -> i16 {
     if symmetric {
         year.signum() * ((year.abs() + size - 1) / size)
     } else {
@@ -298,11 +302,11 @@ fn ordinal(year: i16, size: i16, symmetric: bool) -> i16 {
 /// ```
 /// use jiff::{civil::date, tz::TimeZone};
 /// use laravel_rust_format_core::carbon::local;
-/// assert!(local(date(2024, 1, 1), &TimeZone::get("Europe/London").unwrap()));
+/// assert!(local(date(2024, 1, 1), &TimeZone::get("Europe/London").unwrap()).unwrap());
 /// ```
-pub fn local(date: impl CarbonInput, default_zone: &TimeZone) -> bool {
-    let date = date_input(date);
-    date.offset() == default_zone.to_offset(date.timestamp())
+pub fn local(date: impl CarbonInput, default_zone: &TimeZone) -> Result<bool> {
+    let date = date_input(date)?;
+    Ok(date.offset() == default_zone.to_offset(date.timestamp()))
 }
 
 /// Carbon's `$date->age`. Truncates the signed year difference towards zero.
@@ -314,7 +318,7 @@ pub fn local(date: impl CarbonInput, default_zone: &TimeZone) -> bool {
 /// assert_eq!(age(date(2000, 6, 1), date(2024, 5, 31)).unwrap(), 23);
 /// ```
 pub fn age(date: impl CarbonInput, now: impl CarbonInput) -> Result<i64> {
-    let date = date_input(date);
-    let now = date_input(now).with_time_zone(date.time_zone().clone());
+    let date = date_input(date)?;
+    let now = date_input(now)?.with_time_zone(date.time_zone().clone());
     Ok(diff_in_years(&date, now)? as i64)
 }

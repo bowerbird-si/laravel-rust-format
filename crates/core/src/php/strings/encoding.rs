@@ -196,10 +196,13 @@ pub fn http_build_query_with(
 ) -> Result<String> {
     let kind = data.kind();
     if !matches!(kind, PhpKind::Array(_)) {
-        return Err(Error::invalid_argument(format!(
-            "http_build_query(): Argument #1 ($data) must be of type array, {} given",
-            super::type_name(kind)
-        )));
+        return Err(Error::new(
+            crate::ErrorKind::TypeError,
+            format!(
+                "http_build_query(): Argument #1 ($data) must be of type array, {} given",
+                super::type_name(kind)
+            ),
+        ));
     }
     let mut query = Query {
         output: String::new(),

@@ -107,7 +107,7 @@ fn shift_weekdays(date: &ZonedDateTime, value: f64) -> Result<ZonedDateTime> {
     }
     if rest != 0.0 {
         result = shift_unit(&result, Day, rest.into(), true)?;
-        while is_weekend(&result) {
+        while comparison::weekend(result.weekday()) {
             result = shift_days(&result, sign)?;
         }
     }
@@ -206,7 +206,7 @@ pub fn add_unit_with_overflow(
     amount: impl Into<PhpNumber>,
     overflow: bool,
 ) -> Result<ZonedDateTime> {
-    shift_unit(&date_input(date), unit, amount.into(), overflow)
+    shift_unit(&date_input(date)?, unit, amount.into(), overflow)
 }
 
 /// Carbon's `subUnit($unit, $value)`, with default month overflow.
@@ -237,7 +237,7 @@ pub fn sub_unit_with_overflow(
         PhpNumber::Int(value) if value != i64::MIN => PhpNumber::Int(-value),
         number => PhpNumber::Float(-number.as_f64()),
     };
-    shift_unit(&date_input(date), unit, amount, overflow)
+    shift_unit(&date_input(date)?, unit, amount, overflow)
 }
 
 macro_rules! add_sub {
@@ -638,7 +638,7 @@ fn shift_span(date: &ZonedDateTime, span: Span) -> Result<ZonedDateTime> {
 /// assert_eq!(add_span(date(2024, 1, 31), span).unwrap().datetime().to_string(), "2024-03-02T02:00:00");
 /// ```
 pub fn add_span(date: impl CarbonInput, span: Span) -> Result<ZonedDateTime> {
-    shift_span(&date_input(date), span)
+    shift_span(&date_input(date)?, span)
 }
 
 /// Carbon's `sub(DateInterval)`, taking a Jiff span. A negative span moves forward.
@@ -650,5 +650,5 @@ pub fn add_span(date: impl CarbonInput, span: Span) -> Result<ZonedDateTime> {
 /// assert_eq!(sub_span(date(2024, 1, 31), span).unwrap().datetime().to_string(), "2024-01-29T23:59:00");
 /// ```
 pub fn sub_span(date: impl CarbonInput, span: Span) -> Result<ZonedDateTime> {
-    shift_span(&date_input(date), -span)
+    shift_span(&date_input(date)?, -span)
 }

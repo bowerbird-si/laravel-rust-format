@@ -24,6 +24,7 @@ use std::fmt::Write as _;
 use jiff::{ZonedDateTime, tz::TimeZone};
 
 use super::CarbonInput;
+use crate::Result;
 
 const ATOM: &str = r"Y-m-d\TH:i:sP";
 const RFC2822: &str = "D, d M Y H:i:s O";
@@ -120,13 +121,16 @@ const MONTHS: [&str; 12] = [
 /// use jiff::civil::date;
 /// use laravel_rust_format_core::carbon::format;
 ///
-/// assert_eq!(format(date(2027, 1, 1), r"o-\WW"), "2026-W53");
-/// assert_eq!(format(date(2026, 12, 3), "l jS F"), "Thursday 3rd December");
+/// assert_eq!(format(date(2027, 1, 1), r"o-\WW").unwrap(), "2026-W53");
+/// assert_eq!(format(date(2026, 12, 3), "l jS F").unwrap(), "Thursday 3rd December");
 /// ```
-pub fn format(date: impl CarbonInput, format: &str) -> String {
-    let date = date.to_zoned_datetime();
+pub fn format(date: impl CarbonInput, format: &str) -> Result<String> {
+    Ok(format_zoned(&date.to_zoned_datetime()?, format))
+}
+
+pub(super) fn format_zoned(date: &ZonedDateTime, format: &str) -> String {
     let mut output = String::with_capacity(format.len());
-    write_pattern(&mut output, &date, format);
+    write_pattern(&mut output, date, format);
     output
 }
 
@@ -275,12 +279,12 @@ fn write_zone_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
 /// use laravel_rust_format_core::carbon::to_iso_string;
 ///
 /// let date: jiff::ZonedDateTime = "2026-12-03T14:30:00+01:00[Europe/Amsterdam]".parse().unwrap();
-/// assert_eq!(to_iso_string(date).as_deref(), Some("2026-12-03T13:30:00.000000Z"));
+/// assert_eq!(to_iso_string(date).unwrap().as_deref(), Some("2026-12-03T13:30:00.000000Z"));
 /// ```
-pub fn to_iso_string(date: impl CarbonInput) -> Option<String> {
-    let date = date.to_zoned_datetime();
+pub fn to_iso_string(date: impl CarbonInput) -> Result<Option<String>> {
+    let date = date.to_zoned_datetime()?;
     if date.year() == 0 {
-        return None;
+        return Ok(None);
     }
 
     let utc = date.with_time_zone(TimeZone::UTC);
@@ -290,7 +294,7 @@ pub fn to_iso_string(date: impl CarbonInput) -> Option<String> {
         format!("{:04}", utc.year())
     };
     write_pattern(&mut output, &utc, r"-m-d\TH:i:s.u\Z");
-    Some(output)
+    Ok(Some(output))
 }
 
 macro_rules! conversion {
@@ -301,9 +305,9 @@ macro_rules! conversion {
         #[doc = concat!("use laravel_rust_format_core::carbon::", stringify!($name), ";")]
         #[doc = ""]
         #[doc = "let date: jiff::ZonedDateTime = \"2026-12-03T14:30:07.123456+01:00[Europe/Amsterdam]\".parse().unwrap();"]
-        #[doc = concat!("assert_eq!(", stringify!($name), "(date), ", stringify!($example), ");")]
+        #[doc = concat!("assert_eq!(", stringify!($name), "(date).unwrap(), ", stringify!($example), ");")]
         #[doc = "```"]
-        pub fn $name(date: impl CarbonInput) -> String {
+        pub fn $name(date: impl CarbonInput) -> Result<String> {
             format(date, $pattern)
         }
     };

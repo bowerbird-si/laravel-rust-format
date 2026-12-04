@@ -40,7 +40,7 @@ fn options<'a>(input: &'a V, skip: &'a [&'a str]) -> DiffForHumans<'a> {
     }
 }
 
-fn diff(case: &Case) -> String {
+fn diff(case: &Case) -> laravel_rust_format_core::Result<String> {
     let date = case.arg(0).zoned();
     let (other, params) = match case.opt(1) {
         Some(map @ V::Map(_)) => (map.get("other"), Some(map)),
@@ -87,7 +87,9 @@ fn diff(case: &Case) -> String {
 #[test]
 fn carbon_diff_matches_php() {
     run_group("carbon_diff", |case, _runtime| match case.func.as_str() {
-        "diff_for_humans" | "diff_for_humans_join_callback" => Ok(V::Str(diff(case))),
+        "diff_for_humans" | "diff_for_humans_join_callback" => {
+            diff(case).map(V::Str).map_err(|error| error.to_string())
+        }
         _ => unknown(case),
     });
 }

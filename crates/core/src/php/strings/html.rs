@@ -91,6 +91,18 @@ impl Document {
         }
     }
 
+    fn permits_numeric_reference(self, code: u32) -> bool {
+        match self {
+            Self::Html401 => true,
+            Self::Xml1 | Self::Xhtml => char::from_u32(code).is_some_and(|character| self.permits(character)),
+            Self::Html5 => {
+                matches!(code, 9 | 10 | 12 | 32..=126 | 160..)
+                    && !(0xfdd0..=0xfdef).contains(&code)
+                    && code & 0xffff < 0xfffe
+            }
+        }
+    }
+
     fn permits(self, character: char) -> bool {
         let code = u32::from(character);
         match self {
@@ -177,7 +189,7 @@ fn encode(value: &str, flags: i64, double_encode: bool, all: bool) -> String {
             && let Some((length, entity)) = parse_entity(rest)
             && match entity {
                 Entity::Named(name) => lookup(document.decoding(), name).is_some(),
-                Entity::Numeric(_) => true,
+                Entity::Numeric(code) => flags & ENT_DISALLOWED == 0 || document.permits_numeric_reference(code),
             }
         {
             output.push_str(&text[..length + 1]);
@@ -370,7 +382,8 @@ pub fn e_with(value: &(impl AsPhpValue + ?Sized), double_encode: bool) -> Result
     let escape = |value| htmlspecialchars_with(value, DEFAULT_FLAGS, double_encode);
     match value.kind() {
         PhpKind::String(value) => Ok(escape(value)),
-        PhpKind::Array(_) => Err(Error::invalid_argument(
+        PhpKind::Array(_) => Err(Error::new(
+            crate::ErrorKind::TypeError,
             "htmlspecialchars(): Argument #1 ($string) must be of type string, array given",
         )),
         _ => Ok(htmlspecialchars_with(&strval(value), DEFAULT_FLAGS, double_encode)),

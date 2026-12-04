@@ -39,7 +39,7 @@ Import the four modules from the core. With the adapter, the same modules are av
 use laravel_rust_format_core::{carbon, number, php, str};
 
 assert_eq!(format!("{:.2}", 1.005), "1.00");
-assert_eq!(php::number_format(1.005, 2), "1.01");
+assert_eq!(php::number_format(1.005, 2).unwrap(), "1.01");
 assert_eq!(php::echo(0.1 + 0.2), "0.3");
 
 assert_eq!(str::limit("東京", 2), "東...");
@@ -50,7 +50,7 @@ assert_eq!(number::file_size(1000), "1 KB");
 assert_eq!(number::currency(1234.5, "JPY").as_deref(), Some("¥1,234"));
 
 let date: jiff::Timestamp = "2026-12-03T14:30:07Z".parse().unwrap();
-assert_eq!(carbon::format(date, "l jS F"), "Thursday 3rd December");
+assert_eq!(carbon::format(date, "l jS F").unwrap(), "Thursday 3rd December");
 ```
 
 The date example uses Jiff 1. Add it with `cargo add jiff@1`, or use the framework’s `laravel::time` types in an app.
@@ -115,14 +115,14 @@ let soon: jiff::ZonedDateTime = "2027-01-02T14:30:00+00:00[UTC]".parse().unwrap(
 let seen: jiff::ZonedDateTime = "2026-12-03T12:00:00+00:00[UTC]".parse().unwrap();
 
 // $created->diffForHumans()
-assert_eq!(carbon::diff_for_humans(&created, Relative::Now(now.clone())), "1 month ago");
+assert_eq!(carbon::diff_for_humans(&created, Relative::Now(now.clone())).unwrap(), "1 month ago");
 // Carbon counts calendar months: 30 days ahead is still weeks.
-assert_eq!(carbon::diff_for_humans(&soon, Relative::Now(now.clone())), "4 weeks from now");
+assert_eq!(carbon::diff_for_humans(&soon, Relative::Now(now.clone())).unwrap(), "4 weeks from now");
 // $created->diffForHumans($soon)
-assert_eq!(carbon::diff_for_humans(&created, Relative::To(&soon)), "1 month before");
+assert_eq!(carbon::diff_for_humans(&created, Relative::To(&soon)).unwrap(), "1 month before");
 // diffForHumans(short: true), and parts: 2 with join
-assert_eq!(DiffForHumans::new().short().apply(&seen, Relative::Now(now.clone())), "2h ago");
-assert_eq!(DiffForHumans::new().parts(2).join().apply(&seen, Relative::Now(now)), "2 hours and 30 minutes ago");
+assert_eq!(DiffForHumans::new().short().apply(&seen, Relative::Now(now.clone())).unwrap(), "2h ago");
+assert_eq!(DiffForHumans::new().parts(2).join().apply(&seen, Relative::Now(now)).unwrap(), "2 hours and 30 minutes ago");
 ```
 
 ## PHP is the oracle
@@ -135,24 +135,24 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | --- | ---: | ---: | ---: |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
 | `carbon_diff` | 2293 | 2293 | 2293 |
-| `carbon_format` | 593 | 593 | 593 |
+| `carbon_format` | 593 | 619 | 619 |
 | `carbon_locale` | 1867 | 1867 | 1867 |
 | `number` | 1108 | 1108 | 1108 |
 | `number_ext` | 10804 | 10804 | 10804 |
 | `php` | 1157 | 1157 | 1157 |
 | `php_json` | 852 | 852 | 852 |
 | `php_sprintf` | 1708 | 1708 | 1708 |
-| `php_strings` | 2758 | 2758 | 2758 |
+| `php_strings` | 2758 | 2774 | 2774 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2347 | 2347 | 2347 |
+| `str_pattern` | 2347 | 2349 | 2349 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
 | `str_transform` | 2269 | 2269 | 2269 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 44207 | 44207 | 44207 |
+| **Total** | 44207 | 44251 | 44251 |
 
 ## Which helpers should I use?
 

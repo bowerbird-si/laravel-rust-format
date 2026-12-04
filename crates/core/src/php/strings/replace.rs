@@ -25,10 +25,13 @@ fn text(value: &(impl AsPhpValue + ?Sized)) -> Cow<'_, str> {
 pub fn strtr(value: &str, pairs: &(impl AsPhpValue + ?Sized)) -> Result<String> {
     let kind = pairs.kind();
     if !matches!(kind, PhpKind::Array(_)) {
-        return Err(Error::invalid_argument(format!(
-            "strtr(): Argument #2 ($from) must be of type array, {} given",
-            super::type_name(kind)
-        )));
+        return Err(Error::new(
+            crate::ErrorKind::TypeError,
+            format!(
+                "strtr(): Argument #2 ($from) must be of type array, {} given",
+                super::type_name(kind)
+            ),
+        ));
     }
     let mut keys: Vec<_> = pairs
         .entries()
@@ -113,9 +116,12 @@ fn replace_values(
     } else {
         if matches!(replace.kind(), PhpKind::Array(_)) {
             let name = if insensitive { "str_ireplace" } else { "str_replace" };
-            return Err(Error::invalid_argument(format!(
-                "{name}(): Argument #2 ($replace) must be of type string when argument #1 ($search) is a string"
-            )));
+            return Err(Error::new(
+                crate::ErrorKind::TypeError,
+                format!(
+                    "{name}(): Argument #2 ($replace) must be of type string when argument #1 ($search) is a string"
+                ),
+            ));
         }
         replacements.push((text(search), text(replace)));
     }

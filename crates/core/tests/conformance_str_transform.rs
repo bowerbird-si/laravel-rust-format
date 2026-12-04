@@ -214,3 +214,30 @@ fn str_transform_matches_php() {
         Ok(V::Str(value))
     });
 }
+
+#[test]
+fn extreme_lengths_only_allocate_the_actual_output() {
+    use laravel_rust_format_core::{number, php, str};
+
+    for pad in [str::pad_left_with, str::pad_right_with, str::pad_both_with] {
+        assert!(pad("猫", i64::MAX, ".").is_err());
+        assert!(pad("猫", i64::MAX, "🦋.").is_err());
+    }
+    for pad in [str::pad_left, str::pad_right, str::pad_both] {
+        assert!(pad("猫", i64::MAX).is_err());
+    }
+    assert!(php::str_pad("猫", i64::MAX).is_err());
+    assert!(php::mb_str_pad("猫", i64::MAX).is_err());
+    assert!(php::str_repeat("猫", i64::MAX).is_err());
+    assert!(str::repeat("a", i64::MAX).is_err());
+    assert_eq!(str::repeat("", i64::MAX).unwrap(), "");
+    assert_eq!(str::word_wrap_with("猫 a", i64::MAX, "|", true).unwrap(), "猫 a");
+    assert_eq!(
+        php::wordwrap_with("猫 a", i64::MAX, "|", true).unwrap(),
+        "猫 a".as_bytes()
+    );
+    assert_eq!(str::mask_with("abc", "🦋", 1, Some(i64::MAX)).unwrap(), "a🦋🦋");
+    assert_eq!(str::limit("猫 a", usize::MAX), "猫 a");
+    assert_eq!(str::words("猫 a", usize::MAX), "猫 a");
+    assert!(number::pairs(i64::MAX, 1).is_err());
+}

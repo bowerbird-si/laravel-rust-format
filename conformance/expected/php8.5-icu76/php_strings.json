@@ -15495,6 +15495,182 @@
             "out": "&varsupsetneq;|&varsupsetneqq;|&vartheta;|&vartriangleleft;|&vartriangleright;|&vcy;|&vdash;|&vee;|&veebar;|&veeeq;|&vellip;|&verbar;|&vert;|&vfr;|&vltri;|&vnsub;|&vnsup;|&vopf;|&vprop;|&vrtri;|&vscr;|&vsubnE;|&vsubne;|&vsupnE;|&vsupne;|&vzigzag;|&wcirc;|&wedbar;|&wedge;|&wedgeq;|&weierp;|&wfr;|&wopf;|&wp;|&wr;|&wreath;|&wscr;|&xcap;|&xcirc;|&xcup;|&xdtri;|&xfr;|&xhArr;|&xharr;|&xi;|&xlArr;|&xlarr;|&xmap;|&xnis;|&xodot;|&xopf;|&xoplus;|&xotime;|&xrArr;|&xrarr;|&xscr;|&xsqcup;|&xuplus;|&xutri;|&xvee;|&xwedge;|&yacute;|&yacy;|&ycirc;|&ycy;|&yen;|&yfr;|&yicy;|&yopf;|&yscr;|&yucy;|&yuml;|&zacute;|&zcaron;|&zcy;|&zdot;|&zeetrf;|&zeta;|&zfr;|&zhcy;|&zigrarr;|&zopf;|&zscr;|&zwj;|&zwnj;"
         },
         {
+            "id": "htmlspecialchars-disallowed-html401-controls",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#0; &#1; &#9; &#10; &#12; &#13; &#31; &#127; &#128; &#159; &#160;",
+                131,
+                "UTF-8",
+                false
+            ],
+            "out": "&#0; &#1; &#9; &#10; &#12; &#13; &#31; &#127; &#128; &#159; &#160;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html401-noncharacters",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xFDD0; &#xFDEF; &#xFFFD; &#xFFFE; &#xFFFF; &#x1FFFF; &#x10FFFF;",
+                131,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xFDD0; &#xFDEF; &#xFFFD; &#xFFFE; &#xFFFF; &#x1FFFF; &#x10FFFF;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html401-surrogates",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;",
+                131,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html401-out-of-range",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#1114112; &#x110000; &#9999999999;",
+                131,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#1114112; &amp;#x110000; &amp;#9999999999;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xml1-controls",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#0; &#1; &#9; &#10; &#12; &#13; &#31; &#127; &#128; &#159; &#160;",
+                147,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#0; &amp;#1; &#9; &#10; &amp;#12; &#13; &amp;#31; &#127; &#128; &#159; &#160;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xml1-noncharacters",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xFDD0; &#xFDEF; &#xFFFD; &#xFFFE; &#xFFFF; &#x1FFFF; &#x10FFFF;",
+                147,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xFDD0; &#xFDEF; &#xFFFD; &amp;#xFFFE; &amp;#xFFFF; &#x1FFFF; &#x10FFFF;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xml1-surrogates",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;",
+                147,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xD7FF; &amp;#xD800; &amp;#xDBFF; &amp;#xDC00; &amp;#xDFFF; &#xE000;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xml1-out-of-range",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#1114112; &#x110000; &#9999999999;",
+                147,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#1114112; &amp;#x110000; &amp;#9999999999;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xhtml-controls",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#0; &#1; &#9; &#10; &#12; &#13; &#31; &#127; &#128; &#159; &#160;",
+                163,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#0; &amp;#1; &#9; &#10; &amp;#12; &#13; &amp;#31; &#127; &#128; &#159; &#160;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xhtml-noncharacters",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xFDD0; &#xFDEF; &#xFFFD; &#xFFFE; &#xFFFF; &#x1FFFF; &#x10FFFF;",
+                163,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xFDD0; &#xFDEF; &#xFFFD; &amp;#xFFFE; &amp;#xFFFF; &#x1FFFF; &#x10FFFF;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xhtml-surrogates",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;",
+                163,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xD7FF; &amp;#xD800; &amp;#xDBFF; &amp;#xDC00; &amp;#xDFFF; &#xE000;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-xhtml-out-of-range",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#1114112; &#x110000; &#9999999999;",
+                163,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#1114112; &amp;#x110000; &amp;#9999999999;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html5-controls",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#0; &#1; &#9; &#10; &#12; &#13; &#31; &#127; &#128; &#159; &#160;",
+                179,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#0; &amp;#1; &#9; &#10; &#12; &amp;#13; &amp;#31; &amp;#127; &amp;#128; &amp;#159; &#160;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html5-noncharacters",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xFDD0; &#xFDEF; &#xFFFD; &#xFFFE; &#xFFFF; &#x1FFFF; &#x10FFFF;",
+                179,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#xFDD0; &amp;#xFDEF; &#xFFFD; &amp;#xFFFE; &amp;#xFFFF; &amp;#x1FFFF; &amp;#x10FFFF;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html5-surrogates",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;",
+                179,
+                "UTF-8",
+                false
+            ],
+            "out": "&#xD7FF; &#xD800; &#xDBFF; &#xDC00; &#xDFFF; &#xE000;"
+        },
+        {
+            "id": "htmlspecialchars-disallowed-html5-out-of-range",
+            "fn": "htmlspecialchars",
+            "args": [
+                "&#1114112; &#x110000; &#9999999999;",
+                179,
+                "UTF-8",
+                false
+            ],
+            "out": "&amp;#1114112; &amp;#x110000; &amp;#9999999999;"
+        },
+        {
             "id": "strip_tags-001",
             "fn": "strip_tags",
             "args": [

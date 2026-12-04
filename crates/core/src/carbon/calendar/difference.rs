@@ -25,7 +25,7 @@ impl DifferenceOptions {
     /// use jiff::civil::date;
     /// use laravel_rust_format_core::carbon::{DifferenceOptions, diff_in_hours_with};
     /// let options = DifferenceOptions::default().absolute(true);
-    /// assert_eq!(diff_in_hours_with(date(2024, 1, 2), date(2024, 1, 1), options), 24.0);
+    /// assert_eq!(diff_in_hours_with(date(2024, 1, 2), date(2024, 1, 1), options).unwrap(), 24.0);
     /// ```
     pub const fn absolute(mut self, absolute: bool) -> Self {
         self.absolute = absolute;
@@ -162,7 +162,7 @@ fn filtered_days(date: ZonedDateTime, other: ZonedDateTime, weekend: bool, optio
     }
     let mut count = 0;
     while current < end {
-        count += i64::from(is_weekend(&current) == weekend);
+        count += i64::from(comparison::weekend(current.weekday()) == weekend);
         current = arithmetic::shift_days(&current, 1)?;
     }
     Ok(if negative && !options.absolute { -count } else { count })
@@ -183,8 +183,8 @@ pub fn diff_in_unit(
     unit: CalendarUnit,
     options: DifferenceOptions,
 ) -> Result<f64> {
-    let a = date_input(a);
-    let b = date_input(b);
+    let a = date_input(a)?;
+    let b = date_input(b)?;
     match unit {
         Microsecond | Millisecond | Second | Minute | Hour => Ok(elapsed(&a, &b, unit, options.absolute)),
         Day | Week | Month | Quarter | Year => calendar_diff(a, b, unit, options),
@@ -208,7 +208,7 @@ macro_rules! diff {
             "let options = DifferenceOptions::default().absolute(true);\n",
             "assert_eq!(", stringify!($with), "(date(2024, 1, 8), date(2024, 1, 1), options)", $unwrap, ", ", stringify!($result), ");\n```")]
         pub fn $with(a: impl CarbonInput, b: impl CarbonInput, options: DifferenceOptions) -> $ty {
-            $inner(date_input(a), date_input(b), options)
+            $inner(date_input(a)?, date_input(b)?, options)
         }
     };
 }
@@ -221,9 +221,9 @@ macro_rules! elapsed_diff {
             $php,
             "Uses elapsed time, including over DST transitions.",
             $sample,
-            f64,
-            |a, b, options: DifferenceOptions| elapsed(&a, &b, $unit, options.absolute),
-            ""
+            Result<f64>,
+            |a, b, options: DifferenceOptions| Ok(elapsed(&a, &b, $unit, options.absolute)),
+            ".unwrap()"
         );
     };
 }

@@ -6,7 +6,8 @@ use crate::{Error, Result};
 /// Supports mixed positional and sequential arguments, including `*` and `*m$` for width
 /// and precision. A bare dot in a float conversion uses default precision (PHP 8.4).
 /// Write `.0` for the zero precision PHP 8.5 uses for a bare dot. Malformed formats and invalid
-/// or missing arguments return [`crate::ErrorKind::InvalidArgument`]. Use [`sprintf_bytes`]
+/// widths or precisions return [`crate::ErrorKind::InvalidArgument`]. Missing arguments return
+/// [`crate::ErrorKind::ArgumentCountError`]. Use [`sprintf_bytes`]
 /// when the result can include invalid UTF-8.
 ///
 /// ```
@@ -93,9 +94,12 @@ impl<T: AsPhpValue> Format<'_, T> {
             self.next += 1;
             index
         });
-        self.args
-            .get(index)
-            .ok_or_else(|| Error::invalid_argument(format!("missing PHP sprintf argument {}", index + 1)))
+        self.args.get(index).ok_or_else(|| {
+            Error::new(
+                crate::ErrorKind::ArgumentCountError,
+                format!("missing PHP sprintf argument {}", index + 1),
+            )
+        })
     }
 
     fn measure(&mut self, precision: bool) -> Result<Option<i32>> {
