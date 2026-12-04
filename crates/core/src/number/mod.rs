@@ -26,8 +26,9 @@
 //! `conformance/tools/number_currency_data.php` with that runtime's PHP and intl extension.
 //! Supported majors are reported by [`IcuData::from_major`].
 //!
-//! Other locales, `Number::spell()`, `Number::spellOrdinal()`, `Number::parse*()` and
-//! Laravel's mutable locale and currency defaults are outside this module's scope.
+//! `Number::spell()`, `Number::spellOrdinal()` and `Number::parse*()` are `spell`,
+//! `spell_ordinal` and `parse`. Other locales go through a `Locale`: Laravel's mutable
+//! locale and currency defaults (`useLocale`, `withCurrency`, …) become explicit values.
 //!
 //! File size and magnitude scaling follow Illuminate Support 13.39.0 (MIT).
 
