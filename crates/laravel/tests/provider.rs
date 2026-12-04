@@ -1,3 +1,6 @@
+//! Laravel service provider and MiniJinja helper integration.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 #![cfg(feature = "minijinja")]
 
 use laravel::Application;

@@ -171,13 +171,7 @@ property!(
     |date: ZonedDateTime| {
         let first = boundaries::quarter_start_month(date.month());
         (first..first + 3)
-            .map(|month| {
-                i16::from(
-                    Date::new(date.year(), month, 1)
-                        .expect("same year, month in range")
-                        .days_in_month(),
-                )
-            })
+            .map(|month| i16::from(jiff::civil::date(date.year(), month, 1).days_in_month()))
             .sum()
     },
     90

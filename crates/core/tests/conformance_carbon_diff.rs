@@ -1,3 +1,7 @@
+//! Carbon relative-time wording against PHP.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{Case, V, run_group, unknown};

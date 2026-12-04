@@ -1,3 +1,6 @@
+//! Adapter filters and functions rendered through MiniJinja.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 #![cfg(feature = "minijinja")]
 
 #[cfg(feature = "markdown")]

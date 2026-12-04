@@ -1,3 +1,7 @@
+//! Checks that all PHP fixture groups have Rust test coverage.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 #[test]

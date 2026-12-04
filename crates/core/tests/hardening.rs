@@ -1,3 +1,7 @@
+//! Formatting budgets, untrusted inputs and boundary cases.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 use laravel_rust_format_core::{
     ErrorKind,
     php::{self, AsPhpValue, Limits, Pad, PhpKeyRef, PhpKind, PhpValue},

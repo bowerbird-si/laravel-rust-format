@@ -15,34 +15,33 @@ fn capture(output: &mut String, number: u8, whole: &str, first: Option<&str>) {
 
 pub(super) fn expand_replacement(output: &mut String, replacement: &str, whole: &str, first: Option<&str>) {
     let mut chars = replacement.chars().peekable();
+    let digit = |c: char| c.is_ascii_digit().then(|| c as u8 - b'0');
     while let Some(character) = chars.next() {
-        if character == '\\' && chars.peek().is_some_and(|&next| matches!(next, '\\' | '$')) {
-            output.push(chars.next().expect("peeked escape"));
-        } else if matches!(character, '$' | '\\') && chars.peek().is_some_and(char::is_ascii_digit) {
-            let digit = chars.next().expect("peeked digit") as u8 - b'0';
-            let group = if chars.peek().is_some_and(char::is_ascii_digit) {
-                digit * 10 + chars.next().expect("peeked digit") as u8 - b'0'
-            } else {
-                digit
-            };
+        if character == '\\'
+            && let Some(escaped) = chars.next_if(|next| matches!(next, '\\' | '$'))
+        {
+            output.push(escaped);
+        } else if matches!(character, '$' | '\\')
+            && let Some(first_digit) = chars.next_if(|c| c.is_ascii_digit()).and_then(digit)
+        {
+            let group = chars
+                .next_if(|c| c.is_ascii_digit())
+                .and_then(digit)
+                .map_or(first_digit, |second_digit| first_digit * 10 + second_digit);
             capture(output, group, whole, first);
         } else if character == '$' && chars.peek() == Some(&'{') {
             let mut rest = chars.clone();
             rest.next();
-            let mut rest = rest.peekable();
-            let mut digits = String::new();
-            while digits.len() < 2 && rest.peek().is_some_and(char::is_ascii_digit) {
-                digits.push(rest.next().expect("peeked digit"));
-            }
-            if !digits.is_empty() && rest.next() == Some('}') {
-                // A closing brace immediately after one or two digits.
-                capture(output, digits.parse().expect("digits"), whole, first);
-                for _ in 0..digits.len() + 2 {
-                    chars.next();
+            if let Some(first_digit) = rest.next().and_then(digit) {
+                let second_digit = rest.next_if(|c| c.is_ascii_digit()).and_then(digit);
+                if rest.next() == Some('}') {
+                    let group = second_digit.map_or(first_digit, |second| first_digit * 10 + second);
+                    capture(output, group, whole, first);
+                    chars = rest;
+                    continue;
                 }
-            } else {
-                output.push(character);
             }
+            output.push(character);
         } else {
             output.push(character);
         }
@@ -56,7 +55,15 @@ pub(super) fn expand_replacement(output: &mut String, replacement: &str, whole: 
 /// assert_eq!(deduplicate("a    b"), "a b");
 /// ```
 pub fn deduplicate(value: &str) -> String {
-    deduplicate_with(value, &[" "]).expect("valid default pattern")
+    let mut output = String::with_capacity(value.len());
+    let mut last_was_space = false;
+    for character in value.chars() {
+        if character != ' ' || !last_was_space {
+            output.push(character);
+        }
+        last_was_space = character == ' ';
+    }
+    output
 }
 
 /// Applies Laravel's `Str::deduplicate($string, $characters)` patterns sequentially.
@@ -144,12 +151,12 @@ pub fn replace_with(search: &str, replacement: &str, subject: &str, case_sensiti
     let original_offset = |folded_offset| {
         let position = boundaries
             .binary_search_by_key(&folded_offset, |&(folded, _)| folded)
-            .expect("simple case fold preserves scalar boundaries");
-        boundaries[position].1
+            .ok()?;
+        Some(boundaries[position].1)
     };
     let matches = folded_subject
         .match_indices(&folded_search)
-        .map(|(start, term)| (original_offset(start), original_offset(start + term.len())));
+        .filter_map(|(start, term)| Some((original_offset(start)?, original_offset(start + term.len())?)));
     replace_ranges(subject, replacement, matches)
 }
 

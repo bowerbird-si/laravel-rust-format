@@ -1,6 +1,8 @@
 use std::fmt::Write as _;
 
 // Formats PHP's general decimal notation, shared by echo, sprintf and JSON.
+// Callers handle nonfinite values first. LowerExp of a finite float emits a bounded integer exponent.
+#[expect(clippy::expect_used)]
 pub(super) fn general(value: f64, precision: Option<usize>, exponent_marker: char) -> String {
     let magnitude = value.abs();
     let scientific = match precision {
@@ -28,7 +30,7 @@ pub(super) fn general(value: f64, precision: Option<usize>, exponent_marker: cha
         output.push_str(leading);
         output.push('.');
         output.push_str(if fraction.is_empty() { "0" } else { fraction });
-        write!(output, "{exponent_marker}{exponent:+}").expect("write to string");
+        let _ = write!(output, "{exponent_marker}{exponent:+}");
     } else if exponent < 0 {
         output.push_str("0.");
         output.extend(std::iter::repeat_n('0', (-exponent - 1) as usize));
@@ -66,13 +68,13 @@ fn is_downward_midpoint(value: f64, decimal_power: i32, places: usize) -> bool {
         return false;
     }
     let extended = format!("{value:.digits$e}", digits = places + 1);
-    let mantissa = extended.split_once('e').expect("scientific format").0;
+    let mantissa = extended.split('e').next().unwrap_or(&extended);
     mantissa.ends_with("05")
 }
 
 fn shortest_scientific(value: f64) -> String {
     let shortest = format!("{value:e}");
-    let mantissa = shortest.split_once('e').expect("scientific format").0;
+    let mantissa = shortest.split('e').next().unwrap_or(&shortest);
     let places = mantissa.split_once('.').map_or(0, |(_, fraction)| fraction.len());
 
     // Rust's shortest formatter can choose the higher decimal on a tie where PHP

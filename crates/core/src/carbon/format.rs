@@ -155,7 +155,7 @@ fn write_pattern(out: &mut String, date: &ZonedDateTime, pattern: &str) {
 
 // PHP counts a negative sign toward the four-character year width in c and r.
 fn write_composite_year(out: &mut String, date: &ZonedDateTime) {
-    write!(out, "{:04}", date.year()).expect("writing to a String succeeds");
+    let _ = write!(out, "{:04}", date.year());
 }
 
 fn write_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
@@ -168,7 +168,8 @@ fn write_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
     let month_name = MONTHS[(month - 1) as usize];
     let hour12 = (hour + 11) % 12 + 1;
 
-    let result = match letter {
+    // Every branch writes to a String, whose formatter cannot fail here.
+    let _ = match letter {
         'd' => write!(out, "{day:02}"),
         'D' => write!(out, "{}", &weekday_name[..3]),
         'j' => write!(out, "{day}"),
@@ -212,7 +213,6 @@ fn write_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
             return;
         }
     };
-    result.expect("writing to a String succeeds");
 }
 
 fn ordinal_suffix(day: i8) -> &'static str {
@@ -240,7 +240,8 @@ fn write_zone_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
     let minutes = offset.abs() / 60 % 60;
     let seconds = offset.abs() % 60;
 
-    let result = match letter {
+    // Every branch writes to a String, whose formatter cannot fail here.
+    let _ = match letter {
         'e' => match zone.iana_name() {
             Some(name) => write!(out, "{name}"),
             None if seconds == 0 => write!(out, "{sign}{hours:02}:{minutes:02}"),
@@ -264,7 +265,6 @@ fn write_zone_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
         'Z' => write!(out, "{offset}"),
         _ => unreachable!("only time zone letters are passed here"),
     };
-    result.expect("writing to a String succeeds");
 }
 
 /// Carbon's `toISOString()` converts to UTC with six fractional digits and a literal `Z`.

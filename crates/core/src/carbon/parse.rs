@@ -133,16 +133,18 @@ pub fn create_from_timestamp(seconds: impl Into<PhpNumber>, tz: &TimeZone) -> Re
         PhpNumber::Float(seconds) if !seconds.is_finite() => Ok(Timestamp::UNIX_EPOCH),
         PhpNumber::Float(seconds) => {
             let rounded = crate::php::number_format_with(seconds.abs(), 6, ".", "")?;
-            let (whole, fraction) = rounded.split_once('.').expect("six fractional digits");
-            let whole = whole
-                .parse::<i64>()
-                .map_err(|_| Error::invalid_argument("timestamp is outside the supported range"))?;
-            let micros = fraction.parse::<i32>().expect("six fractional digits");
+            let (whole, fraction) = rounded.split_once('.').ok_or_else(timestamp_range_error)?;
+            let whole = whole.parse::<i64>().map_err(|_| timestamp_range_error())?;
+            let micros = fraction.parse::<i32>().map_err(|_| timestamp_range_error())?;
             let sign = if seconds < 0.0 { -1 } else { 1 };
             Timestamp::new(sign * whole, sign as i32 * micros * 1000)
         }
     };
     Ok(timestamp.map_err(date_error)?.to_zoned_datetime(tz.clone()))
+}
+
+fn timestamp_range_error() -> Error {
+    Error::invalid_argument("timestamp is outside the supported range")
 }
 
 /// Carbon's `Carbon::createFromFormat($format, $text, $tz)` for a self-contained pattern.

@@ -9,15 +9,15 @@ pub(super) struct Tables {
     pub english: &'static str,
     pub english_india: &'static str,
     pub parse: &'static str,
-    pub rules: OnceLock<super::spell::RuleBook>,
-    pub indian_rules: OnceLock<super::spell::RuleBook>,
-    pub syntax: OnceLock<super::parse::Syntax>,
+    pub rules: OnceLock<Option<super::spell::RuleBook>>,
+    pub indian_rules: OnceLock<Option<super::spell::RuleBook>>,
+    pub syntax: OnceLock<Option<super::parse::Syntax>>,
     index: OnceLock<Index>,
 }
 
 struct Index {
-    locales: Vec<(&'static str, LocalePatterns)>,
-    styles: Vec<&'static str>,
+    locales: Vec<(&'static str, [usize; 3])>,
+    styles: Vec<Option<Style>>,
     currencies: Vec<&'static str>,
 }
 
@@ -47,35 +47,43 @@ impl Tables {
     fn index(&self) -> &Index {
         self.index.get_or_init(|| Index {
             locales: rows(self.locales)
-                .map(|row| {
+                .filter_map(|row| {
                     let mut fields = row.split('\t');
-                    let id = field(&mut fields);
-                    let patterns = LocalePatterns {
-                        decimal: integer(&mut fields),
-                        percent: integer(&mut fields),
-                        currency: integer(&mut fields),
-                    };
-                    (id, patterns)
+                    let id = fields.next()?;
+                    Some((
+                        id,
+                        [integer(&mut fields)?, integer(&mut fields)?, integer(&mut fields)?],
+                    ))
                 })
                 .collect(),
-            styles: rows(self.styles).collect(),
+            styles: rows(self.styles).map(Style::from_row).collect(),
             currencies: rows(self.currencies).collect(),
         })
     }
 
-    pub(super) fn find(&self, id: &str) -> Option<(&'static str, LocalePatterns)> {
+    pub(super) fn find(&'static self, id: &str) -> Option<(&'static str, LocalePatterns)> {
         let locales = &self.index().locales;
         let position = locales.binary_search_by_key(&id, |(key, _)| key).ok()?;
-        Some(locales[position])
+        let (id, [decimal, percent, currency]) = locales[position];
+        Some((
+            id,
+            LocalePatterns {
+                decimal: self.style(decimal)?,
+                percent: self.style(percent)?,
+                currency: self.index().currencies.get(currency)?,
+            },
+        ))
     }
 
-    fn style(&self, id: usize) -> Style {
-        Style::from_row(self.index().styles[id])
+    fn style(&self, id: usize) -> Option<&Style> {
+        self.index().styles.get(id)?.as_ref()
     }
 }
 
 include!("data/registry.rs");
 
+// The generated registry always embeds ICU 76.
+#[expect(clippy::expect_used)]
 pub(super) fn default_english() -> &'static Tables {
     tables(IcuData::default())
         .or_else(|| tables(IcuData::Icu76))
@@ -86,30 +94,24 @@ pub(super) fn rows(input: &str) -> impl Iterator<Item = &str> {
     input.lines().filter(|row| !row.starts_with("# "))
 }
 
-fn field<'a>(fields: &mut impl Iterator<Item = &'a str>) -> &'a str {
-    fields.next().expect("generated ICU locale field")
-}
-
-fn integer<'a, T: std::str::FromStr>(fields: &mut impl Iterator<Item = &'a str>) -> T {
-    field(fields).parse().ok().expect("generated ICU locale integer")
+fn integer<'a, T: std::str::FromStr>(fields: &mut impl Iterator<Item = &'a str>) -> Option<T> {
+    fields.next()?.parse().ok()
 }
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct LocalePatterns {
-    decimal: usize,
-    percent: usize,
-    currency: usize,
+    decimal: &'static Style,
+    percent: &'static Style,
+    currency: &'static str,
 }
 
 impl LocalePatterns {
-    pub fn format(&self, tables: &Tables, input: PhpNumber, precision: Option<Precision>) -> String {
-        tables.style(self.decimal).render(input, precision, 0, None)
+    pub fn format(&self, input: PhpNumber, precision: Option<Precision>) -> String {
+        self.decimal.render(input, precision, 0, None)
     }
 
-    pub fn percentage(&self, tables: &Tables, input: PhpNumber, precision: Precision) -> String {
-        tables
-            .style(self.percent)
-            .render(divide(input, 100), Some(precision), 2, None)
+    pub fn percentage(&self, input: PhpNumber, precision: Precision) -> String {
+        self.percent.render(divide(input, 100), Some(precision), 2, None)
     }
 
     pub fn currency(
@@ -129,14 +131,19 @@ impl LocalePatterns {
             + 2 * usize::from(data.unspaced_ascii.contains(&code[2]));
         let code = std::str::from_utf8(code).ok()?.to_ascii_uppercase();
 
-        let mut map = tables.index().currencies[self.currency].split('\t');
-        let fallback: [_; 4] = std::array::from_fn(|_| integer(&mut map));
+        let mut map = self.currency.split('\t');
+        let fallback = [
+            integer(&mut map)?,
+            integer(&mut map)?,
+            integer(&mut map)?,
+            integer(&mut map)?,
+        ];
         let pattern = map
             .filter_map(|row| row.split_once('='))
-            .find_map(|(id, style)| (id == code).then(|| style.parse().expect("currency style ID")))
-            .unwrap_or(fallback[spacing]);
+            .find(|(id, _)| *id == code)
+            .map_or(Some(fallback[spacing]), |(_, style)| style.parse().ok())?;
 
-        Some(tables.style(pattern).render(
+        Some(tables.style(pattern)?.render(
             PhpNumber::Float(input.as_f64()),
             precision.map(Precision::Exact),
             0,
@@ -147,8 +154,9 @@ impl LocalePatterns {
 
 type Affix = (&'static str, &'static str);
 
+#[derive(Debug)]
 struct Style {
-    zero: u32,
+    digits: [char; 10],
     primary: usize,
     secondary: usize,
     point: &'static str,
@@ -165,22 +173,26 @@ struct Style {
 }
 
 impl Style {
-    fn from_row(row: &'static str) -> Self {
+    fn from_row(row: &'static str) -> Option<Self> {
         let mut fields = row.split('\t');
-        let zero = integer(&mut fields);
-        let primary = integer(&mut fields);
-        let secondary = integer(&mut fields);
-        let point = field(&mut fields);
-        let separator = field(&mut fields);
-        let minimum = integer(&mut fields);
-        let maximum = integer(&mut fields);
-        let _plus = field(&mut fields);
-        let _minus = field(&mut fields);
-        let infinity = field(&mut fields);
-        let nan = field(&mut fields);
-        let mut affix = || (field(&mut fields), field(&mut fields));
-        Self {
-            zero,
+        let zero: u32 = integer(&mut fields)?;
+        let mut digits = ['0'; 10];
+        for (index, digit) in digits.iter_mut().enumerate() {
+            *digit = char::from_u32(zero.checked_add(index as u32)?)?;
+        }
+        let primary = integer(&mut fields)?;
+        let secondary = integer(&mut fields)?;
+        let point = fields.next()?;
+        let separator = fields.next()?;
+        let minimum = integer(&mut fields)?;
+        let maximum = integer(&mut fields)?;
+        let _plus = fields.next()?;
+        let _minus = fields.next()?;
+        let infinity = fields.next()?;
+        let nan = fields.next()?;
+        let mut affix = || Some((fields.next()?, fields.next()?));
+        Some(Self {
+            digits,
             primary,
             secondary,
             point,
@@ -189,12 +201,12 @@ impl Style {
             maximum,
             infinity,
             nan,
-            positive: affix(),
-            negative: affix(),
-            infinite: affix(),
-            negative_infinite: affix(),
-            not_a_number: affix(),
-        }
+            positive: affix()?,
+            negative: affix()?,
+            infinite: affix()?,
+            negative_infinite: affix()?,
+            not_a_number: affix()?,
+        })
     }
 
     fn render(&self, input: PhpNumber, precision: Option<Precision>, power: i32, code: Option<&str>) -> String {
@@ -235,7 +247,7 @@ impl Style {
     }
 
     fn localize(&self, body: &str) -> String {
-        let digit = |n: u8| char::from_u32(self.zero + u32::from(n - b'0')).expect("ICU decimal digit");
+        let digit = |n: u8| self.digits[usize::from(n - b'0')];
         let (whole, fraction) = body.split_once('.').unwrap_or((body, ""));
         let mut out = String::new();
         for (i, n) in whole.bytes().enumerate() {

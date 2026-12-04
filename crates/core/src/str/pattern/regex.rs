@@ -573,7 +573,10 @@ impl Pattern {
         let mut copied = 0;
         let mut remaining = limit;
         self.walk(subject, matches, |captures| {
-            let (start, end) = captures.locations.get(0).expect("matched");
+            let (start, end) = captures
+                .locations
+                .get(0)
+                .ok_or_else(|| Error::unsupported("PCRE returned no full match range"))?;
             let preceding = subject
                 .get(copied..start)
                 .ok_or_else(|| Error::unsupported("PCRE returned an overlapping replacement range"))?;

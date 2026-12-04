@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,35 +17,13 @@ env:
   RUSTFLAGS: -D warnings
   # Build the bundled PCRE2 (the engine behind PHP's preg_*) instead of an older system library.
   PCRE2_SYS_STATIC: "1"
-  # Normative PHP runtime: 8.4 with ICU 72.
-  PROD_IMAGE: dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814
 
 jobs:
-  rust:
-    name: fmt, clippy, test, docs
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --locked
-      - run: cargo test --workspace --locked
-      - run: cargo check -p laravel-rust-format --no-default-features --locked
-      - run: cargo doc --workspace --no-deps --locked
-        env:
-          RUSTDOCFLAGS: -D warnings
+  kit:
+    uses: bowerbird-si/package-kit/.github/workflows/package.yml@f9400cc5ca8527334e74f05989bfd0312c2be48d # kit-v0.1.0
 
-  msrv:
-    name: Rust 1.99.0 (MSRV)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: rustup toolchain install 1.99.0 --profile minimal
-      - run: cargo +1.99.0 check --workspace --all-features --locked
-
+  # The kit checks fixture drift. These jobs also regenerate the ICU 72 Rust tables
+  # and run the core conformance suite against the uploaded reference artifacts.
   production-runtime:
     name: PHP 8.4 / ICU 72 fixtures (production image)
     runs-on: ubuntu-24.04
@@ -61,7 +38,7 @@ jobs:
       - run: php -r 'echo PHP_VERSION, " ICU ", INTL_ICU_VERSION, PHP_EOL;'
       - name: Generate every fixture group and the ICU 72 currency table
         run: |
-          php conformance/php/generate.php
+          RUNTIMES=icu72-in-container conformance/generate.sh
           php conformance/tools/number_currency_data.php crates/core/src/number
           if [ -f conformance/tools/number_ext_data.php ]; then php conformance/tools/number_ext_data.php crates/core/src/number/ext/data; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

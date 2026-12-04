@@ -14,8 +14,7 @@ pub use json::is_json;
 
 const URL_PROTOCOLS: &str = include_str!("url_protocols.txt");
 const URL_PATTERN: &str = include_str!("url_pattern.txt");
-static DEFAULT_URL: LazyLock<Regex> =
-    LazyLock::new(|| url_regex(literal_body(URL_PROTOCOLS).trim_end()).expect("Laravel's default URL pattern"));
+static DEFAULT_URL: LazyLock<Option<Regex>> = LazyLock::new(|| url_regex(literal_body(URL_PROTOCOLS).trim_end()));
 
 fn regex() -> RegexBuilder {
     let mut builder = RegexBuilder::new();
@@ -149,9 +148,9 @@ pub fn excerpt_with(text: &str, phrase: &str, radius: impl Into<PhpNumber>, omis
     let pattern = format!("^(.*?)({})(.*)$", preg_quote(phrase, false));
     let matcher = regex().caseless(true).build(&pattern).ok()?;
     let captures = matcher.captures(text.as_bytes()).ok()??;
-    let capture = |index| std::str::from_utf8(captures.get(index).unwrap().as_bytes()).unwrap();
-    let left = capture(1).trim_start_matches(php_trim);
-    let right = capture(3).trim_end_matches(php_trim);
+    let capture = |index| std::str::from_utf8(captures.get(index)?.as_bytes()).ok();
+    let left = capture(1)?.trim_start_matches(php_trim);
+    let right = capture(3)?.trim_end_matches(php_trim);
     let (start, radius) = match radius.into() {
         PhpNumber::Int(radius) => ((length(left) as i64).saturating_sub(radius).max(0), radius),
         PhpNumber::Float(radius) => {
@@ -165,7 +164,7 @@ pub fn excerpt_with(text: &str, phrase: &str, radius: impl Into<PhpNumber>, omis
     let right_excerpt = substr_with(right, 0, Some(radius)).trim_end_matches(laravel_trim);
     let prefix = if left_excerpt == left { "" } else { omission };
     let suffix = if right_excerpt == right { "" } else { omission };
-    Some([prefix, left_excerpt, capture(2), right_excerpt, suffix].concat())
+    Some([prefix, left_excerpt, capture(2)?, right_excerpt, suffix].concat())
 }
 
 fn php_trim(value: char) -> bool {
@@ -206,7 +205,9 @@ pub fn is_ascii(value: &str) -> bool {
 /// assert!(!is_url("mailto:hi@example.com"));
 /// ```
 pub fn is_url(value: &str) -> bool {
-    DEFAULT_URL.is_match(value.as_bytes()).unwrap_or(false)
+    DEFAULT_URL
+        .as_ref()
+        .is_some_and(|pattern| pattern.is_match(value.as_bytes()).unwrap_or(false))
 }
 
 /// Laravel's `Str::isUrl` with a protocol list. An empty list selects the standard
@@ -236,7 +237,7 @@ fn url_regex(protocols: &str) -> Option<Regex> {
 }
 
 fn literal_body(text: &str) -> &str {
-    text.split_once('\n').expect("generated source header").1
+    text.split_once('\n').map_or(text, |(_, body)| body)
 }
 
 fn has_regex_delimiter(protocols: &str) -> bool {

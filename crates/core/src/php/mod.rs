@@ -44,6 +44,7 @@ pub use value::{
     AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values, try_owned_value,
 };
 mod strings;
+pub(crate) use strings::base64_decode_bytes;
 pub use strings::*;
 
 pub use crate::error::Limits;
@@ -241,8 +242,7 @@ pub fn round(num: impl Into<PhpNumber>, precision: i32) -> f64 {
         // error. The decimal coefficient and exponent yield the float in one conversion.
         format!("{units:.0}e{}", -precision)
             .parse::<f64>()
-            .expect("decimal coefficient and exponent")
-            .copysign(value)
+            .map_or(value, |rounded| rounded.copysign(value))
     };
 
     if rounded.is_finite() { rounded } else { value }
@@ -362,7 +362,10 @@ pub fn ucwords_with(input: &str, separators: &str) -> String {
             result[index].make_ascii_uppercase();
         }
     }
-    String::from_utf8(result).expect("ASCII case changes preserve UTF-8")
+    // The byte loop edits only ASCII bytes, preserving every UTF-8 sequence.
+    #[expect(clippy::expect_used)]
+    let result = String::from_utf8(result).expect("ASCII case changes preserve UTF-8");
+    result
 }
 
 /// PHP's `strtolower($string)` converts ASCII letters to lowercase.

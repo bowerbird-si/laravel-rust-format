@@ -168,7 +168,9 @@ impl Encoder {
             self.indent(depth + 1);
             if !frame.list {
                 match key {
-                    PhpKeyRef::Int(key) => write!(self.out, "\"{key}\"").expect("write to string"),
+                    PhpKeyRef::Int(key) => {
+                        let _ = write!(self.out, "\"{key}\"");
+                    }
                     PhpKeyRef::String(key) => self.string(key),
                 }
                 self.out.push(':');
@@ -227,7 +229,9 @@ impl Encoder {
 
     fn number(&mut self, number: PhpNumber) -> Result<()> {
         match number {
-            PhpNumber::Int(value) => write!(self.out, "{value}").expect("write to string"),
+            PhpNumber::Int(value) => {
+                let _ = write!(self.out, "{value}");
+            }
             PhpNumber::Float(value) if value.is_finite() => {
                 let text = general(value, None, 'e');
                 self.out.push_str(&text);
@@ -271,7 +275,7 @@ impl Encoder {
                     || (!ch.is_ascii() && !self.flags.has(JsonFlags::UNESCAPED_UNICODE)) =>
                 {
                     for unit in ch.encode_utf16(&mut [0; 2]) {
-                        write!(self.out, "\\u{unit:04x}").expect("write to string");
+                        let _ = write!(self.out, "\\u{unit:04x}");
                     }
                     continue;
                 }

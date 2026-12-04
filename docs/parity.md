@@ -26,13 +26,13 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
-| `carbon_diff` | 2304 | 2320 | 2320 |
-| `carbon_format` | 619 | 673 | 673 |
+| `carbon_diff` | 2320 | 2320 | 2320 |
+| `carbon_format` | 673 | 673 | 673 |
 | `carbon_locale` | 1868 | 1868 | 1868 |
 | `number` | 1110 | 1110 | 1110 |
-| `number_ext` | 10804 | 10837 | 10837 |
+| `number_ext` | 10837 | 10837 | 10837 |
 | `php` | 1158 | 1158 | 1158 |
-| `php_json` | 852 | 875 | 875 |
+| `php_json` | 875 | 875 | 875 |
 | `php_sprintf` | 1709 | 1709 | 1709 |
 | `php_strings` | 2774 | 2774 | 2774 |
 | `php_values` | 1869 | 1869 | 1869 |
@@ -42,9 +42,9 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 | `str_pattern` | 2349 | 2349 | 2349 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
-| `str_transform` | 2269 | 2277 | 2277 |
+| `str_transform` | 2277 | 2277 | 2277 |
 | `value` | 20 | 20 | 20 |
-| **Total** | 44268 | 44402 | 44402 |
+| **Total** | 44402 | 44402 | 44402 |
 
 ## Strings
 

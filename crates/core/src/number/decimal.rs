@@ -19,6 +19,8 @@ impl Decimal {
         }
     }
 
+    // Callers supply finite magnitudes. LowerExp emits at most 17 digits and an i32 exponent.
+    #[expect(clippy::expect_used, clippy::unwrap_used)]
     pub(super) fn from_float(n: f64) -> Self {
         let scientific = format!("{n:e}");
         let (mantissa, exponent) = scientific.split_once('e').expect("finite float");

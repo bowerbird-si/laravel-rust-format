@@ -13,7 +13,8 @@ conformance/
 
 `<runtime>` is `php<major>.<minor>-icu<major>`, for example `php8.4-icu72`. The Rust tests
 (`crates/core/tests/conformance_<group>.rs`) require all three runtimes listed below for each group with a case file. Each fixture must
-contain exactly the case IDs in that group’s input file. The tests check exact bytes, property
+contain exactly the case IDs in that group’s input file. The fixture count in `parity.toml` sums
+case results across all three runtime directories. The tests check exact bytes, property
 results and the differences listed in the [parity guide](../docs/parity.md).
 
 ## Runtimes
@@ -26,6 +27,9 @@ results and the differences listed in the [parity guide](../docs/parity.md).
 If the normative fixture is missing or stale, download the `php8.4-icu72` artifact from the CI
 run for your branch. Copy the generated group JSON from its `conformance/expected/php8.4-icu72/`
 directory into the matching checkout directory.
+
+`scripts/kit parity regenerate` regenerates the normative set in the pinned image.
+Use `conformance/generate.sh` with Debian PHP for the two ICU 76 sets.
 
 Generated headers identify the PHP and ICU builds. Composer pins Laravel, Carbon, Doctrine Inflector,
 Portable ASCII, League CommonMark, Ramsey UUID and Symfony UID. Number data is captured from each

@@ -1,3 +1,7 @@
+//! PHP value coercion, comparison and array behavior against PHP.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{

@@ -1,3 +1,7 @@
+//! PHP JSON encoding and Laravel Js output against PHP.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{

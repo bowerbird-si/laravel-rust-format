@@ -6,11 +6,32 @@ PHP Laravel's formatting helpers for Rust with byte-for-byte PHP parity. Two cra
 - `crates/laravel` (`laravel-rust-format`): the Laravel for Rust adapter (service provider, config,
   MiniJinja filters). Depends on `laravel-rust` `0.2` with `default-features = false`.
 
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/f9400cc5ca8527334e74f05989bfd0312c2be48d/STANDARDS.md)
+at the kit commit pinned in `kit.toml`. Read the matching skill in `.agents/skills/` before working.
+
+| Task | Skill |
+| --- | --- |
+| Port an upstream ability | `port-package` |
+| Conformance cases, fixtures and the coverage matrix | `php-parity` |
+| Update PHP dependencies | `track-upstream` |
+| User documentation | `package-docs` |
+| README, badges and claims | `readme` |
+| Versioning, changelog and deprecations | `versioning` |
+| Releases and independent release review | `release-package`, `review-port` |
+| Kit upgrades | `adopt-kit` |
+| Outside issues and pull requests | `triage-contributions` |
+| Framework gaps | `upstream-contribution` |
+
 ## Rules
+
+- Run `scripts/kit ci` before every pull request. Upgrade vendored skills through `kit upgrade`.
+- Keep commits and pull requests free of AI attribution. The kit checks this.
+- Keep the package free of telemetry and network calls outside its purpose.
 
 - **PHP is the oracle.** Every public function has conformance cases in `conformance/cases/` and
   PHP-generated fixtures in `conformance/expected/`. Never edit expected files by hand; run
-  `conformance/generate.sh <group>`. A function without conformance cases is not done.
+  `scripts/kit parity regenerate` for the pinned reference or `conformance/generate.sh <group>` for local runtimes.
+  A function without conformance cases is not done.
 - **Implement from behaviour, not from php-src.** Do not translate PHP's C source line by line (PHP
   License 3.01). Laravel, Carbon, doctrine/inflector and voku/portable-ascii are MIT: porting their
   PHP code or generating tables from their data is fine, with the notice in `NOTICE` and a
@@ -42,3 +63,6 @@ PHP Laravel's formatting helpers for Rust with byte-for-byte PHP parity. Two cra
 | `crates/laravel/src/` | service provider, config, MiniJinja filters |
 | `conformance/` | the PHP oracle (see its README) |
 | `docs/` | user documentation |
+| `design/` | internal design notes |
+| `parity.toml` | the PHP coverage matrix |
+| `kit.toml` | the kit pin and package settings |

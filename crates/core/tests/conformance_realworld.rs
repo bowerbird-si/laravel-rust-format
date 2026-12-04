@@ -1,3 +1,7 @@
+//! Representative calls to PHP, Laravel and Carbon formatting helpers.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{V, run_group, unknown};

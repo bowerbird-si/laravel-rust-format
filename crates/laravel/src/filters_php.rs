@@ -6,7 +6,7 @@ use laravel::view::minijinja::{Environment, Error, Value};
 use crate::filters::{
     Arguments, absent, add_filter, add_text_filter, check_output, core_error, invalid, named_error, text,
 };
-use crate::php::{self, AsPhpValue, JsonFlags, Limits, PhpArray, PhpKeyRef, PhpKind, PhpValue};
+use crate::php::{self, AsPhpValue, JsonFlags, Limits, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue};
 
 pub(super) fn register_php_filters(env: &mut Environment<'static>, limits: Limits) {
     for (name, trim, trim_mask) in [
@@ -186,11 +186,10 @@ fn json_flags(args: &mut Arguments<'_>, defaults: JsonFlags) -> Result<JsonFlags
     Ok(flags)
 }
 
-// MiniJinja yields owned value handles when iterating an object. Keep those handles so that
-// AsPhpValue can borrow their strings and children instead of copying them into PHP strings.
 enum PhpInput {
-    Scalar(Value),
-    Array(Vec<(Value, Self)>, bool),
+    Scalar(PhpValue),
+    String(Value),
+    Array(Vec<(PhpKey, Self)>, bool),
 }
 
 impl PhpInput {
@@ -200,15 +199,28 @@ impl PhpInput {
 
     fn read_with_objects(value: Value, depth: usize, objects: bool) -> Result<Self, Error> {
         match value.kind() {
-            ValueKind::None | ValueKind::Undefined | ValueKind::Bool | ValueKind::Number | ValueKind::String => {
-                Ok(Self::Scalar(value))
+            ValueKind::None | ValueKind::Undefined => Ok(Self::Scalar(PhpValue::Null)),
+            ValueKind::Bool => Ok(Self::Scalar(PhpValue::Bool(value.is_true()))),
+            ValueKind::Number
+                if value.is_integer()
+                    && let Some(number) = value.as_i64() =>
+            {
+                Ok(Self::Scalar(PhpValue::Int(number)))
             }
+            ValueKind::Number => Ok(Self::Scalar(PhpValue::Float(f64::try_from(value)?))),
+            // Keep MiniJinja's handle so string inputs can be borrowed.
+            ValueKind::String => Ok(Self::String(value)),
             ValueKind::Seq | ValueKind::Map if depth == 512 => Err(invalid("PHP array nesting exceeded depth 512")),
             ValueKind::Seq => Ok(Self::Array(
                 value
                     .try_iter()?
                     .enumerate()
-                    .map(|(index, item)| Ok((Value::from(index), Self::read_with_objects(item, depth + 1, objects)?)))
+                    .map(|(index, item)| {
+                        Ok((
+                            PhpKey::Int(index as i64),
+                            Self::read_with_objects(item, depth + 1, objects)?,
+                        ))
+                    })
                     .collect::<Result<_, Error>>()?,
                 false,
             )),
@@ -222,8 +234,8 @@ impl PhpInput {
                     let position = positions.entry(normalized).or_insert(entries.len());
                     if *position == entries.len() {
                         let key = match normalized {
-                            PhpKeyRef::Int(key) => Value::from(key),
-                            PhpKeyRef::String(_) => key.clone(),
+                            PhpKeyRef::Int(key) => PhpKey::Int(key),
+                            PhpKeyRef::String(key) => PhpKey::String(key.into()),
                         };
                         entries.push((key, item));
                     } else {
@@ -241,21 +253,10 @@ impl AsPhpValue for PhpInput {
     type Element = Self;
 
     fn kind(&self) -> PhpKind<'_> {
-        let value = match self {
-            Self::Array(entries, _) => return PhpKind::Array(entries.len()),
-            Self::Scalar(value) => value,
-        };
-        match value.kind() {
-            ValueKind::Bool => PhpKind::Bool(value.is_true()),
-            ValueKind::Number
-                if value.is_integer()
-                    && let Some(number) = value.as_i64() =>
-            {
-                PhpKind::Int(number)
-            }
-            ValueKind::Number => PhpKind::Float(f64::try_from(value.clone()).expect("validated MiniJinja number")),
-            ValueKind::String => PhpKind::String(value.as_str().expect("validated MiniJinja string")),
-            _ => PhpKind::Null,
+        match self {
+            Self::Array(entries, _) => PhpKind::Array(entries.len()),
+            Self::Scalar(value) => value.kind(),
+            Self::String(value) => value.as_str().map_or(PhpKind::Null, PhpKind::String),
         }
     }
 
@@ -265,12 +266,16 @@ impl AsPhpValue for PhpInput {
 
     fn entries(&self) -> impl Iterator<Item = (PhpKeyRef<'_>, &Self)> {
         let entries = match self {
-            Self::Scalar(_) => &[][..],
+            Self::Scalar(_) | Self::String(_) => &[][..],
             Self::Array(entries, _) => entries.as_slice(),
         };
-        entries
-            .iter()
-            .map(|(key, item)| (php_key(key).expect("normalized PHP key"), item))
+        entries.iter().map(|(key, item)| {
+            let key = match key {
+                PhpKey::Int(key) => PhpKeyRef::Int(*key),
+                PhpKey::String(key) => PhpKeyRef::String(key),
+            };
+            (key, item)
+        })
     }
 }
 

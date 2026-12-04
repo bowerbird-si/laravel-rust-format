@@ -93,7 +93,7 @@ fn normalize_language(language: &str) -> String {
     while !rest.is_empty() {
         let letters = rest.bytes().take_while(u8::is_ascii_lowercase).count();
         if letters == 0 {
-            let character = rest.chars().next().unwrap();
+            let Some(character) = rest.chars().next() else { break };
             language.push(character);
             rest = &rest[character.len_utf8()..];
             continue;
@@ -478,6 +478,6 @@ fn trim_separator(value: &str, separator: &str) -> String {
     let Some(start) = bytes.iter().position(is_kept) else {
         return String::new();
     };
-    let end = bytes.iter().rposition(is_kept).unwrap() + 1;
+    let end = bytes.iter().rposition(is_kept).map_or(start, |end| end + 1);
     String::from_utf8_lossy(&bytes[start..end]).into_owned()
 }

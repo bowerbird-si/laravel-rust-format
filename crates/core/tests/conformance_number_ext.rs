@@ -1,3 +1,7 @@
+//! Laravel Number locale, spellout, parsing and ranges against PHP.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{V, run_group, unknown};

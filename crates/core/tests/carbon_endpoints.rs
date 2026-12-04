@@ -1,3 +1,7 @@
+//! Carbon calendar and relative dates at the limits of Jiff.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 use jiff::{
     Timestamp,
     civil::{Date, DateTime},

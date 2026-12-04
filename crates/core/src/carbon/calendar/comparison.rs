@@ -248,10 +248,7 @@ predicate!(
     is_long_year,
     "isLongYear",
     "Checks for 53 ISO weeks in the Gregorian year of the input.",
-    |date: ZonedDateTime| Date::new(date.year(), 12, 28)
-        .expect("December 28 of same year")
-        .iso_week_date()
-        .in_long_year(),
+    |date: ZonedDateTime| jiff::civil::date(date.year(), 12, 28).iso_week_date().in_long_year(),
     true
 );
 predicate!(

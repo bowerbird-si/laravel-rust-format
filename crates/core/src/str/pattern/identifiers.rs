@@ -262,7 +262,7 @@ impl<R: RandomSource> StrGenerator<R> {
             output.push(all[sample_index(&mut self.entropy, all.len())?]);
         }
         shuffle(&mut self.entropy, &mut output)?;
-        Ok(String::from_utf8(output).expect("ASCII password pools"))
+        Ok(output.into_iter().map(char::from).collect())
     }
 
     /// Scoped version of `Str::uuid()` using the configured entropy source.
@@ -330,7 +330,7 @@ impl<R: RandomSource> StrGenerator<R> {
             *byte = CROCKFORD[(value & 31) as usize];
             value >>= 5;
         }
-        Ok(String::from_utf8(encoded.to_vec()).expect("ASCII base32"))
+        Ok(encoded.into_iter().map(char::from).collect())
     }
 }
 
@@ -391,7 +391,7 @@ fn format_uuid(mut bytes: [u8; 16], version: u8) -> String {
         if matches!(index, 4 | 6 | 8 | 10) {
             output.push('-');
         }
-        write!(output, "{byte:02x}").expect("writing to a String");
+        let _ = write!(output, "{byte:02x}");
     }
     output
 }

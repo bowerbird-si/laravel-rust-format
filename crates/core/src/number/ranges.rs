@@ -19,9 +19,8 @@ pub fn trim(number: impl Into<PhpNumber>) -> PhpNumber {
     if let PhpNumber::Float(n) = number
         && n.fract() == 0.0
         && n.abs() < 1e17
+        && let Ok(value) = Decimal::from_float(n.abs()).write(0, false).parse::<i64>()
     {
-        let magnitude = Decimal::from_float(n.abs()).write(0, false);
-        let value = magnitude.parse::<i64>().expect("integral magnitude below 1e17");
         return PhpNumber::Int(if n < 0.0 { -value } else { value });
     }
     number

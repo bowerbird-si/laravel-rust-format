@@ -294,7 +294,7 @@ impl Locale<'_> {
     /// assert_eq!(locale.format(1234567.5, Some(Precision::Exact(2))), "12,34,567.50");
     /// ~~~
     pub fn format(&self, number: impl Into<PhpNumber>, precision: Option<Precision>) -> String {
-        self.patterns.format(self.tables, number.into(), precision)
+        self.patterns.format(number.into(), precision)
     }
 
     /// Formats an existing percentage as `Number::percentage($number, $precision, $maxPrecision, $locale)`.
@@ -305,7 +305,7 @@ impl Locale<'_> {
     /// assert_eq!(locale.percentage(12.5, Precision::Exact(1)), "12,5\u{a0}%");
     /// ~~~
     pub fn percentage(&self, number: impl Into<PhpNumber>, precision: Precision) -> String {
-        self.patterns.percentage(self.tables, number.into(), precision)
+        self.patterns.percentage(number.into(), precision)
     }
 
     /// Formats a currency as `Number::currency($number, $in, $locale, $precision)`.
@@ -372,7 +372,7 @@ impl Locale<'_> {
         if number == PhpNumber::Int(i64::MIN) {
             return Ok(self.format(number, None));
         }
-        Ok(self.tables.spell(number, kind, self.id))
+        self.tables.spell_with_rules(number, kind, self.id)
     }
 
     fn require_english(&self) -> Result<()> {

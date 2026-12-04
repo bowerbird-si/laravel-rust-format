@@ -33,7 +33,7 @@
 //! | `carbon-locale-all` | Off | All 824 Carbon locale codes. The core always includes 28. |
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
-#![warn(missing_docs)]
+#![deny(missing_docs)]
 
 pub mod carbon;
 mod error;

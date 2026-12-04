@@ -1,3 +1,7 @@
+//! PHP formatted string and byte output against PHP.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use std::fmt::Write as _;

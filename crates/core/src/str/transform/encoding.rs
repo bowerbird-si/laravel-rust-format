@@ -49,7 +49,7 @@ pub fn to_base64(value: impl AsRef<[u8]>) -> String {
 /// assert_eq!(from_base64("/!wA=~"), [0xff, 0x00]);
 /// ```
 pub fn from_base64(value: impl AsRef<[u8]>) -> Vec<u8> {
-    from_base64_with(value, false).expect("permissive decoding")
+    crate::php::base64_decode_bytes(value.as_ref())
 }
 
 /// Decodes as in Laravel's `Str::fromBase64($string, $strict)`.
@@ -108,15 +108,15 @@ fn transliteration(character: char) -> Option<&'static str> {
     let point = u32::from(character);
     let bank = data::BANKS.binary_search(&(point >> 8)).ok()?;
     let slot = (bank * 256 + (point as usize & 255)) * 2;
-    let index = u16::from_le_bytes(BANK_DATA[slot..slot + 2].try_into().expect("bank entry"));
+    let index = u16::from_le_bytes(BANK_DATA.get(slot..slot + 2)?.try_into().ok()?);
     if index == 0 {
         return None;
     }
     let offset = index as usize * 4;
-    let start = u32::from_le_bytes(VALUE_DATA[offset..offset + 4].try_into().expect("value offset"));
-    let end = u32::from_le_bytes(VALUE_DATA[offset + 4..offset + 8].try_into().expect("end offset"));
-    let pool = &VALUE_DATA[data::VALUE_INDEX_BYTES..];
-    Some(std::str::from_utf8(&pool[start as usize..end as usize]).expect("UTF-8 table entry"))
+    let start = u32::from_le_bytes(VALUE_DATA.get(offset..offset + 4)?.try_into().ok()?);
+    let end = u32::from_le_bytes(VALUE_DATA.get(offset + 4..offset + 8)?.try_into().ok()?);
+    let pool = VALUE_DATA.get(data::VALUE_INDEX_BYTES..)?;
+    std::str::from_utf8(pool.get(start as usize..end as usize)?).ok()
 }
 
 fn ascii(value: &str) -> bool {

@@ -14,6 +14,7 @@
 //! The `mb_*` helpers use PHP's UTF-8 mode and count Unicode scalars, never grapheme clusters.
 
 mod encoding;
+pub(crate) use encoding::base64_decode_bytes;
 mod html;
 mod markup;
 mod replace;
@@ -488,11 +489,11 @@ pub fn mb_substr(value: &str, start: i64, length: Option<i64>) -> Result<&str> {
 fn mb_slice(value: &str, start: i64, length: Option<i64>) -> &str {
     let range = slice_range(value.chars().count(), start, length);
     let mut boundaries = value.char_indices().map(|(index, _)| index).chain([value.len()]);
-    let start = boundaries.nth(range.start).expect("start within the character count");
+    let start = boundaries.nth(range.start).unwrap_or(value.len());
     let end = if range.is_empty() {
         start
     } else {
-        boundaries.nth(range.len() - 1).expect("end within the character count")
+        boundaries.nth(range.len() - 1).unwrap_or(value.len())
     };
     &value[start..end]
 }
@@ -599,7 +600,8 @@ pub fn mb_str_split(value: &str, length: i64) -> Result<Vec<&str>> {
         .map(|(index, _)| index)
         .step_by(chunk)
         .chain([value.len()]);
-    let mut start = boundaries.next().expect("final boundary");
+    boundaries.next();
+    let mut start = 0;
     Ok(boundaries
         .map(|end| {
             let segment = &value[start..end];

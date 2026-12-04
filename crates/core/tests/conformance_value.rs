@@ -1,5 +1,7 @@
 //! `PhpNumber::from_numeric_str` against PHP's numeric-string rules.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{V, run_group, unknown};

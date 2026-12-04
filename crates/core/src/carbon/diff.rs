@@ -503,7 +503,7 @@ impl<'a> DiffForHumans<'a> {
         } else {
             (&date, &reference)
         };
-        let (mut interval, total_days) = calendar_interval(earlier, later, future);
+        let (mut interval, total_days) = calendar_interval(earlier, later, future)?;
         if self.skip.is_empty() {
             // Carbon's serialized copy makes a negative component positive again.
             interval.clock = interval.clock.map(i64::abs);
@@ -528,7 +528,7 @@ impl<'a> DiffForHumans<'a> {
                 } else {
                     Rounding::Down
                 };
-                interval.round_parts(self.parts, mode)
+                interval.round_parts(self.parts, mode)?
             }
         };
 
@@ -668,28 +668,29 @@ impl Interval {
         ]
     }
 
-    fn round_parts(self, parts: usize, mode: Rounding) -> Self {
+    fn round_parts(self, parts: usize, mode: Rounding) -> Result<Self> {
         let mut interval = self;
         let mut previous_width = usize::MAX;
         loop {
             let [y, m, w, d, h, min, s, ms, us] = interval.display_values();
             let values = [y, m, w, d, h, min, s, ms * 1000 + us];
-            if values.iter().filter(|&&value| value != 0).count() <= parts {
+            let mut nonzero = values.iter().enumerate().filter(|&(_, &value)| value != 0);
+            let Some((first, _)) = nonzero.next() else { break };
+            if nonzero.clone().count() < parts {
                 break;
             }
-            let first = values.iter().position(|&value| value != 0).unwrap();
-            let last = values.iter().rposition(|&value| value != 0).unwrap();
+            let last = nonzero.next_back().map_or(first, |(index, _)| index);
             let width = last + 1 - first;
             let Some(index) = width.min(previous_width - 1).checked_sub(2) else {
                 break;
             };
-            interval = self.round_at(ROUNDING_UNITS[first + index], mode);
+            interval = self.round_at(ROUNDING_UNITS[first + index], mode)?;
             previous_width = width;
         }
-        interval
+        Ok(interval)
     }
 
-    fn round_at(self, unit: Unit, mode: Rounding) -> Self {
+    fn round_at(self, unit: Unit, mode: Rounding) -> Result<Self> {
         // Carbon applies the raw interval on 2000-01-01 UTC before rounding. Gregorian
         // years repeat every 400 years, so the synthetic date stays inside Jiff's range
         // even when a skip option replaces the calendar interval with several millennia of days.
@@ -703,14 +704,12 @@ impl Interval {
         let days = self.days % DAYS_PER_GREGORIAN_CYCLE;
         let date = base
             .checked_add(SignedDuration::from_micros(days * MICROS_PER_DAY + interval_time))
-            .expect("the synthetic date is inside the supported range");
+            .map_err(date_error)?;
         let origin = jiff::civil::date(2000, 1, 1).at(0, 0, 0, 0);
         let date = if omitted_cycles == 0 && date < origin {
             // Carbon flips the synthetic interval before rounding when adding
             // its mixed-sign fields lands before the rounding origin.
-            origin
-                .checked_add(origin.duration_since(date))
-                .expect("reflected interval")
+            origin.checked_add(origin.duration_since(date)).map_err(date_error)?
         } else {
             date
         };
@@ -734,7 +733,7 @@ impl Interval {
                     if increment == 0 {
                         start
                     } else {
-                        shift_days(start, month_days)
+                        shift_days(start, month_days)?
                     },
                     0,
                 )
@@ -743,7 +742,7 @@ impl Interval {
                 let days = if unit == Week { 7 } else { 1 };
                 let width = days * MICROS_PER_DAY;
                 let day_offset = (day / days + mode.increment(day % days * MICROS_PER_DAY + time, width)) * days;
-                (shift_days(date.date().first_of_month(), day_offset), 0)
+                (shift_days(date.date().first_of_month(), day_offset)?, 0)
             }
             Hour | Minute | Second | Millisecond | Microsecond => {
                 let width = match unit {
@@ -755,17 +754,17 @@ impl Interval {
                 };
                 let rounded = (time / width + mode.increment(time % width, width)) * width;
                 (
-                    shift_days(date.date(), rounded / MICROS_PER_DAY),
+                    shift_days(date.date(), rounded / MICROS_PER_DAY)?,
                     rounded % MICROS_PER_DAY,
                 )
             }
         };
-        Self {
+        Ok(Self {
             years: omitted_cycles * 400 + i64::from(rounded_date.year() - 2000),
             months: i64::from(rounded_date.month() - 1),
             days: i64::from(rounded_date.day() - 1),
             clock: clock_values(rounded_time),
-        }
+        })
     }
 }
 
@@ -799,15 +798,19 @@ fn time_micros(time: Time) -> i64 {
     seconds * MICROS_PER_SECOND + i64::from(time.subsec_nanosecond() / 1000)
 }
 
-fn shift_days(date: Date, days: i64) -> Date {
+fn date_error(error: jiff::Error) -> crate::Error {
+    crate::Error::invalid_argument(error.to_string())
+}
+
+fn shift_days(date: Date, days: i64) -> Result<Date> {
     date.checked_add(SignedDuration::from_secs(days * 86400))
-        .expect("day shift within the input dates or the synthetic rounding calendar")
+        .map_err(date_error)
 }
 
 /// PHP's calendar fields retain the direction of the month borrow, even though the residual
 /// time is measured from the earlier side. Subtracting back from March 1 to January 31 borrows
 /// from January. Subtracting forward borrows February first.
-fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: bool) -> (Interval, i64) {
+fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: bool) -> Result<(Interval, i64)> {
     let a = earlier.date();
     let b = later.date();
     let elapsed = micros(later.timestamp()) - micros(earlier.timestamp());
@@ -817,7 +820,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
         // PHP counts the reversed civil day and adds the repeated time to the elapsed time.
         let days = a.duration_since(b).as_secs() / 86400;
         let clock = clock_values(elapsed - i64::from(offset_delta) * MICROS_PER_SECOND);
-        return (
+        return Ok((
             Interval {
                 years: 0,
                 months: 0,
@@ -825,7 +828,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
                 clock,
             },
             days,
-        );
+        ));
     }
 
     let mut months = i64::from(b.year() - a.year()) * 12 + i64::from(b.month() - a.month());
@@ -890,7 +893,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
         } else if borrowed && total_days == 0 && offset_delta < 0 && earlier_dst != later_dst {
             clock_with_offset(remainder, offset_delta)
         } else if offset_delta > 0 && later_dst && !earlier_dst {
-            let anchor_date = if borrowed { shift_days(b, -1) } else { b };
+            let anchor_date = if borrowed { shift_days(b, -1)? } else { b };
             let anchor = DateTime::from_parts(anchor_date, earlier.time());
             let anchor_offset = match zone.to_ambiguous_zoned_datetime(anchor).offset() {
                 AmbiguousOffset::Unambiguous { offset } => offset,
@@ -927,15 +930,15 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
     };
     while days < 0 && months > 0 {
         if !inverted {
-            borrow_month = shift_days(borrow_month, -1).first_of_month();
+            borrow_month = shift_days(borrow_month, -1)?.first_of_month();
         }
         days += i64::from(borrow_month.days_in_month());
         months -= 1;
         if inverted {
-            borrow_month = shift_days(borrow_month, i64::from(borrow_month.days_in_month()));
+            borrow_month = shift_days(borrow_month, i64::from(borrow_month.days_in_month()))?;
         }
     }
-    (
+    Ok((
         Interval {
             years: months / 12,
             months: months % 12,
@@ -943,7 +946,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
             clock,
         },
         total_days,
-    )
+    ))
 }
 
 fn clock_values(micros: i64) -> [i64; 4] {

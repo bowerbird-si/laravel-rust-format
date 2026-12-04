@@ -1,3 +1,7 @@
+//! PHP regex, Markdown and identifier conformance.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 #[cfg(any(feature = "random", feature = "markdown"))]

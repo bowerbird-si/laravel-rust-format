@@ -413,6 +413,8 @@ impl AsPhpValue for serde_json::Value {
 
 #[cfg(feature = "serde_json")]
 impl From<&serde_json::Value> for PhpValue {
+    // Depth checks are disabled here, and collect_entries has no other error path.
+    #[expect(clippy::expect_used)]
     fn from(value: &serde_json::Value) -> Self {
         owned(value, false).expect("serde_json values are acyclic")
     }
@@ -459,11 +461,11 @@ fn collect_entries<'a, T: AsPhpValue<Element = T> + ?Sized + 'a>(
             value
         } else {
             let mut stack = vec![(key, PhpArray::default(), value.entries())];
-            while !stack.is_empty() {
+            while let Some(depth) = stack.len().checked_sub(1) {
                 if bounded {
-                    crate::error::check_array_depth(stack.len())?;
+                    crate::error::check_array_depth(depth + 1)?;
                 }
-                let (_, array, entries) = stack.last_mut().expect("active array");
+                let (_, array, entries) = &mut stack[depth];
                 match entries.next() {
                     Some((key, value)) => {
                         if let Some(value) = scalar(value.kind()) {
@@ -473,7 +475,7 @@ fn collect_entries<'a, T: AsPhpValue<Element = T> + ?Sized + 'a>(
                         }
                     }
                     None => {
-                        let (key, array, _) = stack.pop().expect("active array");
+                        let Some((key, array, _)) = stack.pop() else { break };
                         let parent = stack.last_mut().map_or(&mut result, |(_, array, _)| array);
                         parent.push_entry(key, PhpValue::Array(array));
                     }

@@ -291,7 +291,7 @@ impl Rule {
         result.extend_from_slice(&original[copied_until..]);
         // The byte-oriented PHP regexes can capture the last byte of a UTF-8 character.
         // Every such capture is written back in place, preserving that character.
-        Some(String::from_utf8(result).expect("inflection preserves UTF-8"))
+        String::from_utf8(result).ok()
     }
 
     fn find(&self, word: &[u8], from: usize) -> Option<(Range<usize>, &Path)> {

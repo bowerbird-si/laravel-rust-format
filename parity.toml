@@ -1,0 +1,2935 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "illuminate/support"
+version = "13.39.0"
+commit = "3802ddec536f7c2eeb5784478cb98a1262c3002d"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/illuminate/support"
+
+[environment]
+# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
+image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
+php = "8.4.27"  # Normative ICU 72.1 reference
+
+[environment.packages]
+"illuminate/support" = "13.39.0"
+"nesbot/carbon" = "3.15.1"
+"doctrine/inflector" = "2.1.1"
+"voku/portable-ascii" = "2.1.1"
+"league/commonmark" = "2.10.7"
+"ramsey/uuid" = "4.9.4"
+"symfony/uid" = "8.1.9"
+
+[regenerate]
+setup = "install-php-extensions intl @composer >/dev/null"
+command = "RUNTIMES=icu72-in-container conformance/generate.sh"
+outputs = ["conformance/expected"]
+
+[fixtures]
+# Counts case results across all three checked-in runtimes.
+# php8.4-icu72 is regenerated only in the pinned image.
+# php8.4-icu76 and php8.5-icu76 are generated separately using Debian PHP.
+count = 133206
+source = "self"
+
+[parity]
+level = "core"
+verified = 2026-12-04
+
+# Rows refer to the PHP oracle's named operations. The real-world fixtures
+# replay existing operations with application-shaped inputs.
+
+[[ability]]
+id = "carbon_calendar.add_centuries"
+upstream = "Carbon calendar: add_centuries"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_centuries-001"]
+
+[[ability]]
+id = "carbon_calendar.add_centuries_no_overflow"
+upstream = "Carbon calendar: add_centuries_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_centuries_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_centuries_with_overflow"
+upstream = "Carbon calendar: add_centuries_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_centuries_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_days"
+upstream = "Carbon calendar: add_days"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_days-001"]
+
+[[ability]]
+id = "carbon_calendar.add_decades"
+upstream = "Carbon calendar: add_decades"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_decades-001"]
+
+[[ability]]
+id = "carbon_calendar.add_decades_no_overflow"
+upstream = "Carbon calendar: add_decades_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_decades_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_decades_with_overflow"
+upstream = "Carbon calendar: add_decades_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_decades_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_hours"
+upstream = "Carbon calendar: add_hours"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_hours-001"]
+
+[[ability]]
+id = "carbon_calendar.add_microseconds"
+upstream = "Carbon calendar: add_microseconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_microseconds-001"]
+
+[[ability]]
+id = "carbon_calendar.add_millennia"
+upstream = "Carbon calendar: add_millennia"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_millennia-001"]
+
+[[ability]]
+id = "carbon_calendar.add_millennia_no_overflow"
+upstream = "Carbon calendar: add_millennia_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_millennia_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_millennia_with_overflow"
+upstream = "Carbon calendar: add_millennia_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_millennia_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_milliseconds"
+upstream = "Carbon calendar: add_milliseconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_milliseconds-001"]
+
+[[ability]]
+id = "carbon_calendar.add_minutes"
+upstream = "Carbon calendar: add_minutes"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_minutes-001"]
+
+[[ability]]
+id = "carbon_calendar.add_months"
+upstream = "Carbon calendar: add_months"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_months-001"]
+
+[[ability]]
+id = "carbon_calendar.add_months_no_overflow"
+upstream = "Carbon calendar: add_months_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_months_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_months_with_overflow"
+upstream = "Carbon calendar: add_months_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_months_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_quarters"
+upstream = "Carbon calendar: add_quarters"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_quarters-001"]
+
+[[ability]]
+id = "carbon_calendar.add_quarters_no_overflow"
+upstream = "Carbon calendar: add_quarters_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_quarters_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_quarters_with_overflow"
+upstream = "Carbon calendar: add_quarters_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_quarters_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_seconds"
+upstream = "Carbon calendar: add_seconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_seconds-001"]
+
+[[ability]]
+id = "carbon_calendar.add_span"
+upstream = "Carbon calendar: add_span"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_span-001"]
+
+[[ability]]
+id = "carbon_calendar.add_unit"
+upstream = "Carbon calendar: add_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.add_weekdays"
+upstream = "Carbon calendar: add_weekdays"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_weekdays-001"]
+
+[[ability]]
+id = "carbon_calendar.add_weeks"
+upstream = "Carbon calendar: add_weeks"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_weeks-001"]
+
+[[ability]]
+id = "carbon_calendar.add_years"
+upstream = "Carbon calendar: add_years"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_years-001"]
+
+[[ability]]
+id = "carbon_calendar.add_years_no_overflow"
+upstream = "Carbon calendar: add_years_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_years_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.add_years_with_overflow"
+upstream = "Carbon calendar: add_years_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#add_years_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.age"
+upstream = "Carbon calendar: age"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#age-001"]
+
+[[ability]]
+id = "carbon_calendar.average"
+upstream = "Carbon calendar: average"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#average-001"]
+
+[[ability]]
+id = "carbon_calendar.between"
+upstream = "Carbon calendar: between"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#between-001"]
+
+[[ability]]
+id = "carbon_calendar.between_excluded"
+upstream = "Carbon calendar: between_excluded"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#between_excluded-001"]
+
+[[ability]]
+id = "carbon_calendar.between_included"
+upstream = "Carbon calendar: between_included"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#between_included-001"]
+
+[[ability]]
+id = "carbon_calendar.century"
+upstream = "Carbon calendar: century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#century-001"]
+
+[[ability]]
+id = "carbon_calendar.closest"
+upstream = "Carbon calendar: closest"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#closest-001"]
+
+[[ability]]
+id = "carbon_calendar.copy"
+upstream = "Carbon calendar: copy"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#copy-001"]
+
+[[ability]]
+id = "carbon_calendar.day"
+upstream = "Carbon calendar: day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#day-001"]
+
+[[ability]]
+id = "carbon_calendar.day_of_week"
+upstream = "Carbon calendar: day_of_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#day_of_week-001"]
+
+[[ability]]
+id = "carbon_calendar.day_of_week_iso"
+upstream = "Carbon calendar: day_of_week_iso"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#day_of_week_iso-001"]
+
+[[ability]]
+id = "carbon_calendar.day_of_year"
+upstream = "Carbon calendar: day_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#day_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.days_in_month"
+upstream = "Carbon calendar: days_in_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#days_in_month-001"]
+
+[[ability]]
+id = "carbon_calendar.days_in_quarter"
+upstream = "Carbon calendar: days_in_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#days_in_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.days_in_year"
+upstream = "Carbon calendar: days_in_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#days_in_year-001"]
+
+[[ability]]
+id = "carbon_calendar.decade"
+upstream = "Carbon calendar: decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#decade-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_days"
+upstream = "Carbon calendar: diff_in_days"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_days-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_hours"
+upstream = "Carbon calendar: diff_in_hours"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_hours-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_microseconds"
+upstream = "Carbon calendar: diff_in_microseconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_microseconds-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_milliseconds"
+upstream = "Carbon calendar: diff_in_milliseconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_milliseconds-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_minutes"
+upstream = "Carbon calendar: diff_in_minutes"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_minutes-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_months"
+upstream = "Carbon calendar: diff_in_months"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_months-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_quarters"
+upstream = "Carbon calendar: diff_in_quarters"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_quarters-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_seconds"
+upstream = "Carbon calendar: diff_in_seconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_seconds-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_unit"
+upstream = "Carbon calendar: diff_in_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_weekdays"
+upstream = "Carbon calendar: diff_in_weekdays"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_weekdays-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_weekend_days"
+upstream = "Carbon calendar: diff_in_weekend_days"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_weekend_days-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_weeks"
+upstream = "Carbon calendar: diff_in_weeks"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_weeks-001"]
+
+[[ability]]
+id = "carbon_calendar.diff_in_years"
+upstream = "Carbon calendar: diff_in_years"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#diff_in_years-001"]
+
+[[ability]]
+id = "carbon_calendar.dst"
+upstream = "Carbon calendar: dst"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#dst-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_century"
+upstream = "Carbon calendar: end_of_century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_century-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_day"
+upstream = "Carbon calendar: end_of_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_day-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_decade"
+upstream = "Carbon calendar: end_of_decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_decade-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_hour"
+upstream = "Carbon calendar: end_of_hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_hour-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_millennium"
+upstream = "Carbon calendar: end_of_millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_millisecond"
+upstream = "Carbon calendar: end_of_millisecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_millisecond-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_minute"
+upstream = "Carbon calendar: end_of_minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_minute-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_month"
+upstream = "Carbon calendar: end_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_quarter"
+upstream = "Carbon calendar: end_of_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_second"
+upstream = "Carbon calendar: end_of_second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_second-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_unit"
+upstream = "Carbon calendar: end_of_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_week"
+upstream = "Carbon calendar: end_of_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_week-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_week_on"
+upstream = "Carbon calendar: end_of_week_on"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_week_on-001"]
+
+[[ability]]
+id = "carbon_calendar.end_of_year"
+upstream = "Carbon calendar: end_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#end_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.eq"
+upstream = "Carbon calendar: eq"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#eq-001"]
+
+[[ability]]
+id = "carbon_calendar.farthest"
+upstream = "Carbon calendar: farthest"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#farthest-001"]
+
+[[ability]]
+id = "carbon_calendar.first_of_month"
+upstream = "Carbon calendar: first_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#first_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.first_of_quarter"
+upstream = "Carbon calendar: first_of_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#first_of_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.first_of_year"
+upstream = "Carbon calendar: first_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#first_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.gt"
+upstream = "Carbon calendar: gt"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#gt-001"]
+
+[[ability]]
+id = "carbon_calendar.gte"
+upstream = "Carbon calendar: gte"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#gte-001"]
+
+[[ability]]
+id = "carbon_calendar.hour"
+upstream = "Carbon calendar: hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#hour-001"]
+
+[[ability]]
+id = "carbon_calendar.is_birthday"
+upstream = "Carbon calendar: is_birthday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_birthday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_century"
+upstream = "Carbon calendar: is_current_century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_century-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_day"
+upstream = "Carbon calendar: is_current_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_day-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_decade"
+upstream = "Carbon calendar: is_current_decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_decade-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_hour"
+upstream = "Carbon calendar: is_current_hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_hour-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_microsecond"
+upstream = "Carbon calendar: is_current_microsecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_microsecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_millennium"
+upstream = "Carbon calendar: is_current_millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_millisecond"
+upstream = "Carbon calendar: is_current_millisecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_millisecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_minute"
+upstream = "Carbon calendar: is_current_minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_minute-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_month"
+upstream = "Carbon calendar: is_current_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_month-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_quarter"
+upstream = "Carbon calendar: is_current_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_second"
+upstream = "Carbon calendar: is_current_second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_second-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_unit"
+upstream = "Carbon calendar: is_current_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_week"
+upstream = "Carbon calendar: is_current_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_week-001"]
+
+[[ability]]
+id = "carbon_calendar.is_current_year"
+upstream = "Carbon calendar: is_current_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_current_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_end_of_day"
+upstream = "Carbon calendar: is_end_of_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_end_of_day-001"]
+
+[[ability]]
+id = "carbon_calendar.is_end_of_day_with_interval"
+upstream = "Carbon calendar: is_end_of_day_with_interval"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_end_of_day_with_interval-001"]
+
+[[ability]]
+id = "carbon_calendar.is_end_of_day_with_precision"
+upstream = "Carbon calendar: is_end_of_day_with_precision"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_end_of_day_with_precision-001"]
+
+[[ability]]
+id = "carbon_calendar.is_friday"
+upstream = "Carbon calendar: is_friday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_friday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_future"
+upstream = "Carbon calendar: is_future"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_future-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_century"
+upstream = "Carbon calendar: is_last_century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_century-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_day"
+upstream = "Carbon calendar: is_last_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_day-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_decade"
+upstream = "Carbon calendar: is_last_decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_decade-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_hour"
+upstream = "Carbon calendar: is_last_hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_hour-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_microsecond"
+upstream = "Carbon calendar: is_last_microsecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_microsecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_millennium"
+upstream = "Carbon calendar: is_last_millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_millisecond"
+upstream = "Carbon calendar: is_last_millisecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_millisecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_minute"
+upstream = "Carbon calendar: is_last_minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_minute-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_month"
+upstream = "Carbon calendar: is_last_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_month-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_of_month"
+upstream = "Carbon calendar: is_last_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_quarter"
+upstream = "Carbon calendar: is_last_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_second"
+upstream = "Carbon calendar: is_last_second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_second-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_unit"
+upstream = "Carbon calendar: is_last_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_week"
+upstream = "Carbon calendar: is_last_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_week-001"]
+
+[[ability]]
+id = "carbon_calendar.is_last_year"
+upstream = "Carbon calendar: is_last_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_last_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_leap_year"
+upstream = "Carbon calendar: is_leap_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_leap_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_long_iso_year"
+upstream = "Carbon calendar: is_long_iso_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_long_iso_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_long_year"
+upstream = "Carbon calendar: is_long_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_long_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_monday"
+upstream = "Carbon calendar: is_monday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_monday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_century"
+upstream = "Carbon calendar: is_next_century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_century-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_day"
+upstream = "Carbon calendar: is_next_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_day-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_decade"
+upstream = "Carbon calendar: is_next_decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_decade-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_hour"
+upstream = "Carbon calendar: is_next_hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_hour-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_microsecond"
+upstream = "Carbon calendar: is_next_microsecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_microsecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_millennium"
+upstream = "Carbon calendar: is_next_millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_millisecond"
+upstream = "Carbon calendar: is_next_millisecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_millisecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_minute"
+upstream = "Carbon calendar: is_next_minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_minute-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_month"
+upstream = "Carbon calendar: is_next_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_month-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_quarter"
+upstream = "Carbon calendar: is_next_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_second"
+upstream = "Carbon calendar: is_next_second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_second-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_unit"
+upstream = "Carbon calendar: is_next_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_week"
+upstream = "Carbon calendar: is_next_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_week-001"]
+
+[[ability]]
+id = "carbon_calendar.is_next_year"
+upstream = "Carbon calendar: is_next_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_next_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_now_or_future"
+upstream = "Carbon calendar: is_now_or_future"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_now_or_future-001"]
+
+[[ability]]
+id = "carbon_calendar.is_now_or_past"
+upstream = "Carbon calendar: is_now_or_past"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_now_or_past-001"]
+
+[[ability]]
+id = "carbon_calendar.is_past"
+upstream = "Carbon calendar: is_past"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_past-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_century"
+upstream = "Carbon calendar: is_same_century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_century-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_day"
+upstream = "Carbon calendar: is_same_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_day-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_decade"
+upstream = "Carbon calendar: is_same_decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_decade-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_hour"
+upstream = "Carbon calendar: is_same_hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_hour-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_microsecond"
+upstream = "Carbon calendar: is_same_microsecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_microsecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_millennium"
+upstream = "Carbon calendar: is_same_millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_millisecond"
+upstream = "Carbon calendar: is_same_millisecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_millisecond-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_minute"
+upstream = "Carbon calendar: is_same_minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_minute-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_month"
+upstream = "Carbon calendar: is_same_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_month-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_month_with_year"
+upstream = "Carbon calendar: is_same_month_with_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_month_with_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_quarter"
+upstream = "Carbon calendar: is_same_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_quarter_with_year"
+upstream = "Carbon calendar: is_same_quarter_with_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_quarter_with_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_second"
+upstream = "Carbon calendar: is_same_second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_second-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_unit"
+upstream = "Carbon calendar: is_same_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_week"
+upstream = "Carbon calendar: is_same_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_week-001"]
+
+[[ability]]
+id = "carbon_calendar.is_same_year"
+upstream = "Carbon calendar: is_same_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_same_year-001"]
+
+[[ability]]
+id = "carbon_calendar.is_saturday"
+upstream = "Carbon calendar: is_saturday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_saturday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_start_of_day"
+upstream = "Carbon calendar: is_start_of_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_start_of_day-001"]
+
+[[ability]]
+id = "carbon_calendar.is_start_of_day_with_interval"
+upstream = "Carbon calendar: is_start_of_day_with_interval"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_start_of_day_with_interval-001"]
+
+[[ability]]
+id = "carbon_calendar.is_start_of_day_with_precision"
+upstream = "Carbon calendar: is_start_of_day_with_precision"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_start_of_day_with_precision-001"]
+
+[[ability]]
+id = "carbon_calendar.is_sunday"
+upstream = "Carbon calendar: is_sunday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_sunday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_thursday"
+upstream = "Carbon calendar: is_thursday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_thursday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_today"
+upstream = "Carbon calendar: is_today"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_today-001"]
+
+[[ability]]
+id = "carbon_calendar.is_tomorrow"
+upstream = "Carbon calendar: is_tomorrow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_tomorrow-001"]
+
+[[ability]]
+id = "carbon_calendar.is_tuesday"
+upstream = "Carbon calendar: is_tuesday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_tuesday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_wednesday"
+upstream = "Carbon calendar: is_wednesday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_wednesday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_weekday"
+upstream = "Carbon calendar: is_weekday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_weekday-001"]
+
+[[ability]]
+id = "carbon_calendar.is_weekend"
+upstream = "Carbon calendar: is_weekend"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_weekend-001"]
+
+[[ability]]
+id = "carbon_calendar.is_yesterday"
+upstream = "Carbon calendar: is_yesterday"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#is_yesterday-001"]
+
+[[ability]]
+id = "carbon_calendar.iso_week"
+upstream = "Carbon calendar: iso_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#iso_week-001"]
+
+[[ability]]
+id = "carbon_calendar.iso_week_year"
+upstream = "Carbon calendar: iso_week_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#iso_week_year-001"]
+
+[[ability]]
+id = "carbon_calendar.last_of_month"
+upstream = "Carbon calendar: last_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#last_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.last_of_quarter"
+upstream = "Carbon calendar: last_of_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#last_of_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.last_of_year"
+upstream = "Carbon calendar: last_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#last_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.local"
+upstream = "Carbon calendar: local"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#local-001"]
+
+[[ability]]
+id = "carbon_calendar.lt"
+upstream = "Carbon calendar: lt"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#lt-001"]
+
+[[ability]]
+id = "carbon_calendar.lte"
+upstream = "Carbon calendar: lte"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#lte-001"]
+
+[[ability]]
+id = "carbon_calendar.max"
+upstream = "Carbon calendar: max"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#max-001"]
+
+[[ability]]
+id = "carbon_calendar.micro"
+upstream = "Carbon calendar: micro"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#micro-001"]
+
+[[ability]]
+id = "carbon_calendar.millennium"
+upstream = "Carbon calendar: millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.milli"
+upstream = "Carbon calendar: milli"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#milli-001"]
+
+[[ability]]
+id = "carbon_calendar.min"
+upstream = "Carbon calendar: min"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#min-001"]
+
+[[ability]]
+id = "carbon_calendar.minute"
+upstream = "Carbon calendar: minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#minute-001"]
+
+[[ability]]
+id = "carbon_calendar.month"
+upstream = "Carbon calendar: month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#month-001"]
+
+[[ability]]
+id = "carbon_calendar.ne"
+upstream = "Carbon calendar: ne"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#ne-001"]
+
+[[ability]]
+id = "carbon_calendar.next"
+upstream = "Carbon calendar: next"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#next-001"]
+
+[[ability]]
+id = "carbon_calendar.nth_of_month"
+upstream = "Carbon calendar: nth_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#nth_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.nth_of_quarter"
+upstream = "Carbon calendar: nth_of_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#nth_of_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.nth_of_year"
+upstream = "Carbon calendar: nth_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#nth_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.offset"
+upstream = "Carbon calendar: offset"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#offset-001"]
+
+[[ability]]
+id = "carbon_calendar.offset_hours"
+upstream = "Carbon calendar: offset_hours"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#offset_hours-001"]
+
+[[ability]]
+id = "carbon_calendar.previous"
+upstream = "Carbon calendar: previous"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#previous-001"]
+
+[[ability]]
+id = "carbon_calendar.quarter"
+upstream = "Carbon calendar: quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.second"
+upstream = "Carbon calendar: second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#second-001"]
+
+[[ability]]
+id = "carbon_calendar.set_date"
+upstream = "Carbon calendar: set_date"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#set_date-001"]
+
+[[ability]]
+id = "carbon_calendar.set_iso_date"
+upstream = "Carbon calendar: set_iso_date"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#set_iso_date-001"]
+
+[[ability]]
+id = "carbon_calendar.set_time"
+upstream = "Carbon calendar: set_time"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#set_time-001"]
+
+[[ability]]
+id = "carbon_calendar.set_timezone"
+upstream = "Carbon calendar: set_timezone"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#set_timezone-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_century"
+upstream = "Carbon calendar: start_of_century"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_century-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_day"
+upstream = "Carbon calendar: start_of_day"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_day-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_decade"
+upstream = "Carbon calendar: start_of_decade"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_decade-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_hour"
+upstream = "Carbon calendar: start_of_hour"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_hour-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_millennium"
+upstream = "Carbon calendar: start_of_millennium"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_millennium-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_millisecond"
+upstream = "Carbon calendar: start_of_millisecond"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_millisecond-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_minute"
+upstream = "Carbon calendar: start_of_minute"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_minute-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_month"
+upstream = "Carbon calendar: start_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_quarter"
+upstream = "Carbon calendar: start_of_quarter"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_quarter-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_second"
+upstream = "Carbon calendar: start_of_second"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_second-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_unit"
+upstream = "Carbon calendar: start_of_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_week"
+upstream = "Carbon calendar: start_of_week"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_week-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_week_on"
+upstream = "Carbon calendar: start_of_week_on"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_week_on-001"]
+
+[[ability]]
+id = "carbon_calendar.start_of_year"
+upstream = "Carbon calendar: start_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#start_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_centuries"
+upstream = "Carbon calendar: sub_centuries"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_centuries-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_centuries_no_overflow"
+upstream = "Carbon calendar: sub_centuries_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_centuries_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_centuries_with_overflow"
+upstream = "Carbon calendar: sub_centuries_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_centuries_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_days"
+upstream = "Carbon calendar: sub_days"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_days-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_decades"
+upstream = "Carbon calendar: sub_decades"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_decades-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_decades_no_overflow"
+upstream = "Carbon calendar: sub_decades_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_decades_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_decades_with_overflow"
+upstream = "Carbon calendar: sub_decades_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_decades_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_hours"
+upstream = "Carbon calendar: sub_hours"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_hours-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_microseconds"
+upstream = "Carbon calendar: sub_microseconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_microseconds-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_millennia"
+upstream = "Carbon calendar: sub_millennia"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_millennia-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_millennia_no_overflow"
+upstream = "Carbon calendar: sub_millennia_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_millennia_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_millennia_with_overflow"
+upstream = "Carbon calendar: sub_millennia_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_millennia_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_milliseconds"
+upstream = "Carbon calendar: sub_milliseconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_milliseconds-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_minutes"
+upstream = "Carbon calendar: sub_minutes"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_minutes-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_months"
+upstream = "Carbon calendar: sub_months"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_months-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_months_no_overflow"
+upstream = "Carbon calendar: sub_months_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_months_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_months_with_overflow"
+upstream = "Carbon calendar: sub_months_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_months_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_quarters"
+upstream = "Carbon calendar: sub_quarters"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_quarters-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_quarters_no_overflow"
+upstream = "Carbon calendar: sub_quarters_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_quarters_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_quarters_with_overflow"
+upstream = "Carbon calendar: sub_quarters_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_quarters_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_seconds"
+upstream = "Carbon calendar: sub_seconds"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_seconds-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_span"
+upstream = "Carbon calendar: sub_span"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_span-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_unit"
+upstream = "Carbon calendar: sub_unit"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_unit-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_weekdays"
+upstream = "Carbon calendar: sub_weekdays"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_weekdays-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_weeks"
+upstream = "Carbon calendar: sub_weeks"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_weeks-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_years"
+upstream = "Carbon calendar: sub_years"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_years-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_years_no_overflow"
+upstream = "Carbon calendar: sub_years_no_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_years_no_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.sub_years_with_overflow"
+upstream = "Carbon calendar: sub_years_with_overflow"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#sub_years_with_overflow-001"]
+
+[[ability]]
+id = "carbon_calendar.timestamp"
+upstream = "Carbon calendar: timestamp"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#timestamp-001"]
+
+[[ability]]
+id = "carbon_calendar.timestamp_float"
+upstream = "Carbon calendar: timestamp_float"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#timestamp_float-001"]
+
+[[ability]]
+id = "carbon_calendar.timestamp_ms"
+upstream = "Carbon calendar: timestamp_ms"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#timestamp_ms-001"]
+
+[[ability]]
+id = "carbon_calendar.timezone_name"
+upstream = "Carbon calendar: timezone_name"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#timezone_name-001"]
+
+[[ability]]
+id = "carbon_calendar.tz_abbreviation"
+upstream = "Carbon calendar: tz_abbreviation"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#tz_abbreviation-001"]
+
+[[ability]]
+id = "carbon_calendar.utc"
+upstream = "Carbon calendar: utc"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#utc-001"]
+
+[[ability]]
+id = "carbon_calendar.week_number_in_month"
+upstream = "Carbon calendar: week_number_in_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#week_number_in_month-001"]
+
+[[ability]]
+id = "carbon_calendar.week_of_month"
+upstream = "Carbon calendar: week_of_month"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#week_of_month-001"]
+
+[[ability]]
+id = "carbon_calendar.week_of_year"
+upstream = "Carbon calendar: week_of_year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#week_of_year-001"]
+
+[[ability]]
+id = "carbon_calendar.year"
+upstream = "Carbon calendar: year"
+status = "covered"
+tests = ["conformance/cases/carbon_calendar.json#year-001"]
+
+[[ability]]
+id = "carbon_diff.diff_for_humans"
+upstream = "Carbon relative time: diff_for_humans"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_diff.json#past-0s"]
+
+[[ability]]
+id = "carbon_diff.diff_for_humans_join_callback"
+upstream = "Carbon relative time: diff_for_humans_join_callback"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_diff.json#callable-join-1-0"]
+
+[[ability]]
+id = "carbon_diff.diff_for_humans_localized"
+upstream = "Carbon relative time: diff_for_humans_localized"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_diff.json#localized-fr-explicit-join"]
+
+[[ability]]
+id = "carbon_format.create_from_format"
+upstream = "Carbon and PHP date formatting: create_from_format"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#create-format-bang"]
+
+[[ability]]
+id = "carbon_format.create_from_timestamp"
+upstream = "Carbon and PHP date formatting: create_from_timestamp"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#timestamp-int"]
+
+[[ability]]
+id = "carbon_format.format"
+upstream = "Carbon and PHP date formatting: format"
+status = "diverged"
+core = true
+reason = "Jiff normalizes the UTC offset, so timezone-name tokens can print UTC for a fixed zero offset."
+tests = ["conformance/cases/carbon_format.json#utc"]
+
+[[ability]]
+id = "carbon_format.parse_date"
+upstream = "Carbon and PHP date formatting: parse_date"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#parse-civil-date"]
+
+[[ability]]
+id = "carbon_format.to_atom_string"
+upstream = "Carbon and PHP date formatting: to_atom_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_atom_string"]
+
+[[ability]]
+id = "carbon_format.to_cookie_string"
+upstream = "Carbon and PHP date formatting: to_cookie_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#amsterdam-spring--1-cookie"]
+
+[[ability]]
+id = "carbon_format.to_date_string"
+upstream = "Carbon and PHP date formatting: to_date_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_date_string"]
+
+[[ability]]
+id = "carbon_format.to_date_time_string"
+upstream = "Carbon and PHP date formatting: to_date_time_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_date_time_string"]
+
+[[ability]]
+id = "carbon_format.to_date_time_string_with"
+upstream = "Carbon and PHP date formatting: to_date_time_string_with"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#precision-minute"]
+
+[[ability]]
+id = "carbon_format.to_day_date_time_string"
+upstream = "Carbon and PHP date formatting: to_day_date_time_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_day_date_time_string"]
+
+[[ability]]
+id = "carbon_format.to_formatted_date_string"
+upstream = "Carbon and PHP date formatting: to_formatted_date_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_formatted_date_string"]
+
+[[ability]]
+id = "carbon_format.to_iso8601_string"
+upstream = "Carbon and PHP date formatting: to_iso8601_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_iso8601_string"]
+
+[[ability]]
+id = "carbon_format.to_iso_string"
+upstream = "Carbon and PHP date formatting: to_iso_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#amsterdam-spring--1-iso"]
+
+[[ability]]
+id = "carbon_format.to_iso_string_keep_offset"
+upstream = "Carbon and PHP date formatting: to_iso_string_keep_offset"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#iso-keep-fixed"]
+
+[[ability]]
+id = "carbon_format.to_rfc2822_string"
+upstream = "Carbon and PHP date formatting: to_rfc2822_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_rfc2822_string"]
+
+[[ability]]
+id = "carbon_format.to_rss_string"
+upstream = "Carbon and PHP date formatting: to_rss_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_rss_string"]
+
+[[ability]]
+id = "carbon_format.to_time_string"
+upstream = "Carbon and PHP date formatting: to_time_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_time_string"]
+
+[[ability]]
+id = "carbon_format.to_w3c_string"
+upstream = "Carbon and PHP date formatting: to_w3c_string"
+status = "covered"
+core = true
+tests = ["conformance/cases/carbon_format.json#utc-to_w3c_string"]
+
+[[ability]]
+id = "carbon_locale.calendar"
+upstream = "Carbon localization: calendar"
+status = "covered"
+tests = ["conformance/cases/carbon_locale.json#ar-calendar--7"]
+
+[[ability]]
+id = "carbon_locale.diff_for_humans_in"
+upstream = "Carbon localization: diff_for_humans_in"
+status = "covered"
+tests = ["conformance/cases/carbon_locale.json#ar-relative-0"]
+
+[[ability]]
+id = "carbon_locale.iso_format"
+upstream = "Carbon localization: iso_format"
+status = "covered"
+tests = ["conformance/cases/carbon_locale.json#leap-token-Y"]
+
+[[ability]]
+id = "carbon_locale.translated_format"
+upstream = "Carbon localization: translated_format"
+status = "covered"
+tests = ["conformance/cases/carbon_locale.json#ar-translated-0"]
+
+[[ability]]
+id = "number.abbreviate"
+upstream = "Illuminate Number: abbreviate"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#abbreviate-zero"]
+
+[[ability]]
+id = "number.clamp"
+upstream = "Illuminate Number: clamp"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#clamp-low"]
+
+[[ability]]
+id = "number.currency"
+upstream = "Illuminate Number: currency"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#currency-zero"]
+
+[[ability]]
+id = "number.file_size"
+upstream = "Illuminate Number: file_size"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#file_size-zero"]
+
+[[ability]]
+id = "number.for_humans"
+upstream = "Illuminate Number: for_humans"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#for_humans-zero"]
+
+[[ability]]
+id = "number.format"
+upstream = "Illuminate Number: format"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#format-zero"]
+
+[[ability]]
+id = "number.ordinal"
+upstream = "Illuminate Number: ordinal"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#ordinal-zero"]
+
+[[ability]]
+id = "number.pairs"
+upstream = "Illuminate Number: pairs"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#pairs-inclusive"]
+
+[[ability]]
+id = "number.percentage"
+upstream = "Illuminate Number: percentage"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#percentage-zero"]
+
+[[ability]]
+id = "number.trim"
+upstream = "Illuminate Number: trim"
+status = "covered"
+core = true
+tests = ["conformance/cases/number.json#trim-zero"]
+
+[[ability]]
+id = "number_ext.abbreviate"
+upstream = "Illuminate Number with ICU: abbreviate"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#abbreviate-10805"]
+
+[[ability]]
+id = "number_ext.currency"
+upstream = "Illuminate Number with ICU: currency"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#currency-04366"]
+
+[[ability]]
+id = "number_ext.file_size"
+upstream = "Illuminate Number with ICU: file_size"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#file_size-10804"]
+
+[[ability]]
+id = "number_ext.for_humans"
+upstream = "Illuminate Number with ICU: for_humans"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#for_humans-10806"]
+
+[[ability]]
+id = "number_ext.format"
+upstream = "Illuminate Number with ICU: format"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#format-04300"]
+
+[[ability]]
+id = "number_ext.ordinal"
+upstream = "Illuminate Number with ICU: ordinal"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#ordinal-01226"]
+
+[[ability]]
+id = "number_ext.parse"
+upstream = "Illuminate Number with ICU: parse"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#parse-01654"]
+
+[[ability]]
+id = "number_ext.parse_float"
+upstream = "Illuminate Number with ICU: parse_float"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#parse_float-01659"]
+
+[[ability]]
+id = "number_ext.parse_int"
+upstream = "Illuminate Number with ICU: parse_int"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#parse_int-01658"]
+
+[[ability]]
+id = "number_ext.percentage"
+upstream = "Illuminate Number with ICU: percentage"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#percentage-04302"]
+
+[[ability]]
+id = "number_ext.spell"
+upstream = "Illuminate Number with ICU: spell"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#spell-00000"]
+
+[[ability]]
+id = "number_ext.spell_ordinal"
+upstream = "Illuminate Number with ICU: spell_ordinal"
+status = "covered"
+tests = ["conformance/cases/number_ext.json#spell_ordinal-00001"]
+
+[[ability]]
+id = "php.echo"
+upstream = "PHP scalar formatting: echo"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#echo-int--9223372036854775808"]
+
+[[ability]]
+id = "php.lcfirst"
+upstream = "PHP scalar formatting: lcfirst"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#lcfirst-empty"]
+
+[[ability]]
+id = "php.number_format"
+upstream = "PHP scalar formatting: number_format"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#number_format-default"]
+
+[[ability]]
+id = "php.round"
+upstream = "PHP scalar formatting: round"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#round-default"]
+
+[[ability]]
+id = "php.strtolower"
+upstream = "PHP scalar formatting: strtolower"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#strtolower-empty"]
+
+[[ability]]
+id = "php.strtoupper"
+upstream = "PHP scalar formatting: strtoupper"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#strtoupper-empty"]
+
+[[ability]]
+id = "php.ucfirst"
+upstream = "PHP scalar formatting: ucfirst"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#ucfirst-empty"]
+
+[[ability]]
+id = "php.ucwords"
+upstream = "PHP scalar formatting: ucwords"
+status = "covered"
+core = true
+tests = ["conformance/cases/php.json#ucwords-empty"]
+
+[[ability]]
+id = "php_json.js_from"
+upstream = "PHP JSON and Illuminate Js: js_from"
+status = "covered"
+tests = ["conformance/cases/php_json.json#js_from-string"]
+
+[[ability]]
+id = "php_json.js_from_object"
+upstream = "PHP JSON and Illuminate Js: js_from_object"
+status = "covered"
+tests = ["conformance/cases/php_json.json#js_from_object-empty"]
+
+[[ability]]
+id = "php_json.json_depth"
+upstream = "PHP JSON and Illuminate Js: json_depth"
+status = "covered"
+tests = ["conformance/cases/php_json.json#json_depth-0"]
+
+[[ability]]
+id = "php_json.json_encode"
+upstream = "PHP JSON and Illuminate Js: json_encode"
+status = "covered"
+tests = ["conformance/cases/php_json.json#json_encode-0-0"]
+
+[[ability]]
+id = "php_json.json_encode_with"
+upstream = "PHP JSON and Illuminate Js: json_encode_with"
+status = "covered"
+tests = ["conformance/cases/php_json.json#json_encode_with-force-object"]
+
+[[ability]]
+id = "php_sprintf.sprintf"
+upstream = "PHP formatted strings: sprintf"
+status = "covered"
+tests = ["conformance/cases/php_sprintf.json#sprintf-errors-0-0"]
+
+[[ability]]
+id = "php_sprintf.sprintf_bytes"
+upstream = "PHP formatted strings: sprintf_bytes"
+status = "covered"
+tests = ["conformance/cases/php_sprintf.json#sprintf_bytes-types-1-0"]
+
+[[ability]]
+id = "php_strings.addslashes"
+upstream = "PHP string functions: addslashes"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#addslashes-001"]
+
+[[ability]]
+id = "php_strings.base64_decode"
+upstream = "PHP string functions: base64_decode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#base64_decode-001"]
+
+[[ability]]
+id = "php_strings.base64_encode"
+upstream = "PHP string functions: base64_encode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#base64_encode-001"]
+
+[[ability]]
+id = "php_strings.bin2hex"
+upstream = "PHP string functions: bin2hex"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#bin2hex-001"]
+
+[[ability]]
+id = "php_strings.crc32"
+upstream = "PHP string functions: crc32"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#crc32-001"]
+
+[[ability]]
+id = "php_strings.e"
+upstream = "PHP string functions: e"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#e-001"]
+
+[[ability]]
+id = "php_strings.explode"
+upstream = "PHP string functions: explode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#explode-001"]
+
+[[ability]]
+id = "php_strings.html_entity_decode"
+upstream = "PHP string functions: html_entity_decode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#html_entity_decode-001"]
+
+[[ability]]
+id = "php_strings.htmlentities"
+upstream = "PHP string functions: htmlentities"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#htmlentities-001"]
+
+[[ability]]
+id = "php_strings.htmlspecialchars"
+upstream = "PHP string functions: htmlspecialchars"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#htmlspecialchars-001"]
+
+[[ability]]
+id = "php_strings.htmlspecialchars_decode"
+upstream = "PHP string functions: htmlspecialchars_decode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#htmlspecialchars_decode-001"]
+
+[[ability]]
+id = "php_strings.http_build_query"
+upstream = "PHP string functions: http_build_query"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#http_build_query-001"]
+
+[[ability]]
+id = "php_strings.implode"
+upstream = "PHP string functions: implode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#implode-001"]
+
+[[ability]]
+id = "php_strings.ltrim"
+upstream = "PHP string functions: ltrim"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#ltrim-001"]
+
+[[ability]]
+id = "php_strings.mb_str_pad"
+upstream = "PHP string functions: mb_str_pad"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#mb_str_pad-001"]
+
+[[ability]]
+id = "php_strings.mb_str_split"
+upstream = "PHP string functions: mb_str_split"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#mb_str_split-001"]
+
+[[ability]]
+id = "php_strings.mb_strimwidth"
+upstream = "PHP string functions: mb_strimwidth"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#mb_strimwidth-001"]
+
+[[ability]]
+id = "php_strings.mb_strlen"
+upstream = "PHP string functions: mb_strlen"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#mb_strlen-001"]
+
+[[ability]]
+id = "php_strings.mb_strwidth"
+upstream = "PHP string functions: mb_strwidth"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#mb_strwidth-001"]
+
+[[ability]]
+id = "php_strings.mb_substr"
+upstream = "PHP string functions: mb_substr"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#mb_substr-001"]
+
+[[ability]]
+id = "php_strings.nl2br"
+upstream = "PHP string functions: nl2br"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#nl2br-001"]
+
+[[ability]]
+id = "php_strings.quotemeta"
+upstream = "PHP string functions: quotemeta"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#quotemeta-001"]
+
+[[ability]]
+id = "php_strings.rawurldecode"
+upstream = "PHP string functions: rawurldecode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#rawurldecode-001"]
+
+[[ability]]
+id = "php_strings.rawurlencode"
+upstream = "PHP string functions: rawurlencode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#rawurlencode-001"]
+
+[[ability]]
+id = "php_strings.rtrim"
+upstream = "PHP string functions: rtrim"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#rtrim-001"]
+
+[[ability]]
+id = "php_strings.str_ireplace"
+upstream = "PHP string functions: str_ireplace"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#str_ireplace-001"]
+
+[[ability]]
+id = "php_strings.str_pad"
+upstream = "PHP string functions: str_pad"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#str_pad-001"]
+
+[[ability]]
+id = "php_strings.str_repeat"
+upstream = "PHP string functions: str_repeat"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#str_repeat-001"]
+
+[[ability]]
+id = "php_strings.str_replace"
+upstream = "PHP string functions: str_replace"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#str_replace-001"]
+
+[[ability]]
+id = "php_strings.str_word_count"
+upstream = "PHP string functions: str_word_count"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#str_word_count-001"]
+
+[[ability]]
+id = "php_strings.strip_tags"
+upstream = "PHP string functions: strip_tags"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#strip_tags-001"]
+
+[[ability]]
+id = "php_strings.stripslashes"
+upstream = "PHP string functions: stripslashes"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#stripslashes-001"]
+
+[[ability]]
+id = "php_strings.strlen"
+upstream = "PHP string functions: strlen"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#strlen-001"]
+
+[[ability]]
+id = "php_strings.strrev"
+upstream = "PHP string functions: strrev"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#strrev-001"]
+
+[[ability]]
+id = "php_strings.strtr"
+upstream = "PHP string functions: strtr"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#strtr-001"]
+
+[[ability]]
+id = "php_strings.substr"
+upstream = "PHP string functions: substr"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#substr-001"]
+
+[[ability]]
+id = "php_strings.trim"
+upstream = "PHP string functions: trim"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#trim-001"]
+
+[[ability]]
+id = "php_strings.urldecode"
+upstream = "PHP string functions: urldecode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#urldecode-001"]
+
+[[ability]]
+id = "php_strings.urlencode"
+upstream = "PHP string functions: urlencode"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#urlencode-001"]
+
+[[ability]]
+id = "php_strings.wordwrap"
+upstream = "PHP string functions: wordwrap"
+status = "covered"
+tests = ["conformance/cases/php_strings.json#wordwrap-001"]
+
+[[ability]]
+id = "php_values.array_append"
+upstream = "PHP values and arrays: array_append"
+status = "covered"
+tests = ["conformance/cases/php_values.json#array_append-0"]
+
+[[ability]]
+id = "php_values.array_filter"
+upstream = "PHP values and arrays: array_filter"
+status = "covered"
+tests = ["conformance/cases/php_values.json#array_filter-0"]
+
+[[ability]]
+id = "php_values.array_values"
+upstream = "PHP values and arrays: array_values"
+status = "covered"
+tests = ["conformance/cases/php_values.json#array_values-0"]
+
+[[ability]]
+id = "php_values.boolval"
+upstream = "PHP values and arrays: boolval"
+status = "covered"
+tests = ["conformance/cases/php_values.json#boolval-0"]
+
+[[ability]]
+id = "php_values.echo"
+upstream = "PHP values and arrays: echo"
+status = "covered"
+tests = ["conformance/cases/php_values.json#echo-0"]
+
+[[ability]]
+id = "php_values.filter_append"
+upstream = "PHP values and arrays: filter_append"
+status = "covered"
+tests = ["conformance/cases/php_values.json#filter_append-0"]
+
+[[ability]]
+id = "php_values.floatval"
+upstream = "PHP values and arrays: floatval"
+status = "covered"
+tests = ["conformance/cases/php_values.json#floatval-0"]
+
+[[ability]]
+id = "php_values.intval"
+upstream = "PHP values and arrays: intval"
+status = "covered"
+tests = ["conformance/cases/php_values.json#intval-0"]
+
+[[ability]]
+id = "php_values.loose_eq"
+upstream = "PHP values and arrays: loose_eq"
+status = "covered"
+tests = ["conformance/cases/php_values.json#loose_eq-0"]
+
+[[ability]]
+id = "php_values.loose_eq_self"
+upstream = "PHP values and arrays: loose_eq_self"
+status = "covered"
+tests = ["conformance/cases/php_values.json#loose_eq_self-0"]
+
+[[ability]]
+id = "php_values.strval"
+upstream = "PHP values and arrays: strval"
+status = "covered"
+tests = ["conformance/cases/php_values.json#strval-0"]
+
+[[ability]]
+id = "str_ascii.ascii"
+upstream = "Illuminate Str transliteration: ascii"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_ascii.json#ascii-empty"]
+
+[[ability]]
+id = "str_ascii.slug"
+upstream = "Illuminate Str transliteration: slug"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_ascii.json#slug-empty"]
+
+[[ability]]
+id = "str_case.headline"
+upstream = "Illuminate Str case and limits: headline"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#headline-empty"]
+
+[[ability]]
+id = "str_case.lcfirst"
+upstream = "Illuminate Str case and limits: lcfirst"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#lcfirst-empty"]
+
+[[ability]]
+id = "str_case.limit"
+upstream = "Illuminate Str case and limits: limit"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#limit-empty-0"]
+
+[[ability]]
+id = "str_case.limit_preserve_words"
+upstream = "Illuminate Str case and limits: limit_preserve_words"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#limit_preserve_words-ascii-0"]
+
+[[ability]]
+id = "str_case.limit_with"
+upstream = "Illuminate Str case and limits: limit_with"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#empty-ending"]
+
+[[ability]]
+id = "str_case.lower"
+upstream = "Illuminate Str case and limits: lower"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#lower-empty"]
+
+[[ability]]
+id = "str_case.title"
+upstream = "Illuminate Str case and limits: title"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#title-empty"]
+
+[[ability]]
+id = "str_case.ucfirst"
+upstream = "Illuminate Str case and limits: ucfirst"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#ucfirst-empty"]
+
+[[ability]]
+id = "str_case.ucsplit"
+upstream = "Illuminate Str case and limits: ucsplit"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#ucsplit-empty"]
+
+[[ability]]
+id = "str_case.upper"
+upstream = "Illuminate Str case and limits: upper"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#upper-empty"]
+
+[[ability]]
+id = "str_case.words"
+upstream = "Illuminate Str case and limits: words"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#words-empty-0"]
+
+[[ability]]
+id = "str_case.words_with"
+upstream = "Illuminate Str case and limits: words_with"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_case.json#words-empty-ending"]
+
+[[ability]]
+id = "str_pattern.inline_markdown"
+upstream = "Illuminate Str patterns and identifiers: inline_markdown"
+status = "diverged"
+reason = "The Comrak renderer adapts a block parser and has recorded inline output differences."
+tests = ["conformance/cases/str_pattern.json#inline_markdown-commonmark-001"]
+
+[[ability]]
+id = "str_pattern.is_match"
+upstream = "Illuminate Str patterns and identifiers: is_match"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#regex-00-02"]
+
+[[ability]]
+id = "str_pattern.markdown"
+upstream = "Illuminate Str patterns and identifiers: markdown"
+status = "diverged"
+reason = "The Comrak renderer has recorded CommonMark and GFM output differences."
+tests = ["conformance/cases/str_pattern.json#markdown-commonmark-001"]
+
+[[ability]]
+id = "str_pattern.match_all"
+upstream = "Illuminate Str patterns and identifiers: match_all"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#regex-00-01"]
+
+[[ability]]
+id = "str_pattern.match_first"
+upstream = "Illuminate Str patterns and identifiers: match_first"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#regex-00-00"]
+
+[[ability]]
+id = "str_pattern.match_first_limit"
+upstream = "Illuminate Str patterns and identifiers: match_first_limit"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#modifier-anchored"]
+
+[[ability]]
+id = "str_pattern.ordered_uuid_properties"
+upstream = "Illuminate Str patterns and identifiers: ordered_uuid_properties"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#ordered-uuid-samples"]
+
+[[ability]]
+id = "str_pattern.password_properties"
+upstream = "Illuminate Str patterns and identifiers: password_properties"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#password-default"]
+
+[[ability]]
+id = "str_pattern.random_properties"
+upstream = "Illuminate Str patterns and identifiers: random_properties"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#random-default"]
+
+[[ability]]
+id = "str_pattern.replace_matches"
+upstream = "Illuminate Str patterns and identifiers: replace_matches"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#regex-00-03"]
+
+[[ability]]
+id = "str_pattern.replace_matches_callback"
+upstream = "Illuminate Str patterns and identifiers: replace_matches_callback"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#replace-callback--9"]
+
+[[ability]]
+id = "str_pattern.replace_matches_many"
+upstream = "Illuminate Str patterns and identifiers: replace_matches_many"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#replace-many--9"]
+
+[[ability]]
+id = "str_pattern.ulid_properties"
+upstream = "Illuminate Str patterns and identifiers: ulid_properties"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#ulid_properties-epoch"]
+
+[[ability]]
+id = "str_pattern.uuid7_properties"
+upstream = "Illuminate Str patterns and identifiers: uuid7_properties"
+status = "diverged"
+reason = "The explicit sequence generator increments entropy within a millisecond; Ramsey can use random increments."
+tests = ["conformance/cases/str_pattern.json#uuid7_properties-epoch"]
+
+[[ability]]
+id = "str_pattern.uuid_properties"
+upstream = "Illuminate Str patterns and identifiers: uuid_properties"
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#uuid4-samples"]
+
+[[ability]]
+id = "str_plural.plural"
+upstream = "Illuminate pluralization and slugs: plural"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_plural.json#plural:city:one"]
+
+[[ability]]
+id = "str_plural.plural_pascal"
+upstream = "Illuminate pluralization and slugs: plural_pascal"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_plural.json#plural_pascal::two"]
+
+[[ability]]
+id = "str_plural.plural_prepend"
+upstream = "Illuminate pluralization and slugs: plural_prepend"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_plural.json#plural_prepend:city:one"]
+
+[[ability]]
+id = "str_plural.plural_studly"
+upstream = "Illuminate pluralization and slugs: plural_studly"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_plural.json#plural_studly::two"]
+
+[[ability]]
+id = "str_plural.pluralize"
+upstream = "Illuminate pluralization and slugs: pluralize"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_plural.json#pluralize:"]
+
+[[ability]]
+id = "str_plural.singular"
+upstream = "Illuminate pluralization and slugs: singular"
+status = "covered"
+core = true
+tests = ["conformance/cases/str_plural.json#singular:"]
+
+[[ability]]
+id = "str_search.after"
+upstream = "Illuminate Str search: after"
+status = "covered"
+tests = ["conformance/cases/str_search.json#after-0"]
+
+[[ability]]
+id = "str_search.after_last"
+upstream = "Illuminate Str search: after_last"
+status = "covered"
+tests = ["conformance/cases/str_search.json#after_last-12"]
+
+[[ability]]
+id = "str_search.before"
+upstream = "Illuminate Str search: before"
+status = "covered"
+tests = ["conformance/cases/str_search.json#before-24"]
+
+[[ability]]
+id = "str_search.before_last"
+upstream = "Illuminate Str search: before_last"
+status = "covered"
+tests = ["conformance/cases/str_search.json#before_last-36"]
+
+[[ability]]
+id = "str_search.between"
+upstream = "Illuminate Str search: between"
+status = "covered"
+tests = ["conformance/cases/str_search.json#between-96"]
+
+[[ability]]
+id = "str_search.between_first"
+upstream = "Illuminate Str search: between_first"
+status = "covered"
+tests = ["conformance/cases/str_search.json#between_first-107"]
+
+[[ability]]
+id = "str_search.char_at"
+upstream = "Illuminate Str search: char_at"
+status = "covered"
+tests = ["conformance/cases/str_search.json#char_at-416"]
+
+[[ability]]
+id = "str_search.chop_end"
+upstream = "Illuminate Str search: chop_end"
+status = "covered"
+tests = ["conformance/cases/str_search.json#chop_end-60"]
+
+[[ability]]
+id = "str_search.chop_start"
+upstream = "Illuminate Str search: chop_start"
+status = "covered"
+tests = ["conformance/cases/str_search.json#chop_start-48"]
+
+[[ability]]
+id = "str_search.contains"
+upstream = "Illuminate Str search: contains"
+status = "covered"
+tests = ["conformance/cases/str_search.json#contains-140"]
+
+[[ability]]
+id = "str_search.contains_all"
+upstream = "Illuminate Str search: contains_all"
+status = "covered"
+tests = ["conformance/cases/str_search.json#contains_all-356"]
+
+[[ability]]
+id = "str_search.counted"
+upstream = "Illuminate Str search: counted"
+status = "covered"
+tests = ["conformance/cases/str_search.json#counted-3244"]
+
+[[ability]]
+id = "str_search.doesnt_contain"
+upstream = "Illuminate Str search: doesnt_contain"
+status = "covered"
+tests = ["conformance/cases/str_search.json#doesnt_contain-194"]
+
+[[ability]]
+id = "str_search.doesnt_end_with"
+upstream = "Illuminate Str search: doesnt_end_with"
+status = "covered"
+tests = ["conformance/cases/str_search.json#doesnt_end_with-329"]
+
+[[ability]]
+id = "str_search.doesnt_start_with"
+upstream = "Illuminate Str search: doesnt_start_with"
+status = "covered"
+tests = ["conformance/cases/str_search.json#doesnt_start_with-302"]
+
+[[ability]]
+id = "str_search.ends_with"
+upstream = "Illuminate Str search: ends_with"
+status = "covered"
+tests = ["conformance/cases/str_search.json#ends_with-275"]
+
+[[ability]]
+id = "str_search.excerpt"
+upstream = "Illuminate Str search: excerpt"
+status = "covered"
+tests = ["conformance/cases/str_search.json#excerpt-2419"]
+
+[[ability]]
+id = "str_search.finish"
+upstream = "Illuminate Str search: finish"
+status = "covered"
+tests = ["conformance/cases/str_search.json#finish-72"]
+
+[[ability]]
+id = "str_search.is"
+upstream = "Illuminate Str search: is"
+status = "covered"
+tests = ["conformance/cases/str_search.json#is-2560"]
+
+[[ability]]
+id = "str_search.is_ascii"
+upstream = "Illuminate Str search: is_ascii"
+status = "covered"
+tests = ["conformance/cases/str_search.json#is_ascii-2610"]
+
+[[ability]]
+id = "str_search.is_json"
+upstream = "Illuminate Str search: is_json"
+status = "covered"
+tests = ["conformance/cases/str_search.json#is_json-2744"]
+
+[[ability]]
+id = "str_search.is_ulid"
+upstream = "Illuminate Str search: is_ulid"
+status = "covered"
+tests = ["conformance/cases/str_search.json#is_ulid-3223"]
+
+[[ability]]
+id = "str_search.is_url"
+upstream = "Illuminate Str search: is_url"
+status = "covered"
+tests = ["conformance/cases/str_search.json#is_url-2812"]
+
+[[ability]]
+id = "str_search.is_uuid"
+upstream = "Illuminate Str search: is_uuid"
+status = "covered"
+tests = ["conformance/cases/str_search.json#is_uuid-2890"]
+
+[[ability]]
+id = "str_search.length"
+upstream = "Illuminate Str search: length"
+status = "covered"
+tests = ["conformance/cases/str_search.json#length-410"]
+
+[[ability]]
+id = "str_search.parse_callback"
+upstream = "Illuminate Str search: parse_callback"
+status = "covered"
+tests = ["conformance/cases/str_search.json#parse_callback-3307"]
+
+[[ability]]
+id = "str_search.position"
+upstream = "Illuminate Str search: position"
+status = "covered"
+tests = ["conformance/cases/str_search.json#position-442"]
+
+[[ability]]
+id = "str_search.start"
+upstream = "Illuminate Str search: start"
+status = "covered"
+tests = ["conformance/cases/str_search.json#start-84"]
+
+[[ability]]
+id = "str_search.starts_with"
+upstream = "Illuminate Str search: starts_with"
+status = "covered"
+tests = ["conformance/cases/str_search.json#starts_with-248"]
+
+[[ability]]
+id = "str_search.substr"
+upstream = "Illuminate Str search: substr"
+status = "covered"
+tests = ["conformance/cases/str_search.json#substr-418"]
+
+[[ability]]
+id = "str_search.substr_count"
+upstream = "Illuminate Str search: substr_count"
+status = "covered"
+tests = ["conformance/cases/str_search.json#substr_count-443"]
+
+[[ability]]
+id = "str_search.substr_encoded"
+upstream = "Illuminate Str search: substr_encoded"
+status = "covered"
+tests = ["conformance/cases/str_search.json#substr_encoded-484"]
+
+[[ability]]
+id = "str_search.substr_replace"
+upstream = "Illuminate Str search: substr_replace"
+status = "covered"
+tests = ["conformance/cases/str_search.json#substr_replace-441"]
+
+[[ability]]
+id = "str_search.take"
+upstream = "Illuminate Str search: take"
+status = "covered"
+tests = ["conformance/cases/str_search.json#take-417"]
+
+[[ability]]
+id = "str_search.unwrap"
+upstream = "Illuminate Str search: unwrap"
+status = "covered"
+tests = ["conformance/cases/str_search.json#unwrap-2407"]
+
+[[ability]]
+id = "str_search.wrap"
+upstream = "Illuminate Str search: wrap"
+status = "covered"
+tests = ["conformance/cases/str_search.json#wrap-2395"]
+
+[[ability]]
+id = "str_transform.apa"
+upstream = "Illuminate Str transformations: apa"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#apa-9"]
+
+[[ability]]
+id = "str_transform.append"
+upstream = "Illuminate Str transformations: append"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#append-2270"]
+
+[[ability]]
+id = "str_transform.camel"
+upstream = "Illuminate Str transformations: camel"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#camel-1"]
+
+[[ability]]
+id = "str_transform.convert_case"
+upstream = "Illuminate Str transformations: convert_case"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#convert_case-15"]
+
+[[ability]]
+id = "str_transform.deduplicate"
+upstream = "Illuminate Str transformations: deduplicate"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#deduplicate-835"]
+
+[[ability]]
+id = "str_transform.flush_cache"
+upstream = "Illuminate Str transformations: flush_cache"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#flush_cache-2269"]
+
+[[ability]]
+id = "str_transform.from_base64"
+upstream = "Illuminate Str transformations: from_base64"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#from_base64-1979"]
+
+[[ability]]
+id = "str_transform.initials"
+upstream = "Illuminate Str transformations: initials"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#initials-10"]
+
+[[ability]]
+id = "str_transform.kebab"
+upstream = "Illuminate Str transformations: kebab"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#kebab-2"]
+
+[[ability]]
+id = "str_transform.ltrim"
+upstream = "Illuminate Str transformations: ltrim"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#ltrim-627"]
+
+[[ability]]
+id = "str_transform.mask"
+upstream = "Illuminate Str transformations: mask"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#mask-846"]
+
+[[ability]]
+id = "str_transform.numbers"
+upstream = "Illuminate Str transformations: numbers"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#numbers-6"]
+
+[[ability]]
+id = "str_transform.pad_both"
+upstream = "Illuminate Str transformations: pad_both"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#pad_both-1138"]
+
+[[ability]]
+id = "str_transform.pad_left"
+upstream = "Illuminate Str transformations: pad_left"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#pad_left-1147"]
+
+[[ability]]
+id = "str_transform.pad_right"
+upstream = "Illuminate Str transformations: pad_right"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#pad_right-1156"]
+
+[[ability]]
+id = "str_transform.pascal"
+upstream = "Illuminate Str transformations: pascal"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#pascal-5"]
+
+[[ability]]
+id = "str_transform.prepend"
+upstream = "Illuminate Str transformations: prepend"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#prepend-2274"]
+
+[[ability]]
+id = "str_transform.remove"
+upstream = "Illuminate Str transformations: remove"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#remove-1222"]
+
+[[ability]]
+id = "str_transform.repeat"
+upstream = "Illuminate Str transformations: repeat"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#repeat-1165"]
+
+[[ability]]
+id = "str_transform.replace"
+upstream = "Illuminate Str transformations: replace"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#replace-1221"]
+
+[[ability]]
+id = "str_transform.replace_array"
+upstream = "Illuminate Str transformations: replace_array"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#replace_array-1293"]
+
+[[ability]]
+id = "str_transform.replace_end"
+upstream = "Illuminate Str transformations: replace_end"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#replace_end-1212"]
+
+[[ability]]
+id = "str_transform.replace_first"
+upstream = "Illuminate Str transformations: replace_first"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#replace_first-1185"]
+
+[[ability]]
+id = "str_transform.replace_last"
+upstream = "Illuminate Str transformations: replace_last"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#replace_last-1194"]
+
+[[ability]]
+id = "str_transform.replace_start"
+upstream = "Illuminate Str transformations: replace_start"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#replace_start-1203"]
+
+[[ability]]
+id = "str_transform.reverse"
+upstream = "Illuminate Str transformations: reverse"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#reverse-7"]
+
+[[ability]]
+id = "str_transform.rtrim"
+upstream = "Illuminate Str transformations: rtrim"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#rtrim-731"]
+
+[[ability]]
+id = "str_transform.snake"
+upstream = "Illuminate Str transformations: snake"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#snake-3"]
+
+[[ability]]
+id = "str_transform.squish"
+upstream = "Illuminate Str transformations: squish"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#squish-8"]
+
+[[ability]]
+id = "str_transform.studly"
+upstream = "Illuminate Str transformations: studly"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#studly-4"]
+
+[[ability]]
+id = "str_transform.swap"
+upstream = "Illuminate Str transformations: swap"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#swap-1300"]
+
+[[ability]]
+id = "str_transform.to_base64"
+upstream = "Illuminate Str transformations: to_base64"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#to_base64-1970"]
+
+[[ability]]
+id = "str_transform.transliterate"
+upstream = "Illuminate Str transformations: transliterate"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#transliterate-1861"]
+
+[[ability]]
+id = "str_transform.transliterate_strict"
+upstream = "Illuminate Str transformations: transliterate_strict"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#transliterate_strict-1961"]
+
+[[ability]]
+id = "str_transform.trim"
+upstream = "Illuminate Str transformations: trim"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#trim-523"]
+
+[[ability]]
+id = "str_transform.ucwords"
+upstream = "Illuminate Str transformations: ucwords"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#ucwords-11"]
+
+[[ability]]
+id = "str_transform.word_count"
+upstream = "Illuminate Str transformations: word_count"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#word_count-1305"]
+
+[[ability]]
+id = "str_transform.word_wrap"
+upstream = "Illuminate Str transformations: word_wrap"
+status = "covered"
+tests = ["conformance/cases/str_transform.json#word_wrap-1458"]
+
+[[ability]]
+id = "value.numeric"
+upstream = "PHP numeric coercion: numeric"
+status = "covered"
+tests = ["conformance/cases/value.json#int"]
+
+[[ability]]
+id = "str.fluent"
+upstream = "Illuminate Str::of() fluent Stringable builders"
+status = "planned"
+
+[[ability]]
+id = "str.macros"
+upstream = "Illuminate Str::macro() and runtime macro registration"
+status = "planned"
+
+[[ability]]
+id = "carbon.custom_translator"
+upstream = "Carbon::setTranslator() and custom translation catalogues"
+status = "planned"

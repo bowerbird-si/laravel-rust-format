@@ -51,7 +51,9 @@ pub fn strip_tags(value: &str, allowed_tags: &(impl AsPhpValue + ?Sized)) -> Str
             }
             0 => cursor += 1,
             _ => {
-                let character = value[cursor..].chars().next().expect("text at cursor");
+                let Some(character) = value[cursor..].chars().next() else {
+                    break;
+                };
                 output.push(character);
                 cursor += character.len_utf8();
             }
@@ -175,7 +177,7 @@ fn scan_markup(bytes: &[u8], start: usize, capture: bool, depth: &mut usize) -> 
             b'>' if quote == Quote::None && mode != Markup::Instruction => {
                 let tag = if mode == Markup::Tag && capture {
                     candidate.push(b'>');
-                    Some(String::from_utf8(candidate).expect("tag scanner only skips ASCII bytes"))
+                    String::from_utf8(candidate).ok()
                 } else {
                     None
                 };

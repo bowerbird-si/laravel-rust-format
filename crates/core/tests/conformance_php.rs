@@ -1,5 +1,7 @@
 //! PHP core formatting and ASCII case conversion against the PHP fixtures.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 mod common;
 
 use common::{V, run_group, unknown};

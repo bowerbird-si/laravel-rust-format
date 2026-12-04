@@ -135,8 +135,7 @@ fn add_date_days(date: Date, days: i64) -> Result<Date> {
 }
 
 fn date_distance(a: Date, b: Date) -> i64 {
-    // All Jiff civil dates are inside the range of a Span measured in days.
-    i64::from(a.until(b).expect("dates fit a day span").get_days())
+    b.duration_since(a).as_secs() / 86_400
 }
 
 fn on_date(date: Date, time: Time) -> DateTime {

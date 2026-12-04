@@ -1,6 +1,8 @@
 [package]
 name = "laravel-rust-format"
-description = "Laravel's Str, Number and Carbon formatting for Laravel for Rust, matching PHP output exactly: number_format, Str::limit, Str::slug, Str::plural, diffForHumans, as Rust functions and MiniJinja filters."
+description = "Laravel's Str, Number and Carbon formatting for Laravel for Rust, matching PHP output exactly: number_format, Str::limit, Str::slug, Str::plural, diffForHumans, as Rust functions and MiniJinja filters. Community package, not affiliated with Laravel."
+homepage = "https://oss.bowerbird.si/format/"
+documentation = "https://docs.rs/laravel-rust-format"
 keywords = ["laravel", "carbon", "number-format", "slug", "minijinja"]
 categories = ["text-processing", "date-and-time", "value-formatting", "template-engine", "web-programming"]
 readme = "README.md"

@@ -117,7 +117,9 @@ fn push_url_encoded(output: &mut String, value: &str, encoding: QueryEncoding) {
             b'-' | b'_' | b'.' | b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' => output.push(char::from(byte)),
             b'~' if encoding == QueryEncoding::Rfc3986 => output.push('~'),
             b' ' if encoding == QueryEncoding::Rfc1738 => output.push('+'),
-            _ => write!(output, "%{byte:02X}").expect("writing to a String is infallible"),
+            _ => {
+                let _ = write!(output, "%{byte:02X}");
+            }
         }
     }
 }
@@ -234,7 +236,9 @@ struct Query<'a> {
 impl Query<'_> {
     fn push_key(&self, path: &mut String, key: PhpKeyRef<'_>) {
         match key {
-            PhpKeyRef::Int(key) => write!(path, "{key}").expect("write to string"),
+            PhpKeyRef::Int(key) => {
+                let _ = write!(path, "{key}");
+            }
             PhpKeyRef::String(key) => push_url_encoded(path, key, self.encoding),
         }
     }
@@ -308,7 +312,14 @@ pub fn base64_encode(value: &(impl AsRef<[u8]> + ?Sized)) -> String {
 /// assert_eq!(base64_decode("Z!g="), b"f");
 /// ```
 pub fn base64_decode(value: &str) -> Vec<u8> {
-    decode_base64(value, false).expect("permissive base64 always decodes")
+    base64_decode_bytes(value.as_bytes())
+}
+
+pub(crate) fn base64_decode_bytes(value: &[u8]) -> Vec<u8> {
+    // All rejection branches in decode_base64 require strict mode.
+    #[expect(clippy::expect_used)]
+    let decoded = decode_base64(value, false).expect("permissive base64 always decodes");
+    decoded
 }
 
 /// PHP's `base64_decode($string, $strict)`. Returns `None` where PHP returns false.
@@ -319,16 +330,16 @@ pub fn base64_decode(value: &str) -> Vec<u8> {
 /// assert_eq!(base64_decode_with("Zg=", true), None);
 /// ```
 pub fn base64_decode_with(value: &str, strict: bool) -> Option<Vec<u8>> {
-    decode_base64(value, strict)
+    decode_base64(value.as_bytes(), strict)
 }
 
-fn decode_base64(value: &str, strict: bool) -> Option<Vec<u8>> {
+fn decode_base64(value: &[u8], strict: bool) -> Option<Vec<u8>> {
     let mut output = Vec::with_capacity(value.len() / 4 * 3);
     let mut partial = 0u8;
     let mut bits = 0;
     let mut padding = 0;
     let mut digits = 0;
-    for byte in value.bytes() {
+    for &byte in value {
         let digit = match byte {
             b'A'..=b'Z' => byte - b'A',
             b'a'..=b'z' => byte - b'a' + 26,
@@ -371,7 +382,7 @@ pub fn bin2hex(value: &(impl AsRef<[u8]> + ?Sized)) -> String {
     let bytes = value.as_ref();
     let mut output = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
-        write!(output, "{byte:02x}").expect("writing to a String is infallible");
+        let _ = write!(output, "{byte:02x}");
     }
     output
 }

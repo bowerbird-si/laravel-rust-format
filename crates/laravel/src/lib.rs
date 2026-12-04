@@ -184,7 +184,7 @@
 //! HTML attributes. All three take `flags` and `depth` (default 512). Named JSON options
 //! such as `pretty_print` and `numeric_check` override the corresponding mask bits.
 
-#![warn(missing_docs)]
+#![deny(missing_docs)]
 
 pub use laravel_rust_format_core as core;
 pub use laravel_rust_format_core::{Error, ErrorKind, PhpNumber, Result, carbon, js, number, php, prelude, str};

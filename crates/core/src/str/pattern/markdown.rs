@@ -176,7 +176,10 @@ fn inline_marker(input: &str) -> String {
             digits.parse().ok()
         })
         .collect();
-    let index = (0..).find(|index| !used.contains(index)).expect("finite input");
+    let mut index = 0;
+    while used.contains(&index) {
+        index += 1;
+    }
     format!("\u{e000}{index}\u{e001} ")
 }
 
@@ -251,7 +254,8 @@ fn render(
     inline_marker: Option<&str>,
 ) -> String {
     let mut output = String::new();
-    format_document_with_formatter(
+    // The formatter writes to String and the node handlers only return write errors.
+    let _ = format_document_with_formatter(
         node,
         options,
         &mut output,
@@ -261,8 +265,7 @@ fn render(
             php: settings,
             inline_marker,
         },
-    )
-    .expect("writing to a String");
+    );
     output
 }
 
@@ -279,7 +282,9 @@ fn format_node(
         }
         NodeValue::Code(ref code) if context.user.inline_marker.is_some() => {
             if entering {
-                let marker = context.user.inline_marker.expect("inline renderer");
+                let Some(marker) = context.user.inline_marker else {
+                    return format_node_default(context, node, entering);
+                };
                 context.write_str("<code>")?;
                 if let Some(text) = code.literal.strip_suffix(marker.trim_end()) {
                     // The marker occupied the last line of the code span. Comrak
@@ -363,19 +368,24 @@ fn format_node(
 }
 
 fn render_html(context: &mut Context<'_, '_, RenderSettings<'_>>, raw: &str) -> fmt::Result {
-    static TAGFILTER: LazyLock<pcre2::bytes::Regex> = LazyLock::new(|| {
+    static TAGFILTER: LazyLock<Option<pcre2::bytes::Regex>> = LazyLock::new(|| {
         RegexBuilder::new()
             .caseless(true)
             .build(r"</?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?=[\s/>]|$)")
-            .expect("static GFM tag filter")
+            .ok()
     });
     match context.user.php.html_input {
         HtmlInput::Strip => Ok(()),
         HtmlInput::Escape => context.escape(raw),
         HtmlInput::Allow => {
+            let Some(filter) = TAGFILTER.as_ref() else {
+                return context.escape(raw);
+            };
             let mut end = 0;
-            for hit in TAGFILTER.find_iter(raw.as_bytes()) {
-                let hit = hit.expect("fixed, linear GFM tag pattern");
+            for hit in filter.find_iter(raw.as_bytes()) {
+                let Ok(hit) = hit else {
+                    return context.escape(&raw[end..]);
+                };
                 context.write_str(&raw[end..hit.start()])?;
                 context.write_str("&lt;")?;
                 end = hit.start() + 1;

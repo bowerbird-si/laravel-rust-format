@@ -12,21 +12,29 @@ pub(super) enum Spellout {
 
 impl Tables {
     pub(super) fn spell(&self, number: PhpNumber, kind: Spellout, locale: &str) -> String {
+        self.spell_with_rules(number, kind, locale)
+            .unwrap_or_else(|_| super::super::format(number))
+    }
+
+    pub(super) fn spell_with_rules(&self, number: PhpNumber, kind: Spellout, locale: &str) -> crate::Result<String> {
         if number == PhpNumber::Int(i64::MIN) {
-            return super::super::format(number);
+            return Ok(super::super::format(number));
         }
         let rules = if locale == "en_IN" {
             self.indian_rules.get_or_init(|| RuleBook::read(self.english_india))
         } else {
             self.rules.get_or_init(|| RuleBook::read(self.english))
         };
+        let rules = rules
+            .as_ref()
+            .ok_or_else(|| crate::Error::unsupported("invalid ICU spellout data"))?;
         let rule_set = match kind {
             Spellout::Cardinal => "%spellout-numbering",
             Spellout::Ordinal => "%spellout-ordinal",
         };
         let mut output = String::new();
         rules.render(number, rule_set, &mut output);
-        output
+        Ok(output)
     }
 }
 
@@ -51,7 +59,7 @@ struct Rule {
 }
 
 impl RuleBook {
-    fn read(data: &'static str) -> Self {
+    fn read(data: &'static str) -> Option<Self> {
         let mut book = Self::default();
         let mut current = "";
         for line in rows(data).filter(|line| !line.is_empty()) {
@@ -60,9 +68,15 @@ impl RuleBook {
                 continue;
             }
 
-            let (selector, text) = line.split_once(": ").expect("ICU English RBNF rule");
-            let text = text.strip_suffix(';').expect("ICU English RBNF terminator");
+            let (selector, text) = line.split_once(": ")?;
+            let text = text.strip_suffix(';')?;
             let text = text.strip_prefix('\'').unwrap_or(text);
+            if ['<', '>', '=', '$']
+                .into_iter()
+                .any(|operator| !text.matches(operator).count().is_multiple_of(2))
+            {
+                return None;
+            }
             let rules = book.sets.entry(current).or_default();
             match selector {
                 "-x" => rules.negative = Some(text),
@@ -71,14 +85,14 @@ impl RuleBook {
                 "NaN" => rules.nan = Some(text),
                 selector => {
                     let (base, radix) = selector.split_once('/').unwrap_or((selector, "10"));
-                    let base = base.parse::<u64>().expect("ICU English RBNF base");
-                    let radix = radix.parse::<u64>().expect("ICU English RBNF radix");
+                    let base = base.parse::<u64>().ok()?;
+                    let radix = radix.parse::<u64>().ok().filter(|&radix| radix >= 2)?;
                     let divisor = if base == 0 { 1 } else { radix.pow(base.ilog(radix)) };
                     rules.numeric.push(Rule { base, divisor, text });
                 }
             }
         }
-        book
+        Some(book)
     }
 
     fn render(&self, n: PhpNumber, name: &str, output: &mut String) {
@@ -126,7 +140,10 @@ impl RuleBook {
             output.push_str(&text[..start]);
             text = &text[start..];
             let operator = text.as_bytes()[0] as char;
-            let end = 1 + text[1..].find(operator).expect("ICU English RBNF substitution");
+            let Some(end) = text[1..].find(operator).map(|offset| offset + 1) else {
+                output.push_str(text);
+                return;
+            };
             let target = &text[1..end];
             text = &text[end + 1..];
 

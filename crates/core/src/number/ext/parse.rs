@@ -14,20 +14,16 @@ pub(super) struct Syntax {
 }
 
 impl Syntax {
-    fn from_table(input: &str) -> Self {
-        let mut rows = rows(input).map(|row| {
-            row.split('\t')
-                .map(|s| s.parse().expect("ICU parser code point"))
-                .collect()
-        });
-        Self {
-            digits: rows.next().unwrap(),
-            ignored: rows.next().unwrap(),
-            decimal: rows.next().unwrap(),
-            grouping: rows.next().unwrap(),
-            minus: rows.next().unwrap(),
-            plus: rows.next().unwrap(),
-        }
+    fn from_table(input: &str) -> Option<Self> {
+        let mut rows = rows(input).map(|row| row.split('\t').map(str::parse).collect::<Result<_, _>>().ok());
+        Some(Self {
+            digits: rows.next()??,
+            ignored: rows.next()??,
+            decimal: rows.next()??,
+            grouping: rows.next()??,
+            minus: rows.next()??,
+            plus: rows.next()??,
+        })
     }
 
     fn digit(&self, c: char) -> Option<char> {
@@ -225,7 +221,7 @@ impl Parsed {
 
 impl Tables {
     pub(super) fn parse_number(&self, input: &str, bits: Option<u32>) -> Option<PhpNumber> {
-        let syntax = self.syntax.get_or_init(|| Syntax::from_table(self.parse));
+        let syntax = self.syntax.get_or_init(|| Syntax::from_table(self.parse)).as_ref()?;
         let value = syntax.read(input)?;
         match bits {
             Some(bits) => value.as_int(bits).map(PhpNumber::Int),

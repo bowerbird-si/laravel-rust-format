@@ -231,7 +231,7 @@ pub fn convert_case_with(value: &str, mode: CaseMode) -> String {
 /// assert_eq!(ucwords("ß élan\u{a0}suite"), "SS Élan\u{a0}suite");
 /// ```
 pub fn ucwords(value: &str) -> String {
-    ucwords_with(value, " \t\r\n\x0c\x0b").expect("nonempty default separators")
+    capitalize_words(value, " \t\r\n\x0c\x0b")
 }
 
 /// Capitalizes words as in Laravel's `Str::ucwords($string, $separators)`.
@@ -243,9 +243,10 @@ pub fn ucwords(value: &str) -> String {
 /// assert_eq!(ucwords_with("α", ""), None);
 /// ```
 pub fn ucwords_with(value: &str, separators: &str) -> Option<String> {
-    if separators.is_empty() {
-        return None;
-    }
+    (!separators.is_empty()).then(|| capitalize_words(value, separators))
+}
+
+fn capitalize_words(value: &str, separators: &str) -> String {
     let mut boundary = true;
     let mut output = String::with_capacity(value.len());
     for (offset, character) in value.char_indices() {
@@ -257,7 +258,7 @@ pub fn ucwords_with(value: &str, separators: &str) -> Option<String> {
             boundary = separators.contains(character);
         }
     }
-    Some(output)
+    output
 }
 
 /// Returns each whitespace-delimited word's first scalar as in Laravel's `Str::initials($value)`.

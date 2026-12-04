@@ -1,6 +1,8 @@
 [package]
 name = "laravel-rust-format-core"
-description = "PHP Laravel's Str, Number and Carbon formatting in Rust, matching PHP output exactly: number_format, Str::limit, Str::slug, Str::plural, diffForHumans. No framework dependency."
+description = "PHP Laravel's Str, Number and Carbon formatting in Rust, matching PHP output exactly: number_format, Str::limit, Str::slug, Str::plural, diffForHumans. No framework dependency. Community package, not affiliated with Laravel."
+homepage = "https://oss.bowerbird.si/format/"
+documentation = "https://docs.rs/laravel-rust-format-core"
 keywords = ["laravel", "carbon", "number-format", "slug", "pluralize"]
 categories = ["text-processing", "date-and-time", "value-formatting", "internationalization"]
 readme = "README.md"

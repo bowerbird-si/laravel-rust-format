@@ -99,7 +99,7 @@ impl<T: AsPhpValue> Format<'_, T> {
     fn number(&mut self, digits: usize) -> Option<i32> {
         let (prefix, rest) = self.rest.split_at(digits);
         self.rest = rest;
-        std::str::from_utf8(prefix).expect("ASCII digits").parse().ok()
+        std::str::from_utf8(prefix).ok()?.parse().ok()
     }
 
     fn position(&mut self) -> Result<Option<usize>> {
@@ -306,9 +306,11 @@ impl Style {
             b'f' | b'F' => (format!("{magnitude:.places$}"), value < 0.0),
             b'e' | b'E' => {
                 let scientific = format!("{magnitude:.places$e}");
-                let (mantissa, exponent) = scientific.split_once('e').expect("scientific format");
-                let exponent: i32 = exponent.parse().expect("scientific exponent");
-                (format!("{mantissa}{marker}{exponent:+}"), value < 0.0)
+                let (mantissa, exponent) = scientific
+                    .split_once('e')
+                    .ok_or_else(|| Error::unsupported("cannot format the number in scientific notation"))?;
+                let sign = if exponent.starts_with('-') { "" } else { "+" };
+                (format!("{mantissa}{marker}{sign}{exponent}"), value < 0.0)
             }
             _ => (
                 general(magnitude, (precision != Some(-1)).then_some(places.max(1)), marker),

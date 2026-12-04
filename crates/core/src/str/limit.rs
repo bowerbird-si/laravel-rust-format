@@ -203,7 +203,9 @@ fn strip_tags_and_collapse_lines(value: &str) -> String {
                 cursor += 1;
             }
             _ => {
-                let character = value[cursor..].chars().next().expect("text at cursor");
+                let Some(character) = value[cursor..].chars().next() else {
+                    break;
+                };
                 output.push(character);
                 in_line_break = false;
                 cursor += character.len_utf8();

@@ -108,6 +108,8 @@ impl Locale {
         self.0
     }
 
+    // The private constructor stores either the installed lookup result or English.
+    #[expect(clippy::expect_used)]
     fn data(self) -> &'static LocaleData {
         lookup(self.0).expect("Locale stores an installed code").1
     }
@@ -277,10 +279,10 @@ impl ContextRule {
             Self::Always => true,
             Self::Georgian => {
                 let matches = |text: &str| {
-                    let Some(first) = text.chars().next() else {
+                    let (Some(first), Some((end, last))) = (text.chars().next(), text.char_indices().next_back())
+                    else {
                         return false;
                     };
-                    let (end, last) = text.char_indices().next_back().expect("nonempty context");
                     first != 'd' && !text[first.len_utf8()..].contains('\n')
                         || last != 'd' && !text[..end].contains('\n')
                 };
@@ -818,11 +820,7 @@ pub fn calendar_in(locale: Locale, date: impl CarbonInput, reference: impl Carbo
 }
 
 fn calendar_index(date: &ZonedDateTime, reference: &ZonedDateTime) -> usize {
-    let days = date
-        .date()
-        .since(reference.date())
-        .expect("dates within Jiff's range")
-        .get_days();
+    let days = date.date().duration_since(reference.date()).as_secs() / 86_400;
     if days == 0 {
         return 0;
     }
@@ -844,7 +842,7 @@ fn calendar_index(date: &ZonedDateTime, reference: &ZonedDateTime) -> usize {
         Some(end.cmp(&anniversary))
     });
     let elapsed = elapsed.unwrap_or(std::cmp::Ordering::Equal);
-    let whole_days = days.abs() - i32::from(elapsed.is_lt());
+    let whole_days = days.abs() - i64::from(elapsed.is_lt());
 
     if whole_days >= 7 {
         5

@@ -113,7 +113,9 @@ impl Locale {
         let time = match join {
             Join::Custom(join) => join(&labels),
             _ => {
-                let (last, rest) = labels.split_last().expect("at least one label");
+                let Some((last, rest)) = labels.split_last() else {
+                    return Ok(String::new());
+                };
                 if rest.is_empty() {
                     last.clone()
                 } else {

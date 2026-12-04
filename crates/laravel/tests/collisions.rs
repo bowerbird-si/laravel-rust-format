@@ -1,3 +1,6 @@
+//! MiniJinja registration and adapter name collisions.
+
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 #![cfg(feature = "minijinja")]
 
 use laravel::view::minijinja::{Environment, context, tests};
