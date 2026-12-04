@@ -36,7 +36,7 @@ Set `FORMATTING_CURRENCY` for template currency defaults and `FORMATTING_TIMEZON
 
 `FORMATTING_MAX_OUTPUT_BYTES` and `FORMATTING_MAX_COLLECTION_ITEMS` set per-call template budgets. In a standalone MiniJinja environment, pass `FormattingConfig::default()` or `FormattingConfig::new("EUR", "Europe/Brussels")` to `register_filters`.
 
-Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `>=0.1.6, <0.2`. For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).
+Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `0.2` (`>=0.2.0, <0.3`). For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).
 
 See the [filter reference](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/templates.md), [integration guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/laravel-integration.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits-and-licence).
 

@@ -3,7 +3,7 @@
 use laravel::view::minijinja::{Environment, context, tests};
 use laravel_rust_format::{FormattingConfig, register_filters};
 
-// laravel-rust-http 0.1.6, src/view/jinja.rs: filters, functions, and globals.
+// laravel-rust-http 0.2.0, src/view/jinja.rs: filters, functions, and globals.
 const FRAMEWORK_NAMES: &str = "
     date for_humans compact_for_humans escape e js
     vite vite_react_refresh csp_nonce head url route attributes vendor_asset csrf_token csrf_field
