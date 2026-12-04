@@ -1,6 +1,6 @@
-use crate::{Error, Result};
+use crate::{Error, ErrorKind, Result, php::Limits};
 use pcre2::bytes::{CaptureLocations, Regex, RegexBuilder};
-use std::borrow::Cow;
+use std::{borrow::Cow, sync::OnceLock};
 
 /// One delimited PHP PCRE pattern or an ordered list, as accepted by `Str::isMatch`
 /// and `Str::replaceMatches`.
@@ -55,22 +55,7 @@ impl<'a> Patterns<'a> {
 /// assert_eq!(match_first("/orange/", "apple").unwrap(), "");
 /// ```
 pub fn match_first<'s>(pattern: &str, subject: &'s str) -> Result<&'s str> {
-    let pattern = Pattern::parse(pattern)?;
-    let regex = pattern.compile(false)?;
-    let mut locations = regex.capture_locations();
-    let Some(found) = regex
-        .captures_read(&mut locations, subject.as_bytes())
-        .map_err(pcre_error)?
-    else {
-        return Ok("");
-    };
-    if let Some((start, end)) = locations.get(1) {
-        return capture_text(subject.as_bytes(), start, end);
-    }
-    if (2..locations.len()).any(|index| locations.get(index).is_some()) {
-        return Ok("");
-    }
-    capture_text(subject.as_bytes(), found.start(), found.end())
+    Pattern::new(pattern)?.match_first(subject)
 }
 
 /// PHP's `Str::isMatch($pattern, $value)`. Tests patterns in order, and stops on a
@@ -82,9 +67,9 @@ pub fn match_first<'s>(pattern: &str, subject: &'s str) -> Result<&'s str> {
 /// assert!(!is_match(&[], "anything").unwrap());
 /// ```
 pub fn is_match<'a>(patterns: impl Into<Patterns<'a>>, value: &str) -> Result<bool> {
-    for pattern in patterns.into().as_slice() {
-        let regex = Pattern::parse(pattern)?.compile(false)?;
-        if regex.is_match(value.as_bytes()).map_err(pcre_error)? {
+    let patterns = patterns.into();
+    for pattern in checked_patterns(&patterns)? {
+        if Pattern::new(pattern)?.is_match(value)? {
             return Ok(true);
         }
     }
@@ -99,13 +84,7 @@ pub fn is_match<'a>(patterns: impl Into<Patterns<'a>>, value: &str) -> Result<bo
 /// assert_eq!(match_all(r"/(\d+)|x/", "3 x 12").unwrap(), ["3", "", "12"]);
 /// ```
 pub fn match_all<'s>(pattern: &str, subject: &'s str) -> Result<Vec<&'s str>> {
-    let pattern = Pattern::parse(pattern)?;
-    let mut output = Vec::new();
-    pattern.walk(subject.as_bytes(), |captures| {
-        output.push(captures.get(usize::from(captures.locations.len() > 1))?.unwrap_or(""));
-        Ok(true)
-    })?;
-    Ok(output)
+    Pattern::new(pattern)?.match_all(subject)
 }
 
 /// PHP's `Str::replaceMatches($pattern, $replace, $subject)` with the default unlimited
@@ -133,9 +112,25 @@ pub fn replace_matches_with_limit<'a>(
     subject: &str,
     limit: i64,
 ) -> Result<String> {
-    replace_sequence(patterns.into(), subject, limit, |_, captures, output| {
-        expand_replacement(replacement, captures, output);
-        Ok(())
+    replace_matches_with_limits(patterns, replacement, subject, limit, RegexLimits::default())
+}
+
+/// Laravel's Str::replaceMatches with an explicit replacement count and resource policy.
+///
+/// ~~~
+/// use laravel_rust_format_core::str::{RegexLimits, replace_matches_with_limits};
+/// let limits = RegexLimits { max_matches: 1, ..RegexLimits::default() };
+/// assert!(replace_matches_with_limits(&["/x/", "/y/"], "y", "x", -1, limits).is_err());
+/// ~~~
+pub fn replace_matches_with_limits<'a>(
+    patterns: impl Into<Patterns<'a>>,
+    replacement: &str,
+    subject: &str,
+    limit: i64,
+    limits: RegexLimits,
+) -> Result<String> {
+    replace_sequence(patterns.into(), subject, limit, limits, |_, captures, output| {
+        expand_replacement(replacement, captures, output)
     })
 }
 
@@ -147,9 +142,24 @@ pub fn replace_matches_with_limit<'a>(
 /// assert_eq!(replace_matches_many(&["/x/", "/y/"], &["z"], "x-y", -1).unwrap(), "z-");
 /// ```
 pub fn replace_matches_many(patterns: &[&str], replacements: &[&str], subject: &str, limit: i64) -> Result<String> {
-    replace_sequence(patterns.into(), subject, limit, |index, captures, output| {
-        expand_replacement(replacements.get(index).copied().unwrap_or(""), captures, output);
-        Ok(())
+    replace_matches_many_with_limits(patterns, replacements, subject, limit, RegexLimits::default())
+}
+
+/// Laravel's Str::replaceMatches with replacement arrays and an explicit resource policy.
+///
+/// ~~~
+/// use laravel_rust_format_core::str::{RegexLimits, replace_matches_many_with_limits};
+/// assert_eq!(replace_matches_many_with_limits(&["/x/"], &["z"], "x", -1, RegexLimits::default()).unwrap(), "z");
+/// ~~~
+pub fn replace_matches_many_with_limits(
+    patterns: &[&str],
+    replacements: &[&str],
+    subject: &str,
+    limit: i64,
+    limits: RegexLimits,
+) -> Result<String> {
+    replace_sequence(patterns.into(), subject, limit, limits, |index, captures, output| {
+        expand_replacement(replacements.get(index).copied().unwrap_or(""), captures, output)
     })
 }
 
@@ -169,10 +179,13 @@ pub fn replace_matches_with<'a>(
     limit: i64,
     mut replacement: impl FnMut(&MatchCaptures<'_, '_>) -> Result<String>,
 ) -> Result<String> {
-    replace_sequence(patterns.into(), subject, limit, |_, captures, output| {
-        output.extend_from_slice(replacement(captures)?.as_bytes());
-        Ok(())
-    })
+    replace_sequence(
+        patterns.into(),
+        subject,
+        limit,
+        RegexLimits::default(),
+        |_, captures, output| output.append(replacement(captures)?.as_bytes()),
+    )
 }
 
 /// A borrowed capture set for PHP's `Str::replaceMatches` callback.
@@ -249,61 +262,77 @@ fn capture_text(subject: &[u8], start: usize, end: usize) -> Result<&str> {
     std::str::from_utf8(capture).map_err(|_| Error::unsupported("PCRE capture is not valid UTF-8"))
 }
 
+fn checked_patterns<'a, 'p>(patterns: &'a Patterns<'p>) -> Result<&'a [&'p str]> {
+    let patterns = patterns.as_slice();
+    check_limit(patterns.len(), 128, "PCRE pattern count")?;
+    Ok(patterns)
+}
+
 fn replace_sequence(
     patterns: Patterns<'_>,
     subject: &str,
     limit: i64,
-    mut replacement: impl FnMut(usize, &MatchCaptures<'_, '_>, &mut Vec<u8>) -> Result<()>,
+    limits: RegexLimits,
+    mut replacement: impl FnMut(usize, &MatchCaptures<'_, '_>, &mut Replacement) -> Result<()>,
 ) -> Result<String> {
+    check_limit(subject.len(), limits.max_subject_bytes, "PCRE subject bytes")?;
     let mut current = Cow::Borrowed(subject.as_bytes());
-    for (index, pattern) in patterns.as_slice().iter().enumerate() {
-        let pattern = Pattern::parse(pattern)?;
-        if limit == 0 {
-            pattern.compile(false)?;
-            continue;
+    let mut matches = limits.max_matches;
+    for (index, pattern) in checked_patterns(&patterns)?.iter().enumerate() {
+        let pattern = Pattern::with_limits(pattern, limits)?;
+        if limit != 0 {
+            current = Cow::Owned(
+                pattern.replace_bytes(&current, limit, &mut matches, |captures, output| {
+                    replacement(index, captures, output)
+                })?,
+            );
         }
-        let mut output = Vec::new();
-        let mut copied = 0;
-        let mut remaining = limit;
-        pattern.walk(&current, |captures| {
-            let (start, end) = captures.locations.get(0).expect("matched");
-            let preceding = current
-                .get(copied..start)
-                .ok_or_else(|| Error::unsupported("PCRE returned an overlapping replacement range"))?;
-            output.extend_from_slice(preceding);
-            replacement(index, captures, &mut output)?;
-            copied = end;
-            if remaining > 0 {
-                remaining -= 1;
-            }
-            Ok(remaining != 0)
-        })?;
-        output.extend_from_slice(&current[copied..]);
-        current = Cow::Owned(output);
     }
-    String::from_utf8(current.into_owned()).map_err(|_| Error::unsupported("PCRE replacement is not valid UTF-8"))
+    limits.output.check_output(current.len())?;
+    replacement_text(current.into_owned())
 }
 
-fn expand_replacement(replacement: &str, captures: &MatchCaptures<'_, '_>, output: &mut Vec<u8>) {
+fn replacement_text(value: Vec<u8>) -> Result<String> {
+    String::from_utf8(value).map_err(|_| Error::unsupported("PCRE replacement is not valid UTF-8"))
+}
+
+struct Replacement {
+    output: Vec<u8>,
+    limits: Limits,
+}
+
+impl Replacement {
+    fn append(&mut self, value: &[u8]) -> Result<()> {
+        self.limits.check_growth(self.output.len(), value.len())?;
+        self.output.extend_from_slice(value);
+        Ok(())
+    }
+}
+
+fn expand_replacement(replacement: &str, captures: &MatchCaptures<'_, '_>, output: &mut Replacement) -> Result<()> {
     let mut rest = replacement;
     while let Some(index) = rest.find(['$', '\\']) {
         let (literal, tokens) = rest.split_at(index);
-        output.extend_from_slice(literal.as_bytes());
+        output.append(literal.as_bytes())?;
         let marker = tokens.as_bytes()[0] as char;
         rest = &tokens[1..];
         if marker == '\\' && rest.starts_with(['\\', '$']) {
-            output.push(rest.as_bytes()[0]);
+            output.append(&rest.as_bytes()[..1])?;
             rest = &rest[1..];
         } else if let Some((index, tail)) = numeric_reference(rest, marker) {
             if let Some((start, end)) = captures.locations.get(index) {
-                output.extend_from_slice(&captures.subject[start..end]);
+                let capture = captures
+                    .subject
+                    .get(start..end)
+                    .ok_or_else(|| Error::unsupported("PCRE returned an invalid capture range"))?;
+                output.append(capture)?;
             }
             rest = tail;
         } else {
-            output.push(marker as u8);
+            output.append(&[marker as u8])?;
         }
     }
-    output.extend_from_slice(rest.as_bytes());
+    output.append(rest.as_bytes())
 }
 
 fn numeric_reference(text: &str, marker: char) -> Option<(usize, &str)> {
@@ -320,11 +349,304 @@ fn numeric_reference(text: &str, marker: char) -> Option<(usize, &str)> {
     Some((digits[..length].parse().ok()?, tail))
 }
 
-fn pcre_error(error: pcre2::Error) -> Error {
-    Error::invalid_argument(error.to_string())
+pub(crate) fn pcre_error(error: pcre2::Error) -> Error {
+    // PCRE2_ERROR_JIT_STACKLIMIT, MATCHLIMIT, DEPTHLIMIT and HEAPLIMIT.
+    if matches!(error.code(), -46 | -47 | -53 | -63) {
+        Error::new(ErrorKind::LimitExceeded, error.to_string())
+    } else {
+        Error::invalid_argument(error.to_string())
+    }
 }
 
-struct Pattern<'p> {
+pub(crate) fn check_limit(actual: usize, max: usize, name: &str) -> Result<()> {
+    if actual > max {
+        return Err(Error::new(ErrorKind::LimitExceeded, format!("{name} limit exceeded")));
+    }
+    Ok(())
+}
+
+fn check_matches(max: usize, actual: usize) -> Result<()> {
+    check_limit(actual, max, "PCRE match count")
+}
+
+/// Resource policy for a prepared PHP PCRE pattern.
+///
+/// ~~~
+/// use laravel_rust_format_core::str::{Pattern, RegexLimits};
+/// let limits = RegexLimits { max_matches: 1, ..RegexLimits::default() };
+/// assert!(Pattern::with_limits("/x/", limits).unwrap().match_all("xx").is_err());
+/// ~~~
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RegexLimits {
+    /// Maximum source pattern length, including delimiters and flags.
+    pub max_pattern_bytes: usize,
+    /// Maximum subject length, including intermediate replacement subjects.
+    pub max_subject_bytes: usize,
+    /// Maximum count of matching operations inside one PCRE2 engine call.
+    pub match_limit: u32,
+    /// Maximum PCRE2 backtracking depth.
+    pub depth_limit: u32,
+    /// Maximum PCRE2 match heap in KiB.
+    pub heap_kib: u32,
+    /// Maximum number of matches accepted by one helper call.
+    pub max_matches: usize,
+    /// Maximum output bytes and collected captures.
+    pub output: Limits,
+}
+
+impl Default for RegexLimits {
+    fn default() -> Self {
+        Self {
+            max_pattern_bytes: 16 * 1024,
+            max_subject_bytes: 8 * 1024 * 1024,
+            match_limit: 1_000_000,
+            depth_limit: 1_000,
+            heap_kib: 8 * 1024,
+            max_matches: 100_000,
+            output: Limits::default(),
+        }
+    }
+}
+
+impl RegexLimits {
+    pub(crate) fn directives(self) -> String {
+        format!(
+            "(*LIMIT_MATCH={})(*LIMIT_DEPTH={})(*LIMIT_HEAP={})",
+            self.match_limit, self.depth_limit, self.heap_kib
+        )
+    }
+}
+
+/// A compiled, delimited PHP PCRE pattern for Laravel pattern helpers.
+/// Cloning or sharing the original input is unnecessary after preparation.
+///
+/// ~~~
+/// use laravel_rust_format_core::str::Pattern;
+/// let pattern = Pattern::new(r"/(\d+)/").unwrap();
+/// assert_eq!(pattern.match_first("id:42").unwrap(), "42");
+/// assert!(!pattern.is_match("no digits").unwrap());
+/// ~~~
+#[derive(Debug)]
+pub struct Pattern {
+    regex: Regex,
+    source: Box<str>,
+    utf: bool,
+    limits: RegexLimits,
+    retry: OnceLock<Result<Regex>>,
+}
+
+impl Pattern {
+    /// Compiles a PHP pattern with the default resource policy.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::str::Pattern;
+    /// assert!(Pattern::new("/oh/i").unwrap().is_match("OH").unwrap());
+    /// ~~~
+    pub fn new(pattern: &str) -> Result<Self> {
+        Self::with_limits(pattern, RegexLimits::default())
+    }
+
+    /// Compiles a PHP pattern with a caller-supplied policy.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::str::{Pattern, RegexLimits};
+    /// let limits = RegexLimits { max_pattern_bytes: 2, ..RegexLimits::default() };
+    /// assert!(Pattern::with_limits("/x/", limits).is_err());
+    /// ~~~
+    pub fn with_limits(pattern: &str, limits: RegexLimits) -> Result<Self> {
+        check_limit(pattern.len(), limits.max_pattern_bytes, "PCRE pattern bytes")?;
+        let parsed = ParsedPattern::parse(pattern)?;
+        Ok(Self {
+            regex: parsed.compile(false, limits)?,
+            source: pattern.into(),
+            utf: parsed.utf,
+            limits,
+            retry: OnceLock::new(),
+        })
+    }
+
+    fn check_subject(&self, len: usize) -> Result<()> {
+        check_limit(len, self.limits.max_subject_bytes, "PCRE subject bytes")
+    }
+
+    /// Tests this prepared pattern as Laravel's Str::isMatch.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::str::Pattern;
+    /// assert!(Pattern::new("/ok/").unwrap().is_match("ok").unwrap());
+    /// ~~~
+    pub fn is_match(&self, subject: &str) -> Result<bool> {
+        self.check_subject(subject.len())?;
+        let hit = self.regex.is_match(subject.as_bytes()).map_err(pcre_error)?;
+        check_matches(self.limits.max_matches, usize::from(hit))?;
+        Ok(hit)
+    }
+
+    /// Returns Laravel's Str::match result with this prepared pattern.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::str::Pattern;
+    /// assert_eq!(Pattern::new("/a(b)/").unwrap().match_first("ab").unwrap(), "b");
+    /// ~~~
+    pub fn match_first<'s>(&self, subject: &'s str) -> Result<&'s str> {
+        self.check_subject(subject.len())?;
+        let mut locations = self.regex.capture_locations();
+        let Some(found) = self
+            .regex
+            .captures_read(&mut locations, subject.as_bytes())
+            .map_err(pcre_error)?
+        else {
+            return Ok("");
+        };
+        check_matches(self.limits.max_matches, 1)?;
+        if let Some((start, end)) = locations.get(1) {
+            return self.capture(subject, start, end);
+        }
+        if (2..locations.len()).any(|index| locations.get(index).is_some()) {
+            return Ok("");
+        }
+        self.capture(subject, found.start(), found.end())
+    }
+
+    fn capture<'s>(&self, subject: &'s str, start: usize, end: usize) -> Result<&'s str> {
+        self.limits.output.check_output(end.saturating_sub(start))?;
+        capture_text(subject.as_bytes(), start, end)
+    }
+
+    /// Collects Laravel's Str::matchAll results with this prepared pattern.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::str::Pattern;
+    /// assert_eq!(Pattern::new("/x/").unwrap().match_all("xx").unwrap(), ["x", "x"]);
+    /// ~~~
+    pub fn match_all<'s>(&self, subject: &'s str) -> Result<Vec<&'s str>> {
+        let mut output = Vec::new();
+        let mut bytes = 0;
+        let mut remaining = self.limits.max_matches;
+        self.walk(subject.as_bytes(), &mut remaining, |captures| {
+            let item = captures.get(usize::from(captures.locations.len() > 1))?.unwrap_or("");
+            check_limit(
+                output.len() + 1,
+                self.limits.output.max_collection_items,
+                "PCRE capture count",
+            )?;
+            self.limits.output.check_growth(bytes, item.len())?;
+            bytes += item.len();
+            output.push(item);
+            Ok(true)
+        })?;
+        Ok(output)
+    }
+
+    /// Applies a PHP replacement string with this prepared pattern.
+    /// The caller can set a lower replacement count, or use -1 for the policy maximum.
+    ///
+    /// ~~~
+    /// use laravel_rust_format_core::str::Pattern;
+    /// assert_eq!(Pattern::new("/x/").unwrap().replace("y", "xx", 1).unwrap(), "yx");
+    /// ~~~
+    pub fn replace(&self, replacement: &str, subject: &str, limit: i64) -> Result<String> {
+        let mut matches = self.limits.max_matches;
+        replacement_text(
+            self.replace_bytes(subject.as_bytes(), limit, &mut matches, |captures, output| {
+                expand_replacement(replacement, captures, output)
+            })?,
+        )
+    }
+
+    fn replace_bytes(
+        &self,
+        subject: &[u8],
+        limit: i64,
+        matches: &mut usize,
+        mut replacement: impl FnMut(&MatchCaptures<'_, '_>, &mut Replacement) -> Result<()>,
+    ) -> Result<Vec<u8>> {
+        self.check_subject(subject.len())?;
+        if limit == 0 {
+            self.limits.output.check_output(subject.len())?;
+            return Ok(subject.to_vec());
+        }
+        let mut output = Replacement {
+            output: Vec::new(),
+            limits: self.limits.output,
+        };
+        let mut copied = 0;
+        let mut remaining = limit;
+        self.walk(subject, matches, |captures| {
+            let (start, end) = captures.locations.get(0).expect("matched");
+            let preceding = subject
+                .get(copied..start)
+                .ok_or_else(|| Error::unsupported("PCRE returned an overlapping replacement range"))?;
+            output.append(preceding)?;
+            replacement(captures, &mut output)?;
+            copied = end;
+            if remaining > 0 {
+                remaining -= 1;
+            }
+            Ok(remaining != 0)
+        })?;
+        output.append(&subject[copied..])?;
+        Ok(output.output)
+    }
+
+    fn walk<'s>(
+        &self,
+        subject: &'s [u8],
+        matches: &mut usize,
+        mut on_match: impl FnMut(&MatchCaptures<'s, '_>) -> Result<bool>,
+    ) -> Result<()> {
+        self.check_subject(subject.len())?;
+        let mut locations = self.regex.capture_locations();
+        let mut retry_locations = None;
+        let mut offset = 0;
+        let mut retry = false;
+        loop {
+            let (regex, locations) = if retry {
+                let regex = self
+                    .retry
+                    .get_or_init(|| ParsedPattern::parse(&self.source)?.compile(true, self.limits));
+                let regex = regex.as_ref().map_err(Clone::clone)?;
+                let locations = retry_locations.get_or_insert_with(|| regex.capture_locations());
+                (regex, locations)
+            } else {
+                (&self.regex, &mut locations)
+            };
+            let Some(found) = regex.captures_read_at(locations, subject, offset).map_err(pcre_error)? else {
+                if retry {
+                    offset += 1;
+                    if self.utf {
+                        while subject
+                            .get(offset)
+                            .is_some_and(|byte| byte & 0b1100_0000 == 0b1000_0000)
+                        {
+                            offset += 1;
+                        }
+                    }
+                    retry = false;
+                    continue;
+                }
+                return Ok(());
+            };
+            check_matches(*matches, 1)?;
+            *matches -= 1;
+            let captures = MatchCaptures {
+                subject,
+                locations,
+                names: regex.capture_names(),
+            };
+            if !on_match(&captures)? {
+                return Ok(());
+            }
+            offset = found.end();
+            retry = found.start() == offset;
+            if retry && offset == subject.len() {
+                return Ok(());
+            }
+        }
+    }
+}
+
+struct ParsedPattern<'p> {
     builder: RegexBuilder,
     body: &'p str,
     flags: String,
@@ -332,7 +654,7 @@ struct Pattern<'p> {
     utf: bool,
 }
 
-impl<'p> Pattern<'p> {
+impl<'p> ParsedPattern<'p> {
     fn parse(pattern: &'p str) -> Result<Self> {
         let pattern = pattern.trim_start_matches(|c: char| c.is_ascii_whitespace() || c == '\u{b}');
         let (body, modifiers) = delimit(pattern)?;
@@ -391,12 +713,26 @@ impl<'p> Pattern<'p> {
         })
     }
 
-    fn compile(&self, retry_after_empty: bool) -> Result<Regex> {
-        if self.flags.is_empty() && !self.unicode_classes && !retry_after_empty {
-            return self.build(self.body);
-        }
+    fn compile(&self, retry_after_empty: bool, limits: RegexLimits) -> Result<Regex> {
         let (directives, body) = self.body.split_at(leading_directives(self.body));
+        let mut limits = limits;
+        for directive in directives.split("(*").skip(1) {
+            let Some((name, value)) = directive.trim_end_matches(')').split_once('=') else {
+                continue;
+            };
+            let Ok(value) = value.parse::<u32>() else {
+                continue;
+            };
+            let ceiling = match name {
+                "LIMIT_MATCH" => &mut limits.match_limit,
+                "LIMIT_DEPTH" | "LIMIT_RECURSION" => &mut limits.depth_limit,
+                "LIMIT_HEAP" => &mut limits.heap_kib,
+                _ => continue,
+            };
+            *ceiling = (*ceiling).min(value);
+        }
         let mut prefix = directives.to_owned();
+        prefix.push_str(&limits.directives());
         if self.unicode_classes {
             prefix.push_str("(*UCP)");
         }
@@ -427,61 +763,6 @@ impl<'p> Pattern<'p> {
             unicode_15_byte_properties(&self.builder, pattern)
         };
         self.builder.build(&pattern).map_err(pcre_error)
-    }
-
-    fn walk<'s>(
-        &self,
-        subject: &'s [u8],
-        mut on_match: impl FnMut(&MatchCaptures<'s, '_>) -> Result<bool>,
-    ) -> Result<()> {
-        let regex = self.compile(false)?;
-        let mut locations = regex.capture_locations();
-        let mut retry_regex = None;
-        let mut offset = 0;
-        let mut retry = false;
-        loop {
-            let active: (&Regex, &mut CaptureLocations) = if retry {
-                if retry_regex.is_none() {
-                    let regex = self.compile(true)?;
-                    let locations = regex.capture_locations();
-                    retry_regex = Some((regex, locations));
-                }
-                let (regex, locations) = retry_regex.as_mut().expect("compiled above");
-                (regex, locations)
-            } else {
-                (&regex, &mut locations)
-            };
-            let (regex, locations) = active;
-            let Some(found) = regex.captures_read_at(locations, subject, offset).map_err(pcre_error)? else {
-                if retry {
-                    offset += 1;
-                    if self.utf {
-                        while subject
-                            .get(offset)
-                            .is_some_and(|byte| byte & 0b1100_0000 == 0b1000_0000)
-                        {
-                            offset += 1;
-                        }
-                    }
-                    retry = false;
-                    continue;
-                }
-                return Ok(());
-            };
-            let captures = MatchCaptures {
-                subject,
-                locations,
-                names: regex.capture_names(),
-            };
-            if !on_match(&captures)? {
-                return Ok(());
-            }
-            offset = found.end();
-            retry = found.start() == offset;
-            if retry && offset == subject.len() {
-                return Ok(());
-            }
-        }
     }
 }
 

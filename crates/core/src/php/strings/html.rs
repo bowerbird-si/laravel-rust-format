@@ -184,6 +184,11 @@ fn encode(value: &str, flags: i64, double_encode: bool, all: bool) -> String {
     while let Some(character) = text.chars().next() {
         let single = &text[..character.len_utf8()];
         let rest = &text[single.len()..];
+        if character.is_ascii_alphanumeric() && document != Document::Html5 {
+            output.push(character);
+            text = rest;
+            continue;
+        }
         if character == '&'
             && !double_encode
             && let Some((length, entity)) = parse_entity(rest)

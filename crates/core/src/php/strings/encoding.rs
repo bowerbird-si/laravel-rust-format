@@ -107,6 +107,11 @@ pub fn rawurldecode(value: &str) -> Vec<u8> {
 
 fn url_encode(value: &str, encoding: QueryEncoding) -> String {
     let mut output = String::with_capacity(value.len());
+    push_url_encoded(&mut output, value, encoding);
+    output
+}
+
+fn push_url_encoded(output: &mut String, value: &str, encoding: QueryEncoding) {
     for byte in value.bytes() {
         match byte {
             b'-' | b'_' | b'.' | b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' => output.push(char::from(byte)),
@@ -115,7 +120,6 @@ fn url_encode(value: &str, encoding: QueryEncoding) -> String {
             _ => write!(output, "%{byte:02X}").expect("writing to a String is infallible"),
         }
     }
-    output
 }
 
 fn url_decode(value: &str, plus_as_space: bool) -> Vec<u8> {
@@ -209,12 +213,14 @@ pub fn http_build_query_with(
         separator,
         encoding,
     };
+    let mut path = String::new();
     for (key, value) in data.entries() {
-        let path = match key {
-            PhpKeyRef::Int(key) => format!("{numeric_prefix}{key}"),
-            PhpKeyRef::String(key) => url_encode(key, encoding),
-        };
-        query.append(&path, value);
+        path.clear();
+        if matches!(key, PhpKeyRef::Int(_)) {
+            path.push_str(numeric_prefix);
+        }
+        query.push_key(&mut path, key);
+        query.append(&mut path, value, 1)?;
     }
     Ok(query.output)
 }
@@ -226,16 +232,25 @@ struct Query<'a> {
 }
 
 impl Query<'_> {
-    fn append(&mut self, path: &str, value: &(impl AsPhpValue + ?Sized)) {
+    fn push_key(&self, path: &mut String, key: PhpKeyRef<'_>) {
+        match key {
+            PhpKeyRef::Int(key) => write!(path, "{key}").expect("write to string"),
+            PhpKeyRef::String(key) => push_url_encoded(path, key, self.encoding),
+        }
+    }
+
+    fn append(&mut self, path: &mut String, value: &(impl AsPhpValue + ?Sized), depth: usize) -> Result<()> {
         match value.kind() {
             PhpKind::Null => {}
             PhpKind::Array(_) => {
+                crate::error::check_array_depth(depth)?;
+                let saved = path.len();
                 for (key, element) in value.entries() {
-                    let key = match key {
-                        PhpKeyRef::Int(key) => key.to_string(),
-                        PhpKeyRef::String(key) => url_encode(key, self.encoding),
-                    };
-                    self.append(&format!("{path}%5B{key}%5D"), element);
+                    path.push_str("%5B");
+                    self.push_key(path, key);
+                    path.push_str("%5D");
+                    self.append(path, element, depth + 1)?;
+                    path.truncate(saved);
                 }
             }
             kind => {
@@ -246,11 +261,12 @@ impl Query<'_> {
                 self.output.push('=');
                 match kind {
                     PhpKind::Bool(value) => self.output.push(if value { '1' } else { '0' }),
-                    PhpKind::String(value) => self.output.push_str(&url_encode(value, self.encoding)),
-                    _ => self.output.push_str(&url_encode(&strval(value), self.encoding)),
+                    PhpKind::String(value) => push_url_encoded(&mut self.output, value, self.encoding),
+                    _ => push_url_encoded(&mut self.output, &strval(value), self.encoding),
                 }
             }
         }
+        Ok(())
     }
 }
 

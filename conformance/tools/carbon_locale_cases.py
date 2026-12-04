@@ -146,5 +146,8 @@ if options.all_locales:
         add(f"{code}-sweep-relative-year", "diff_for_humans_in", code,
             "0001-05-01T00:00:00Z", date("9999-05-01T00:00:00Z"))
 
+add("iso-x-scientific-midpoint-retains-zero", "iso_format", "en",
+    "5138-11-16T09:46:40.005+00:00[UTC]", "x")
+
 path = conformance / "cases" / "carbon_locale.json"
 path.write_text(json.dumps({"cases": cases}, indent=2, ensure_ascii=False) + "\n")

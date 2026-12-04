@@ -150,6 +150,7 @@ def sprintf():
         for j, adj in enumerate([math.nextafter(value, -math.inf), value, math.nextafter(value, math.inf)]):
             for places in range(5):
                 cases.append(case("sprintf", f"exp-tie-{i}-{j}-{places}", f"%.{places}e", floating(adj)))
+    cases.append(case("sprintf", "general-midpoint-retains-zero", "%.3g", 1005))
     save("php_sprintf", cases)
 
 

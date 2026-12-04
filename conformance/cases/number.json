@@ -1107,6 +1107,8 @@
     {"id": "ordinal-seeded-wide-196", "fn": "ordinal", "args": [{"t": "float", "v": "-2.8157514090882586e+176", "bits": "e491c9d470ad5d52"}]},
     {"id": "file_size-seeded-wide-197", "fn": "file_size", "args": [{"t": "float", "v": "3.274945349495503e-63", "bits": "32f58e45a1a10d4f"}, 2]},
     {"id": "for_humans-seeded-wide-198", "fn": "for_humans", "args": [-6955289597282337751, 9]},
-    {"id": "percentage-seeded-wide-199", "fn": "percentage", "args": [{"t": "float", "v": "-2521912461316.472", "bits": "c282596d924023c7"}]}
+    {"id": "percentage-seeded-wide-199", "fn": "percentage", "args": [{"t": "float", "v": "-2521912461316.472", "bits": "c282596d924023c7"}]},
+    {"id": "clamp-nan-inexact-integer-min", "fn": "clamp", "args": [{"t": "float", "v": "NAN"}, -9007199254740993, 0]},
+    {"id": "clamp-inexact-integer-nan-min", "fn": "clamp", "args": [-9007199254740993, {"t": "float", "v": "NAN"}, 0]}
   ]
 }

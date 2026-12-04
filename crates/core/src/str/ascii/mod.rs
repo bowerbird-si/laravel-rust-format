@@ -339,6 +339,10 @@ impl<'a> Slug<'a> {
     /// assert_eq!(Slug::new().separator("::").apply("--Straße :: Office--"), "strasse::office");
     /// ```
     pub fn apply(&self, title: &str) -> String {
+        if self.dictionary.is_none() && matches!(self.separator, "-" | "_") && title.is_ascii() {
+            let transliterate = self.language.is_some_and(|language| !matches!(language, "" | "0"));
+            return ascii_slug(title, self.separator, transliterate);
+        }
         let title = match self.language {
             Some(language) if !matches!(language, "" | "0") => ascii_with(title, language),
             _ => title.to_owned(),
@@ -359,6 +363,33 @@ impl<'a> Slug<'a> {
         let title = replace_runs(&title, is_separator, separator);
         trim_separator(&title, separator)
     }
+}
+
+fn ascii_slug(title: &str, separator: &str, transliterate: bool) -> String {
+    let mut output = String::with_capacity(title.len());
+    let mut needs_separator = false;
+    for byte in title.bytes() {
+        match byte {
+            b'@' => {
+                if !output.is_empty() {
+                    output.push_str(separator);
+                }
+                output.push_str("at");
+                needs_separator = true;
+            }
+            b'-' | b'_' | b' ' | b'\t' | b'\n' | b'\r' => needs_separator = true,
+            0x0b | 0x0c if !transliterate => needs_separator = true,
+            byte if byte.is_ascii_alphanumeric() => {
+                if needs_separator && !output.is_empty() {
+                    output.push_str(separator);
+                }
+                output.push(char::from(byte.to_ascii_lowercase()));
+                needs_separator = false;
+            }
+            _ => {}
+        }
+    }
+    output
 }
 
 impl Default for Slug<'_> {

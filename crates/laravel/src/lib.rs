@@ -22,14 +22,17 @@
 //! This enables the filters when your application renders HTML with the framework's MiniJinja
 //! engine. For a standalone environment, call the `register_filters` function with a
 //! [`FormattingConfig`]. Disable default features to use the provider and Rust API without
-//! enabling MiniJinja.
+//! enabling MiniJinja, Markdown or random helpers. To register filters without Markdown,
+//! enable just the `minijinja` feature.
 //!
 //! # Configuration
 //!
 //! | Environment variable | Default | Effect |
 //! | --- | --- | --- |
 //! | `FORMATTING_CURRENCY` | `USD` | Default currency for `number_currency`. The provider validates it against the ISO 4217 current currency and funds list at boot. |
-//! | `FORMATTING_TIMEZONE` | `UTC` | Display timezone for Jiff `Timestamp` values serialized with a `Z` suffix. The provider validates the timezone at boot. |
+//! | `FORMATTING_TIMEZONE` | `UTC` | Display timezone for Unix seconds, serialized timestamps ending in `Z` and `php_date`. The provider validates the zone at boot. |
+//! | `FORMATTING_MAX_OUTPUT_BYTES` | `8388608` | Maximum raw bytes per call, before MiniJinja autoescaping. |
+//! | `FORMATTING_MAX_COLLECTION_ITEMS` | `100000` | Maximum collection entries per call, including nested entries. |
 //!
 //! # Filter reference
 //!
@@ -105,6 +108,26 @@
 //! | `carbon_translated_format` | `format, locale="en"` | `$date->translatedFormat($format)` | `zoned\|carbon_translated_format("l j F", locale="fr")` → `mardi 14 juillet` |
 //! | `carbon_calendar` | `reference, locale="en"` | `$date->calendar($reference)` | `zoned\|carbon_calendar(other, locale="fr")` → `Aujourd’hui à 09:00` |
 //! | `carbon_diff_for_humans_in` | `other, locale="en"` | `$date->diffForHumans($other)` | `zoned\|carbon_diff_for_humans_in(other, locale="fr")` → `2 heures avant` |
+//! | `php_trim`, `php_ltrim`, `php_rtrim` | `characters=none` (PHP byte mask) | PHP trim functions | `"abc!cab" \| php_trim("a..c")` → `!` |
+//! | `php_implode` | `separator=""` | `implode()` | `[12, false, "x"] \| php_implode("/")` → `12//x` |
+//! | `php_explode` | `separator, limit=9223372036854775807` | `explode()` | `"a,b,c" \| php_explode(",", limit=2)` → `["a", "b,c"]` |
+//! | `php_array_filter`, `php_array_values` |  | PHP array filtering and reindexing | `["0", "00"] \| php_array_filter \| php_array_values` → `["00"]` |
+//! | `php_json_encode` | `flags=0`, keyword flags below | `json_encode()` | `"é" \| php_json_encode(unescaped_unicode=true)` → `"é"` |
+//! | `blade_json` |  | Blade `@json` | `"</script>" \| blade_json` → `"\u003C\/script\u003E"` |
+//! | `php_e` | `double_encode=true` | Laravel `e()` | `"&amp;<" \| php_e(double_encode=false)` → `&amp;&lt;` |
+//! | `php_sprintf`, `php_vsprintf` | Positional values, or one sequence/map for `php_vsprintf` | PHP printf formatting | `"%04d" \| php_sprintf(7)` → `0007` |
+//! | `php_str_starts_with` | `needle` | `str_starts_with()` | `"hello" \| php_str_starts_with("")` → `True` |
+//! | `str_contains` | `needles, ignore_case=false` | `Str::contains()` | `"CAFÉ" \| str_contains(["", "Fé"], ignore_case=true)` → `True` |
+//! | `str_starts_with`, `str_ends_with` | `needles` | `Str::startsWith()`, `Str::endsWith()` | `"été" \| str_ends_with("")` → `False` |
+//! | `str_substr` | `start, length=none` | `Str::substr()` | `"a猫b" \| str_substr(-2, -1)` → `猫` |
+//! | `str_length` |  | `Str::length()` | `"a猫b" \| str_length` → `3` |
+//! | `str_match_all` | `pattern` | `Str::matchAll()` | `"3 12" \| str_match_all("/([0-9]+)/")` → `["3", "12"]` |
+//! | `now()`, `time()` |  | Current ISO timestamp or Unix seconds from the app clock | `now() \| carbon_format("Y", tz="Asia/Tokyo")` |
+//! | `php_date` | `format, tz=none` as a function, or pass the format as filter input | PHP `date()` with the app clock | `php_date("Y")` or `"Y" \| php_date` |
+//!
+//! `str_replace` and `str_replace_matches` accept a string or sequence for search and
+//! replacement. Searches run in order, and missing parallel replacements mean the empty string.
+//! The regular expression limit applies to each pattern.
 //!
 //! When both precisions are supplied, `max_precision` wins and removes trailing zeros.
 //! For `str_slug`, explicitly passing `language=none` disables transliteration.
@@ -131,20 +154,29 @@
 //!
 //! ## Values, errors and escaping
 //!
-//! Null and undefined input render as an empty string. Number filters accept MiniJinja
-//! integers and floats, PHP numeric strings, and booleans coerced to `1` or `0`. Integers
-//! outside PHP's signed 64-bit range are treated as floats. String filters expect text.
+//! Null and undefined input generally render as an empty string. Both JSON filters encode them
+//! as `null`. Number filters accept MiniJinja integers and floats, PHP numeric strings, and booleans
+//! coerced to `1` or `0`. Integers outside PHP's signed 64-bit range are treated as floats.
 //!
-//! Date filters accept ISO date strings and the framework's serialized Jiff dates and
-//! date-times. Named zones in brackets are preserved, as are explicit numeric offsets.
-//! Values with a `Z` suffix and no named zone are displayed in `FORMATTING_TIMEZONE`.
-//! Dates without a time use midnight UTC, and civil date-times use UTC. `carbon_iso_string`
-//! returns an empty string where Carbon's ISO conversion returns null (local year zero).
+//! Every Carbon filter accepts an IANA timezone override as `tz=`. The date filters accept
+//! integer Unix seconds, ISO dates and the framework's serialized Jiff dates and date-times.
+//! An explicit zone converts timestamps and zoned inputs to that zone and interprets civil dates
+//! and times there. By default, timestamps use `FORMATTING_TIMEZONE`, explicit offsets and named
+//! zones are preserved, and civil inputs use UTC. `carbon_iso_string` renders in UTC and returns
+//! an empty string for Carbon's null conversion (local year zero). Handle the PHP month-only
+//! parsing pattern `!Y-m` in the view model by supplying a complete date.
 //!
-//! Malformed values produce MiniJinja's `InvalidOperation` error. Outputs are ordinary
-//! values and follow the environment's autoescaping rules. Use the template engine's
-//! existing `e` or `escape` for HTML escaping and `php::e` in Rust for PHP's exact string.
-//! The Markdown and `php_nl2br` filters return ordinary strings and also follow autoescaping.
+//! `now()`, `time()` and `php_date` require an application context and follow test travel and
+//! freeze. Register the adapter after the optional `minijinja-contrib` helpers to use its `now()`.
+//!
+//! Malformed values produce template errors named for their filter. Most outputs follow
+//! MiniJinja autoescaping. `php_e` returns the exact Laravel-escaped HTML as a safe value.
+//! `blade_json` uses Blade's HEX flags and returns safe JSON for script expressions and in
+//! **single-quoted** data attributes. Use autoescaped `php_json_encode` in double-quoted attributes.
+//! Both JSON filters use a maximum array depth of 512. The supported keyword flags for
+//! `php_json_encode` override the corresponding bit in `flags` when supplied
+//! (`hex_tag`, `hex_amp`, `hex_apos`, `hex_quot`, `unescaped_slashes`,
+//! `pretty_print`, `unescaped_unicode`, and `preserve_zero_fraction`).
 
 #![warn(missing_docs)]
 
@@ -153,6 +185,8 @@ pub use laravel_rust_format_core::{Error, ErrorKind, PhpNumber, Result, carbon, 
 
 #[cfg(feature = "minijinja")]
 mod filters;
+#[cfg(feature = "minijinja")]
+mod filters_php;
 mod provider;
 
 #[cfg(feature = "minijinja")]

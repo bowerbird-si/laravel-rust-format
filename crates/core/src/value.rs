@@ -44,7 +44,8 @@ impl PhpNumber {
     ///
     /// An integer-looking string that fits in an `i64` becomes [`PhpNumber::Int`]; anything else
     /// numeric (a fraction, an exponent, or an integer too large for `i64`) becomes
-    /// [`PhpNumber::Float`]. Returns `None` for strings PHP does not consider numeric.
+    /// [`PhpNumber::Float`]. PHP also treats the signed minimum with trailing whitespace as a float.
+    /// Returns `None` for strings PHP does not consider numeric.
     pub fn from_numeric_str(input: &str) -> Option<Self> {
         let trimmed = input.trim_matches(php_numeric_whitespace);
         let prefix = numeric_prefix(trimmed)?;
@@ -53,6 +54,7 @@ impl PhpNumber {
         }
         if !prefix.contains(['.', 'e', 'E'])
             && let Ok(value) = prefix.parse::<i64>()
+            && (value != i64::MIN || !input.ends_with(php_numeric_whitespace))
         {
             return Some(Self::Int(value));
         }

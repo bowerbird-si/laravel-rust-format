@@ -1,10 +1,14 @@
 #![cfg(feature = "minijinja")]
 
-use jiff::{Timestamp, ZonedDateTime, civil};
+#[cfg(feature = "markdown")]
+use jiff::civil;
+use jiff::{Timestamp, ZonedDateTime};
 use laravel::view::minijinja::{Environment, ErrorKind, Value, context};
-use laravel_rust_format::{FormattingConfig, PhpNumber, carbon, number, php, register_filters, str};
+use laravel_rust_format::{FormattingConfig, PhpNumber, carbon, php, register_filters};
 
+#[cfg(feature = "markdown")]
 const TEMPLATE: &str = include_str!("../../../conformance/render/formatting.html");
+#[cfg(feature = "markdown")]
 const EXPECTED: &str = include_str!("../../../conformance/render/formatting.expected.html");
 
 fn environment(config: &FormattingConfig) -> Environment<'static> {
@@ -13,8 +17,10 @@ fn environment(config: &FormattingConfig) -> Environment<'static> {
     env
 }
 
+#[cfg(feature = "markdown")]
 #[test]
 fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
+    use laravel_rust_format::{number, str};
     let mut env = environment(&FormattingConfig::default());
     env.set_keep_trailing_newline(true);
     env.add_template("formatting.html", TEMPLATE).unwrap();
@@ -26,6 +32,32 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
     let civil_date = civil::date(2026, 12, 3);
     let narrow_space = "\u{202f}";
     let markup = "<b>&</b>";
+    let script_payload = r#"</script><div data-a='"&">"#;
+    let mut php_values = php::PhpArray::default();
+    for value in [
+        php::PhpValue::String("0".into()),
+        php::PhpValue::String("00".into()),
+        php::PhpValue::Bool(false),
+        php::PhpValue::Int(4),
+    ] {
+        php_values.append(value).unwrap();
+    }
+    let mut implode_parts = php::PhpArray::default();
+    for value in [
+        php::PhpValue::Int(12),
+        php::PhpValue::Bool(false),
+        php::PhpValue::String("café".into()),
+    ] {
+        implode_parts.append(value).unwrap();
+    }
+    let mut php_map = php::PhpArray::default();
+    for (key, value) in [
+        ("z", php::PhpValue::String("0".into())),
+        ("b", php::PhpValue::String("é".into())),
+        ("a", php::PhpValue::Int(4)),
+    ] {
+        php_map.insert(php::PhpKey::String(key.into()), value);
+    }
 
     let french_date = carbon::Locale::new("fr");
     let french_number = number::Locale::new("fr", number::IcuData::default()).unwrap();
@@ -127,6 +159,34 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         php::strip_tags("<b>bold</b><i>italic</i>", "<b>"),
         String::new(),
         String::new(),
+        String::from_utf8(php::trim_with("abc-chat-cab", "a..c").to_vec()).unwrap(),
+        String::from_utf8(php::ltrim_with("___hello___", "_").to_vec()).unwrap(),
+        String::from_utf8(php::rtrim_with("___hello___", "_").to_vec()).unwrap(),
+        php::implode("/", &implode_parts).unwrap(),
+        php::explode(",", "a,b,c", 2).unwrap().join("+"),
+        php::json_encode(&php::array_filter(&php_values).unwrap(), php::JsonFlags::NONE).unwrap(),
+        php::implode(":", &php::array_values(&php::array_filter(&php_map).unwrap()).unwrap()).unwrap(),
+        php::json_encode(
+            "👋/",
+            php::JsonFlags::UNESCAPED_SLASHES | php::JsonFlags::UNESCAPED_UNICODE,
+        )
+        .unwrap(),
+        php::sprintf(
+            "%2$s %1$04d",
+            &[php::PhpValue::Int(7), php::PhpValue::String("café".into())],
+        )
+        .unwrap(),
+        php::sprintf("%s=%d", &[php::PhpValue::String("id".into()), php::PhpValue::Int(42)]).unwrap(),
+        Value::from(str::contains_any_with("CAFÉ", &["", "Fé"], true)).to_string(),
+        Value::from(str::starts_with_any("été", &["", "é"])).to_string(),
+        Value::from(str::ends_with("été", "")).to_string(),
+        Value::from("hello".starts_with("")).to_string(),
+        str::substr_with("a猫b", -2, Some(-1)).into(),
+        str::length("a猫b").to_string(),
+        str::match_all("/([0-9]+)|x/", "3 x 12").unwrap().join(":"),
+        str::replace_many(&["a", "b"], str::Replacements::Each(&["b", "c"]), "aba", true),
+        str::replace_matches_many(&["/x/", "/y/"], &["z"], "x-y", -1).unwrap(),
+        carbon::format(Timestamp::UNIX_EPOCH.in_tz("Europe/Brussels").unwrap(), "Y-m-d H:i e").unwrap(),
     ];
 
     let mut generated = String::from("<ul>\n");
@@ -136,8 +196,16 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
             .replace('&', "&amp;")
             .replace('<', "&lt;")
             .replace('>', "&gt;")
+            .replace('"', "&quot;")
+            .replace('\'', "&#x27;")
             .replace('/', "&#x2f;");
         generated.push_str(&format!("  <li>{escaped}</li>\n"));
+    }
+    for raw in [
+        php::json_encode(script_payload, php::JsonFlags::BLADE).unwrap(),
+        php::e(markup).unwrap(),
+    ] {
+        generated.push_str(&format!("  <li>{raw}</li>\n"));
     }
     generated.push_str("</ul>\n");
 
@@ -162,6 +230,7 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
         .render(context! {
             narrow_space,
             markup,
+            script_payload,
             zoned,
             offset => "2026-07-14T09:00:00+05:30",
             timestamp,
@@ -212,10 +281,7 @@ fn keeps_integer_and_float_inputs_distinct_and_coerces_php_numeric_strings() {
 
 #[test]
 fn preserves_the_zones_and_matches_timestamp_serialization() {
-    let env = environment(&FormattingConfig {
-        timezone: "America/Los_Angeles".into(),
-        ..FormattingConfig::default()
-    });
+    let env = environment(&FormattingConfig::new("USD", "America/Los_Angeles"));
     let template = "{{ input|carbon_format('Y-m-d H:i P e') }}";
     let timestamp: Timestamp = "2026-07-14T01:00:00Z".parse().unwrap();
     let display = timestamp.in_tz("America/Los_Angeles").unwrap();
@@ -316,6 +382,7 @@ fn handles_absent_values_and_reports_invalid_operations() {
         ("{{ 1|number_format(1, decimals=2) }}", "given twice"),
         ("{{ 'x'|php_str_pad(2, 'é') }}", "valid UTF-8"),
         ("{{ 'text'|str_match('/[/') }}", "str_match"),
+        #[cfg(feature = "markdown")]
         ("{{ '**x**'|str_markdown(html_input='invalid') }}", "html_input"),
         ("{{ 42|number_spell(locale='fr') }}", "unsupported"),
         ("{{ '2026-01-01'|carbon_calendar('nonsense') }}", "as a date"),
@@ -336,6 +403,148 @@ fn rejects_extreme_template_padding_without_panicking() {
         let template = format!("{{{{ '猫'|{name}(length) }}}}");
         let error = env.render_str(&template, context! { length => i64::MAX }).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::InvalidOperation);
-        assert!(error.to_string().contains("output too large"), "{error}");
+        assert!(
+            error.to_string().contains("output byte limit") || error.to_string().contains("output too large"),
+            "{error}"
+        );
     }
+}
+
+#[test]
+fn reports_argument_errors_before_running_expensive_formatters() {
+    let env = environment(&FormattingConfig::default());
+    for (name, template) in [
+        (
+            "str_replace_matches",
+            "{{ 'text'|str_replace_matches('/[/', 'aa', -1, 0) }}",
+        ),
+        (
+            "php_str_pad",
+            "{{ 'text'|php_str_pad(9223372036854775807, 'a', 1, 0) }}",
+        ),
+        ("php_sprintf", "{{ '%!'|php_sprintf(unexpected=1) }}"),
+        ("php_date", "{{ php_date('Y', unexpected=1) }}"),
+        ("blade_json", "{{ none|blade_json(flags=0) }}"),
+        #[cfg(feature = "markdown")]
+        ("str_markdown", "{{ '**text**'|str_markdown('allow', true, ' ', 0) }}"),
+    ] {
+        let error = env.render_str(template, ()).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::TooManyArguments, "{error}");
+        assert!(error.detail().unwrap().starts_with(name), "{error}");
+    }
+    for (name, template) in [
+        ("carbon_format", "{{ '2025-01-01'|carbon_format }}"),
+        ("str_replace", "{{ 'a'|str_replace(['a', 2], 'b') }}"),
+        ("php_json_encode", "{{ 'a'|php_json_encode(flags=16) }}"),
+        ("now", "{{ now() }}"),
+        ("time", "{{ time() }}"),
+    ] {
+        let error = env.render_str(template, ()).unwrap_err();
+        assert!(error.detail().unwrap().starts_with(name), "{error}");
+    }
+    let input = "猫".repeat(60);
+    let error = env
+        .render_str("{{ input|carbon_iso8601 }}", context! { input })
+        .unwrap_err();
+    let detail = error.detail().unwrap().strip_prefix("carbon_iso8601: ").unwrap();
+    assert!(detail.len() <= 64 && detail.contains('猫'), "{detail}");
+}
+
+#[test]
+fn respects_template_output_limits() {
+    let mut config = FormattingConfig::default();
+    config.limits = php::Limits::new(8, 2);
+    let env = environment(&config);
+    for (template, expected) in [
+        ("{{ '猫'|str_pad_right(3, '猫') }}", "byte limit"),
+        ("{{ 1.0|number_format(1000000000) }}", "byte limit"),
+        ("{{ '%1000000000s'|php_sprintf('x') }}", "byte limit"),
+        ("{{ ['a', 'b', 'c']|php_array_values }}", "collection items"),
+        ("{{ ['abcdefg']|blade_json }}", "byte limit"),
+        ("{{ 'x'|str_replace('x', '123456789') }}", "byte limit"),
+    ] {
+        let error = env.render_str(template, ()).unwrap_err();
+        assert!(error.detail().unwrap().contains(expected), "{error}");
+    }
+    assert_eq!(env.render_str("{{ '猫'|str_pad_right(3, '_') }}", ()).unwrap(), "猫__");
+}
+
+#[test]
+fn uses_tz_on_every_carbon_filter() {
+    let env = environment(&FormattingConfig::default());
+    let tokyo: ZonedDateTime = "1970-01-01T09:00:00+09:00[Asia/Tokyo]".parse().unwrap();
+    let other: ZonedDateTime = "1970-01-02T09:00:00+09:00[Asia/Tokyo]".parse().unwrap();
+    let locale = carbon::Locale::default();
+    for (template, expected) in [
+        (
+            "0|carbon_format('H:i e', tz=tz)",
+            carbon::format(&tokyo, "H:i e").unwrap(),
+        ),
+        ("0|carbon_iso8601(tz=tz)", carbon::to_iso8601_string(&tokyo).unwrap()),
+        (
+            "0|carbon_iso_string(tz=tz)",
+            carbon::to_iso_string(&tokyo).unwrap().unwrap(),
+        ),
+        ("0|carbon_date_string(tz=tz)", carbon::to_date_string(&tokyo).unwrap()),
+        (
+            "0|carbon_iso_format('H:mm', tz=tz)",
+            carbon::iso_format_in(locale, &tokyo, "H:mm").unwrap(),
+        ),
+        (
+            "0|carbon_translated_format('H:i', tz=tz)",
+            carbon::translated_format_in(locale, &tokyo, "H:i").unwrap(),
+        ),
+        (
+            "0|carbon_calendar(other, tz=tz)",
+            carbon::calendar_in(locale, &tokyo, &other).unwrap(),
+        ),
+        (
+            "0|carbon_diff_for_humans_in(other, tz=tz)",
+            carbon::diff_for_humans_in(locale, &tokyo, carbon::Relative::To(&other)).unwrap(),
+        ),
+        (
+            "0|diff_for_humans(other, tz=tz)",
+            carbon::diff_for_humans(&tokyo, carbon::Relative::To(&other)).unwrap(),
+        ),
+        (
+            "'1970-01-01T09:00:00'|carbon_format('U e', tz=tz)",
+            carbon::format(&tokyo, "U e").unwrap(),
+        ),
+        (
+            "'1970-01-01T00:00:00+00:00[UTC]'|carbon_format('H:i e', tz=tz)",
+            carbon::format(&tokyo, "H:i e").unwrap(),
+        ),
+    ] {
+        let actual = env
+            .render_str(
+                &format!("{{{{ {template} }}}}"),
+                context! { tz => "Asia/Tokyo", other => 86400 },
+            )
+            .unwrap();
+        assert_eq!(actual, expected, "{template}");
+    }
+}
+
+#[test]
+fn emits_raw_blade_json_and_php_html_escaping_only_for_the_explicit_filters() {
+    let mut env = environment(&FormattingConfig::default());
+    env.add_template("escape.html", r#"<script>const data = {{ payload|blade_json }};</script><div data-json='{{ payload|blade_json }}' data-standard="{{ payload|php_json_encode }}">{{ html|php_e(double_encode=false) }}</div>"#).unwrap();
+    let payload = "</script>\u{2028}'\"&";
+    let blade = php::json_encode(payload, php::JsonFlags::BLADE).unwrap();
+    let escaped = php::e_with("&amp; < > \" '", false).unwrap();
+    let rendered = env
+        .get_template("escape.html")
+        .unwrap()
+        .render(context! { payload, html => "&amp; < > \" '" })
+        .unwrap();
+    assert!(rendered.starts_with(&format!(
+        "<script>const data = {blade};</script><div data-json='{blade}' "
+    )));
+    assert!(rendered.contains("data-standard=\"&quot;"), "{rendered}");
+    assert!(rendered.ends_with(&format!(">{escaped}</div>")));
+    assert_eq!(
+        env.render_str("{{ none|php_json_encode }}|{{ none|blade_json }}", ())
+            .unwrap(),
+        "null|null"
+    );
 }

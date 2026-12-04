@@ -213,8 +213,27 @@ fn find_units<T: PartialEq>(haystack: &[T], needle: &[T], offset: i64) -> Option
     if needle.is_empty() {
         return Some(Some(start));
     }
-    let found = haystack[start..]
-        .windows(needle.len())
-        .position(|candidate| candidate == needle);
-    Some(found.map(|index| start + index))
+    if needle.len() > haystack.len() - start {
+        return Some(None);
+    }
+    let mut prefix = vec![0; needle.len()];
+    let mut matched = 0;
+    for (index, item) in needle.iter().enumerate().skip(1) {
+        while matched > 0 && *item != needle[matched] {
+            matched = prefix[matched - 1];
+        }
+        matched += usize::from(*item == needle[matched]);
+        prefix[index] = matched;
+    }
+    matched = 0;
+    for (index, item) in haystack.iter().enumerate().skip(start) {
+        while matched > 0 && *item != needle[matched] {
+            matched = prefix[matched - 1];
+        }
+        matched += usize::from(*item == needle[matched]);
+        if matched == needle.len() {
+            return Some(Some(index + 1 - matched));
+        }
+    }
+    Some(None)
 }

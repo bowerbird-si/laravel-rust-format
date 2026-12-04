@@ -7,7 +7,7 @@ use laravel_rust_format::{FormattingConfig, register_filters};
 const FRAMEWORK_NAMES: &str = "
     date for_humans compact_for_humans escape e js
     vite vite_react_refresh csp_nonce head url route attributes vendor_asset csrf_token csrf_field
-    session error old app_name app_url mail_logo mail_text
+    session error old app_name app_url mail_logo mail_text feature
 ";
 
 // MiniJinja 2.24, src/defaults.rs, including optional filters.
@@ -19,9 +19,10 @@ const MINIJINJA_FILTERS: &str = "
 ";
 
 // minijinja-contrib 2.24, src/lib.rs::add_to_environment, including optional features.
+// The adapter deliberately owns now() so it uses the Laravel application clock.
 const CONTRIB_NAMES: &str = "
     pluralize filesizeformat truncate striptags wordcount wordwrap datetimeformat timeformat
-    dateformat random now lipsum randrange cycler joiner
+    dateformat random lipsum randrange cycler joiner
 ";
 
 #[test]
@@ -51,6 +52,9 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
     // Probe the live built-in environment with every name exercised by the render fixture.
     let template = include_str!("../../../conformance/render/formatting.html");
     for name in template.lines().filter_map(|line| {
+        if !cfg!(feature = "markdown") && line.contains("|str_") && line.contains("markdown") {
+            return None;
+        }
         let (_, expression) = line.split_once('|')?;
         expression
             .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -69,6 +73,22 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
         assert!(
             !builtins.globals().any(|(global, _)| global == name),
             "{name:?} is a built-in global"
+        );
+    }
+}
+
+#[test]
+fn registers_clock_globals_without_shadows_in_the_framework_or_default_minijinja() {
+    let mut adapter = Environment::empty();
+    register_filters(&mut adapter, &FormattingConfig::default());
+    let builtin = Environment::new();
+    for name in ["plural", "now", "time", "php_date"] {
+        assert!(adapter.globals().any(|(global, _)| global == name), "{name}");
+        assert!(!builtin.globals().any(|(global, _)| global == name), "{name}");
+        assert!(
+            !FRAMEWORK_NAMES
+                .split_ascii_whitespace()
+                .any(|existing| existing == name)
         );
     }
 }

@@ -13668,6 +13668,32 @@
                 }
             ],
             "out": "-2,521,912,461,316%"
+        },
+        {
+            "id": "clamp-nan-inexact-integer-min",
+            "fn": "clamp",
+            "args": [
+                {
+                    "t": "float",
+                    "v": "NAN"
+                },
+                -9007199254740993,
+                0
+            ],
+            "out": -9007199254740993
+        },
+        {
+            "id": "clamp-inexact-integer-nan-min",
+            "fn": "clamp",
+            "args": [
+                -9007199254740993,
+                {
+                    "t": "float",
+                    "v": "NAN"
+                },
+                0
+            ],
+            "out": 0
         }
     ]
 }

@@ -26543,6 +26543,19 @@
                 "LLLL"
             ],
             "out": "Wednesday, May 1, 2024 2:30 PM"
+        },
+        {
+            "id": "iso-x-scientific-midpoint-retains-zero",
+            "fn": "iso_format",
+            "args": [
+                "en",
+                {
+                    "t": "date",
+                    "v": "5138-11-16T09:46:40.005+00:00[UTC]"
+                },
+                "x"
+            ],
+            "out": "1.0000000000000E+14"
         }
     ]
 }

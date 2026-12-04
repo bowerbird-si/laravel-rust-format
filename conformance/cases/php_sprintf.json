@@ -1707,6 +1707,7 @@
         {"id": "sprintf-exp-tie-5-2-1","fn": "sprintf","args": ["%.1e",{"t": "float","bits": "c003ffffffffffff"}]},
         {"id": "sprintf-exp-tie-5-2-2","fn": "sprintf","args": ["%.2e",{"t": "float","bits": "c003ffffffffffff"}]},
         {"id": "sprintf-exp-tie-5-2-3","fn": "sprintf","args": ["%.3e",{"t": "float","bits": "c003ffffffffffff"}]},
-        {"id": "sprintf-exp-tie-5-2-4","fn": "sprintf","args": ["%.4e",{"t": "float","bits": "c003ffffffffffff"}]}
+        {"id": "sprintf-exp-tie-5-2-4","fn": "sprintf","args": ["%.4e",{"t": "float","bits": "c003ffffffffffff"}]},
+        {"id": "sprintf-general-midpoint-retains-zero","fn": "sprintf","args": ["%.3g",1005]}
     ]
 }

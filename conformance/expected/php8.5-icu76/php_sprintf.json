@@ -20412,6 +20412,15 @@
                 }
             ],
             "out": "-2.5000e+0"
+        },
+        {
+            "id": "sprintf-general-midpoint-retains-zero",
+            "fn": "sprintf",
+            "args": [
+                "%.3g",
+                1005
+            ],
+            "out": "1.00e+3"
         }
     ]
 }
