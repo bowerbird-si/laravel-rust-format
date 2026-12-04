@@ -1,7 +1,6 @@
-# Conformance: PHP is the oracle
+# Conformance
 
-Every function in this repository is tested against output that **PHP itself** generated. Nobody
-writes expected output by hand.
+PHP generates the reference fixtures. The Rust suite compares exact output and checks the recorded exceptions. Random values are checked by properties.
 
 ```text
 conformance/
@@ -14,18 +13,44 @@ conformance/
 
 `<runtime>` is `php<major>.<minor>-icu<major>`, for example `php8.4-icu72`. The Rust tests
 (`crates/core/tests/conformance_<group>.rs`) run every case for every runtime directory present and
-fail on any byte difference.
+check exact bytes, property results and the differences listed in the [parity guide](../docs/parity.md).
 
 ## Runtimes
 
 | Runtime | Where | Status |
 | --- | --- | --- |
-| `php8.4-icu72` | `dunglas/frankenphp:1.13.1-php8.4-bookworm` (digest-pinned in `generate.sh`) | **Normative**: the production runtime this package was built for |
-| `php8.4-icu76`, `php8.5-icu76` | Debian 13 `php8.4` / `php8.5` packages | Also checked; differences from the normative runtime are listed in `docs/parity.md` |
+| `php8.4-icu72` | `dunglas/frankenphp:1.13.1-php8.4-bookworm` (digest-pinned in `generate.sh`) | Normative reference |
+| `php8.4-icu76`, `php8.5-icu76` | Debian 13 `php8.4` / `php8.5` packages | Also checked; differences from the normative runtime are listed in the [parity guide](../docs/parity.md) |
 
-Only `Number` output depends on ICU. Everything else depends on PHP, Laravel, Carbon,
-doctrine/inflector and voku/portable-ascii, whose versions are pinned in `php/composer.lock` and
-recorded in every expected file.
+Generated headers identify the PHP and ICU builds. Composer pins Laravel, Carbon, Doctrine Inflector,
+Portable ASCII, League CommonMark, Ramsey UUID and Symfony UID. Number data is captured from each
+ICU version. The PHP builds also differ in mbstring and PCRE2 Unicode tables.
+
+Run Rust checks with `PCRE2_SYS_STATIC=1` to build the bundled PCRE2 10.46. The ICU 72 reference
+uses PHP's PCRE2 10.44 with Unicode 15. The Debian builds use PCRE2 10.45 with Unicode 16.
+The [regex parity notes](../docs/parity.md#regex) describe how these builds differ.
+
+## Fixture groups
+
+| Group | Coverage |
+| --- | --- |
+| `php`, `value`, `php_values`, `php_sprintf`, `php_json` | Numeric formatting, PHP value coercion, arrays, formatted strings and JSON |
+| `php_strings` | Byte strings, mbstring, markup, escaping and codecs |
+| `str_ascii`, `str_case`, `str_plural` | Transliteration, display-width limits, case and inflection |
+| `str_search`, `str_transform` | Search, slicing, validation and transformations |
+| `str_pattern` | Regex, Markdown output and properties of random strings, passwords and identifiers |
+| `number`, `number_ext` | Number formatting, ranges, locales, English spelling and parsing |
+| `carbon_format`, `carbon_diff` | PHP date tokens, string conversions and relative time |
+| `carbon_calendar`, `carbon_locale` | Calendar arithmetic, comparisons and localized formats |
+
+Use `php8.4 conformance/tools/carbon_locale_data.php` to regenerate the locale tables.
+Run `python3 conformance/tools/carbon_locale_cases.py` and `conformance/generate.sh carbon_locale`
+to refresh the curated fixture group. The case generator accepts `--all-locales` for a temporary
+sweep. CI regenerates the ICU 72 number tables with `conformance/tools/number_currency_data.php`
+and `conformance/tools/number_ext_data.php` in the pinned PHP image.
+
+The [adapter render fixture](render/formatting.html) exercises the template filters. Its expected
+HTML is generated from Rust core calls and MiniJinja's escaping rules.
 
 ## Adding a case
 
@@ -39,7 +64,7 @@ recorded in every expected file.
    (`Carbon::setTestNow`) for that case, or set `now` once at the top of the file.
 2. If `fn` is new, register it in `php/functions/<group>.php` and map it in the group's Rust test.
 3. Run `conformance/generate.sh <group>` and commit the changed `expected/` files.
-4. Run `cargo test`.
+4. Run `PCRE2_SYS_STATIC=1 nice -n 10 cargo test`.
 
 ## The value format
 

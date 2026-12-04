@@ -13,23 +13,17 @@ repository.workspace = true
 authors.workspace = true
 
 [features]
-default = ["str-search", "str-transform", "str-pattern", "number-ext", "carbon-calendar", "carbon-locale", "php-strings"]
+default = ["markdown", "random"]
+markdown = ["dep:comrak"]
+random = ["dep:getrandom"]
 serde_json = ["dep:serde_json"]
-# Development gates for modules being written in parallel (wave 2). Collapsed before release.
-str-search = ["dep:pcre2"]
-str-transform = []
-str-pattern = ["dep:pcre2", "dep:comrak", "dep:getrandom"]
-number-ext = []
-carbon-calendar = []
-carbon-locale = []
-# Every Carbon locale (796 codes beyond the curated set, about 1.7 MB of tables). Not in the defaults.
-carbon-locale-all = ["carbon-locale"]
-php-strings = []
+# All 824 Carbon locale codes. The curated 28 are always available.
+carbon-locale-all = []
 
 [dependencies]
 comrak = { version = "0.57", default-features = false, optional = true }
 getrandom = { version = "0.4", optional = true }
-pcre2 = { version = "0.2.11", optional = true }
+pcre2 = "0.2.11"
 jiff = { workspace = true }
 serde_json = { workspace = true, optional = true }
 

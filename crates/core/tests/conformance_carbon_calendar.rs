@@ -1,5 +1,3 @@
-#![cfg(feature = "carbon-calendar")]
-
 mod common;
 
 use common::{Case, V, run_group, unknown};

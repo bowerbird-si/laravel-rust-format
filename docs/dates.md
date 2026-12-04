@@ -139,3 +139,78 @@ The comparison instant and the wording are independent. Set the wording with `sy
 | `CEIL` (128) | `.ceil()` | Rounds excess parts up. |
 
 When multiple rounding flags are set, `ROUND` takes precedence, then `CEIL`, then `FLOOR`. Rounding uses the full interval before the display cutoff, including fractional seconds. [Known time zone differences](parity.md#dates)
+
+## Calendar arithmetic and comparisons
+
+Calendar functions live in `laravel_rust_format_core::carbon` and accept any `CarbonInput`. Pass a Jiff `ZonedDateTime` when the zone matters. Civil dates and timestamps are interpreted in UTC. Pass dates by reference to keep using the originals.
+
+```rust
+use jiff::civil::date;
+use laravel_rust_format_core::carbon::{add_months, add_months_no_overflow, end_of_month};
+
+let jan_31 = date(2024, 1, 31);
+assert_eq!(add_months(jan_31, 1).unwrap().date(), date(2024, 3, 2));
+assert_eq!(add_months_no_overflow(jan_31, 1).unwrap().date(), date(2024, 2, 29));
+assert_eq!(
+    end_of_month(date(2024, 2, 1)).unwrap().datetime().to_string(),
+    "2024-02-29T23:59:59.999999",
+);
+```
+
+Whole calendar days normally preserve the local time on the clock. Hours represent elapsed time, so 24 hours can land at a different local time. Fractional days apply the whole calendar days first, then add the fractional remainder as elapsed time.
+
+```rust
+use jiff::ZonedDateTime;
+use laravel_rust_format_core::carbon::{
+    DifferenceOptions, add_days, add_hours, diff_in_days, diff_in_days_with, is_tomorrow,
+};
+
+let now: ZonedDateTime = "2024-03-10T00:00:00-05:00[America/New_York]".parse().unwrap();
+let tomorrow = add_days(&now, 1).unwrap();
+assert_eq!(tomorrow.hour(), 0);
+assert_eq!(add_hours(&now, 24).unwrap().hour(), 1);
+assert!(is_tomorrow(&tomorrow, &now).unwrap());
+assert_eq!(diff_in_days(&tomorrow, &now).unwrap(), -1.0);
+assert_eq!(
+    diff_in_days_with(&now, &tomorrow, DifferenceOptions::default().utc(true)).unwrap(),
+    23.0 / 24.0,
+);
+```
+
+Use a `CalendarUnit` to dispatch at runtime. The supported units vary by operation. For example, Carbon can add a century, but its `diffInUnit()` has no century unit. `DifferenceOptions::default()` uses signed results and Carbon's default zone handling. The filtered weekday and weekend-day functions return integer counts.
+
+## Localized formats and relative times
+
+Carbon offers two format languages. `iso_format` uses Moment-style tokens and escapes literal text
+with brackets. `translated_format` uses PHP `date()` letters and translates month names, weekday
+names, meridiems and ordinal suffixes. Both helpers use English by default. Pass a `Locale` to the
+corresponding `_in` helper to select a translation for a single call.
+
+```rust
+use laravel_rust_format_core::carbon::{
+    Locale, Relative, calendar_in, diff_for_humans_in, iso_format, translated_format_in,
+};
+
+let day = jiff::civil::date(2024, 2, 29);
+let time = day.at(14, 30, 0, 0);
+let french = Locale::new("fr");
+let russian = Locale::new("ru");
+
+assert_eq!(iso_format(time, "dddd, MMMM Do [at] LT"), "Thursday, February 29th at 2:30 PM");
+assert_eq!(translated_format_in(russian, day, "j F"), "29 февраля");
+assert_eq!(calendar_in(french, time, day), "Aujourd’hui à 14:30");
+
+let now = "2024-02-29T14:30:00+00:00[UTC]".parse().unwrap();
+let earlier = day.at(12, 30, 0, 0);
+assert_eq!(diff_for_humans_in(french, earlier, Relative::Now(now)), "il y a 2 heures");
+```
+
+Month and weekday forms can depend on the full format. For example, Polish `MMMM` yields
+`luty`, while `D MMMM` yields `29 lutego` on February 29. Carbon's `e`
+token numbers weekdays from Sunday. Locale week settings apply to `w` and `g` families.
+
+`calendar` uses the subject's time zone to interpret the comparison date. Use `Relative::To`
+for localized before/after wording or `Relative::Now` for localized ago/from-now wording.
+References are explicit and the results are independent of the system clock.
+
+Community package, not affiliated with Laravel.

@@ -50,16 +50,17 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
 
     // Probe the live built-in environment with every name exercised by the render fixture.
     let template = include_str!("../../../conformance/render/formatting.html");
-    for name in template
-        .lines()
-        .filter_map(|line| {
-            let (_, expression) = line.split_once('|')?;
-            expression
-                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-                .next()
-        })
-        .chain(adapter.globals().map(|(name, _)| name))
-    {
+    for name in template.lines().filter_map(|line| {
+        let (_, expression) = line.split_once('|')?;
+        expression
+            .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .next()
+    }) {
+        assert_eq!(
+            adapter.render_str("{{ name is filter }}", context! { name }).unwrap(),
+            "True",
+            "fixture uses an unregistered adapter filter {name:?}"
+        );
         assert_eq!(
             builtins.render_str("{{ name is filter }}", context! { name }).unwrap(),
             "False",

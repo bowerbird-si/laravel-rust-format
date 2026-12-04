@@ -15,7 +15,7 @@ conformance/generate.sh php
 nice -n 10 cargo test -p laravel-rust-format-core --test conformance_php
 ```
 
-Omit the group name to regenerate all groups on the installed local runtimes. `RUNTIMES=icu72 conformance/generate.sh` selects the pinned PHP 8.4 / ICU 72 image and requires Docker. That fixture set is pending. Never edit expected output by hand. Refresh the count tables in the [README](README.md#php-is-the-oracle) and [parity guide](docs/parity.md#reference-versions-and-counts) with `python3 docs/tools/stats.py` if coverage changes.
+Omit the group name to regenerate all groups on the installed local runtimes. `RUNTIMES=icu72 conformance/generate.sh` selects the pinned PHP 8.4 / ICU 72 image and requires Docker. CI also regenerates that fixture set. Never edit expected output by hand. Refresh the count tables in the [README](README.md#php-is-the-oracle) and [parity guide](docs/parity.md#reference-versions-and-counts) with `python3 docs/tools/stats.py` if coverage changes.
 
 ## Add a helper
 
@@ -29,7 +29,8 @@ From the repository root, use the generator for the data you changed.
 
 | Data | Generator command | Inputs |
 | --- | --- | --- |
-| Unicode case, uppercase category and width | `python3 conformance/tools/unicode_tables.py` | Pinned, checksum-verified Unicode data. Use `--data-dir` to read versioned data from disk. |
+| Unicode case and uppercase category | `python3 conformance/tools/unicode_tables.py` | Pinned, checksum-verified Unicode data. Use `--data-dir` to read versioned data from disk. |
+| PHP HTML entities and display widths | `python3 conformance/tools/php_strings_tables.py` | PHP 8.4 public API measurements. |
 | English inflection | `python3 conformance/tools/inflector.py` | Installed Composer sources, PHP 8.4 and the pinned word list. |
 | Portable ASCII | `python3 conformance/tools/portable_ascii.py` | Installed Portable ASCII sources read through PHP 8.4. |
 | English currency | `php8.4 conformance/tools/number_currency_data.php` | PHP intl in the target ICU runtime. The optional output directory should already contain the other ICU tables when adding a version. |

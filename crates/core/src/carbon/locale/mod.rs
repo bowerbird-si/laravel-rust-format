@@ -19,7 +19,8 @@ mod data_all;
 
 use jiff::ZonedDateTime;
 
-use super::{CarbonInput, Relative, diff_for_humans, format};
+use super::diff::Unit;
+use super::{CarbonInput, DiffForHumans, DiffSyntax, Relative, diff_for_humans, format};
 
 /// An installed Carbon translation, equivalent to selecting `$date->locale($code)`.
 ///
@@ -856,33 +857,30 @@ fn calendar_index(date: &ZonedDateTime, reference: &ZonedDateTime) -> usize {
 /// assert_eq!(diff_for_humans_in(Locale::new("fr"), earlier, Relative::Now(now)), "il y a 2 heures");
 /// ```
 pub fn diff_for_humans_in(locale: Locale, date: impl CarbonInput, relative: Relative<'_>) -> String {
-    let difference = diff_for_humans(date, relative);
     if locale == Locale::default() {
-        return difference;
+        return diff_for_humans(date, relative);
     }
 
-    // The existing one-part English formatter is the entry point to Carbon's interval selection.
-    // Keep decoding its stable output here until the diff module exposes the selected unit.
-    let (interval, direction) = [" ago", " from now", " before", " after"]
-        .iter()
-        .enumerate()
-        .find_map(|(index, suffix)| difference.strip_suffix(suffix).map(|interval| (interval, index)))
-        .expect("an English relative difference has a suffix");
-    let (number, unit) = interval
-        .split_once(' ')
-        .expect("a single interval has a count and unit");
-    let count = number.parse().expect("the English count is an integer");
-    let unit = match unit.trim_end_matches('s') {
-        "year" => 0,
-        "month" => 1,
-        "week" => 2,
-        "day" => 3,
-        "hour" => 4,
-        "minute" => 5,
-        "second" => 6,
+    let difference = DiffForHumans::new().difference(date, relative);
+    let direction = match (difference.syntax, difference.future) {
+        (DiffSyntax::RelativeToNow, false) => 0,
+        (DiffSyntax::RelativeToNow, true) => 1,
+        (DiffSyntax::RelativeToOther, false) => 2,
+        (DiffSyntax::RelativeToOther, true) => 3,
+        _ => unreachable!("the default syntax is relative to now or another date"),
+    };
+    let (unit, count) = difference.parts[0];
+    let unit = match unit {
+        Unit::Year => 0,
+        Unit::Month => 1,
+        Unit::Week => 2,
+        Unit::Day => 3,
+        Unit::Hour => 4,
+        Unit::Minute => 5,
+        Unit::Second => 6,
         _ => unreachable!("the default minimum unit is seconds"),
     };
-    locale.data().relative[direction][unit].render(count)
+    locale.data().relative[direction][unit].render(i32::try_from(count).expect("a single interval count fits in i32"))
 }
 
 #[cfg(all(test, feature = "carbon-locale-all"))]

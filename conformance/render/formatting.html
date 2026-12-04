@@ -35,4 +35,44 @@
   <li>{{ markup|str_upper }}</li>
   <li>{{ missing|number_format }}</li>
   <li>{{ none|carbon_format }}</li>
+  <li>{{ "id:42"|str_after(":") }}</li>
+  <li>{{ "a:b:c"|str_after_last(":") }}</li>
+  <li>{{ "id:42"|str_before(":") }}</li>
+  <li>{{ "a:b:c"|str_before_last(":") }}</li>
+  <li>{{ "[a][b]"|str_between("[", "]") }}</li>
+  <li>{{ "[a][b]"|str_between_first("[", "]") }}</li>
+  <li>{{ "user name"|str_camel }}</li>
+  <li>{{ "UserName"|str_snake(delimiter=".") }}</li>
+  <li>{{ "user name"|str_studly }}</li>
+  <li>{{ "UserName"|str_kebab }}</li>
+  <li>{{ "abcdef"|str_mask("*", 1, length=3) }}</li>
+  <li>{{ "猫"|str_pad_left(3, "-") }}</li>
+  <li>{{ "猫"|str_pad_right(3, "-") }}</li>
+  <li>{{ "猫"|str_pad_both(4, "-") }}</li>
+  <li>{{ "Été"|str_replace("é", "x", case_sensitive=false) }}</li>
+  <li>{{ " one\t  two "|str_squish }}</li>
+  <li>{{ "one two"|str_word_wrap(4, " / ") }}</li>
+  <li>{{ "notes from the road"|str_apa }}</li>
+  <li>{{ "ada lovelace"|str_initials(capitalize=true) }}</li>
+  <li>{{ "ID-42"|str_match("/ID-([0-9]+)/") }}</li>
+  <li>{{ "ID-42"|str_is_match("/^ID-/") }}</li>
+  <li>{{ "blue blue"|str_replace_matches("/blue/", "red", limit=1) }}</li>
+  <li>{{ "**hello**"|str_markdown }}</li>
+  <li>{{ "**hello**<br>"|str_inline_markdown(html_input="strip") }}</li>
+  <li>{{ 100000|number_spell(locale="en_IN") }}</li>
+  <li>{{ 123|number_spell_ordinal }}</li>
+  <li>{{ 1234.5|number_format_intl(locale="fr") }}</li>
+  <li>{{ 12.5|number_percentage(1, locale="fr") }}</li>
+  <li>{{ 1234.5|number_currency("EUR", locale="fr") }}</li>
+  <li>{{ 21|number_ordinal(locale="en_GB") }}</li>
+  <li>{{ zoned|carbon_iso_format("LLLL", locale="fr") }}</li>
+  <li>{{ zoned|carbon_translated_format("l j F", locale="fr") }}</li>
+  <li>{{ zoned|carbon_calendar(other, locale="fr") }}</li>
+  <li>{{ zoned|carbon_diff_for_humans_in(other, locale="fr") }}</li>
+  <li>{{ "<b>line</b>\nnext"|php_nl2br(is_xhtml=false) }}</li>
+  <li>{{ "x"|php_str_pad(4, "-", side=2) }}</li>
+  <li>{{ "one two"|php_wordwrap(4, " / ") }}</li>
+  <li>{{ "<b>bold</b><i>italic</i>"|php_strip_tags(["b"]) }}</li>
+  <li>{{ missing|str_match }}</li>
+  <li>{{ none|carbon_calendar }}</li>
 </ul>

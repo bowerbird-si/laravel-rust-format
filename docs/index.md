@@ -5,10 +5,10 @@ Use the core in any Rust project. Use the adapter when you want the same formatt
 | If you want to… | Read |
 | --- | --- |
 | Install a crate and format your first values | [Getting started](getting-started.md) |
-| Port PHP rounding, numeric output or ASCII case | [PHP functions](php-functions.md) |
-| Keep existing slugs, truncated text and inflection | [Strings](strings.md) |
-| Format English amounts, units and ranges | [Numbers](numbers.md) |
-| Keep PHP date patterns and Carbon relative times | [Dates](dates.md) |
+| Port PHP values, rounding, string operations and escaping | [PHP functions](php-functions.md) |
+| Keep existing slugs, search and transforms, regex, Markdown and identifiers | [Strings](strings.md) |
+| Format localized amounts and spell out or parse English numbers | [Numbers](numbers.md) |
+| Keep PHP date patterns, Carbon calendar rules and localized relative times | [Dates](dates.md) |
 | Look up a template filter or function | [MiniJinja templates](templates.md) |
 | Register the provider or freeze the app clock | [Laravel integration](laravel-integration.md) |
 | Find the Rust and MiniJinja equivalents of a PHP call | [Migrating from PHP](migrating-from-php.md) |
@@ -16,3 +16,5 @@ Use the core in any Rust project. Use the adapter when you want the same formatt
 | Get a quick answer | [FAQ](faq.md) |
 
 See [Contributing](../CONTRIBUTING.md) to add a fixture or a helper.
+
+Community package, not affiliated with Laravel.
