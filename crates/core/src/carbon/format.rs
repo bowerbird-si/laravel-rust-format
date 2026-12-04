@@ -246,10 +246,7 @@ fn write_zone_letter(out: &mut String, date: &ZonedDateTime, letter: char) {
             None if seconds == 0 => write!(out, "{sign}{hours:02}:{minutes:02}"),
             None => write!(out, "{sign}{hours:02}:{minutes:02}:{seconds:02}"),
         },
-        'I' => {
-            let info = zone.to_offset_info(date.timestamp());
-            write!(out, "{}", u8::from(info.dst().is_dst()))
-        }
+        'I' => write!(out, "{}", u8::from(super::dst::php_is_dst(zone, date.timestamp()))),
         'O' => write!(out, "{sign}{hours:02}{minutes:02}"),
         'P' => write!(out, "{sign}{hours:02}:{minutes:02}"),
         'p' => {

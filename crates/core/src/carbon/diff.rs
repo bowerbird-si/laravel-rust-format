@@ -881,8 +881,8 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
     let mut total_days = b.duration_since(a).as_secs() / 86400;
     let clock_delta = time_micros(later.time()) - time_micros(earlier.time());
 
-    let earlier_dst = earlier.time_zone().to_offset_info(earlier.timestamp()).dst().is_dst();
-    let later_dst = later.time_zone().to_offset_info(later.timestamp()).dst().is_dst();
+    let earlier_dst = super::dst::php_is_dst(earlier.time_zone(), earlier.timestamp());
+    let later_dst = super::dst::php_is_dst(later.time_zone(), later.timestamp());
     let mut first_fold_borrow = false;
     let mut clock = if a == b {
         if offset_delta < 0 && clock_delta < 0 {
