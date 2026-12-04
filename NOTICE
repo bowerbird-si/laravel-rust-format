@@ -11,10 +11,12 @@ Copyright (c) Taylor Otwell
 MIT License
 
 --------------------------------------------------------------------------------
-Carbon (nesbot/carbon): format(), diffForHumans() and its English language strings
+Carbon (nesbot/carbon) 3.15.1: date formats, calendar rules, and language strings
 https://github.com/briannesbitt/Carbon
 Copyright (C) Brian Nesbitt
-English strings (src/Carbon/Lang/en.php) by Milos Sakovic, Paul and Pete Scopes (pdscopes)
+English strings (src/Carbon/Lang/en.php) by Milos Sakovic, Paul and Pete Scopes (pdscopes).
+The per-language authors from Carbon's src/Carbon/Lang files are credited in the generated
+crates/core/src/carbon/locale/data.rs and crates/core/src/carbon/locale/data_all.rs headers.
 MIT License
 
 --------------------------------------------------------------------------------
@@ -48,9 +50,30 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Unicode data (display width and case tables) and ICU/CLDR data (currency tables) are generated
-from data files under the Unicode License v3: https://www.unicode.org/license.txt
+Unicode Character Database 15.0 and 16.0: case, categories, and Script_Extensions.
+ICU/CLDR 72.1 and 76.1: currency, locale patterns, English spellout and parsing data.
 Copyright (c) 1991-2026 Unicode, Inc.
+Unicode License v3: https://www.unicode.org/license.txt
+ICU licence and third-party notices: https://unicode-org.github.io/icu/userguide/icu/license.html
+
+PHP 8.4.27 public API measurements: mbstring display widths and HTML translation tables.
+https://www.php.net/license/3_01.txt
+The Python standard library's HTML5 entity names (PSF License) nominate aliases tested by PHP.
+
+PCRE2 10.46 is bundled with the pcre2-sys dependency for static builds and carries
+a BSD licence, with separate notices for the JIT component. The copyright and licence
+terms are included in pcre2-sys's upstream distribution.
+https://github.com/PCRE2Project/pcre2/blob/pcre2-10.46/LICENCE
+
+League CommonMark 2.10.7, Ramsey UUID 4.9.4 and Symfony UID 8.1.9 are PHP oracle
+dependencies under the MIT licence.
+
+CommonMark 0.31.2 examples (CommonMark spec authors) and cmark-gfm extension examples
+from 0.29.0.gfm.13 (Yuki Izumi and cmark-gfm contributors) are adapted to the JSON fixture
+format under Creative Commons Attribution-ShareAlike 4.0 International.
+https://spec.commonmark.org/0.31.2/
+https://github.com/github/cmark-gfm/blob/0.29.0.gfm.13/test/extensions.txt
+https://creativecommons.org/licenses/by-sa/4.0/
 
 "Laravel" is a trademark of Laravel Holdings Inc. This is a community package; it is not
 affiliated with or endorsed by Laravel or by the Carbon project.

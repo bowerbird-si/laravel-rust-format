@@ -478,6 +478,17 @@ fn width_of(character: char) -> usize {
     1 + usize::from(tables::WIDE.get(index).is_some_and(|&(start, _)| start <= scalar))
 }
 
+pub(crate) fn width_prefix(value: &str, mut width: usize) -> &str {
+    for (index, character) in value.char_indices() {
+        let columns = width_of(character);
+        let Some(remaining) = width.checked_sub(columns) else {
+            return &value[..index];
+        };
+        width = remaining;
+    }
+    value
+}
+
 /// PHP's `mb_strwidth($string, 'UTF-8')`. A combining mark counts as one column.
 ///
 /// ```
@@ -511,18 +522,8 @@ pub fn mb_strimwidth(value: &str, start: i64, width: i64, marker: &str) -> Resul
     if measured <= width {
         return Ok(tail.to_string());
     }
-    let mut remaining = width.saturating_sub(mb_strwidth(marker));
-    let end = tail
-        .char_indices()
-        .find_map(|(index, character)| match remaining.checked_sub(width_of(character)) {
-            Some(left) => {
-                remaining = left;
-                None
-            }
-            None => Some(index),
-        })
-        .unwrap_or(tail.len());
-    Ok(format!("{}{marker}", &tail[..end]))
+    let prefix = width_prefix(tail, width.saturating_sub(mb_strwidth(marker)));
+    Ok(format!("{prefix}{marker}"))
 }
 
 /// PHP's `mb_str_split($string, $length, 'UTF-8')`. An empty string gives an empty list.

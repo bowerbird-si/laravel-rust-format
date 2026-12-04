@@ -11,8 +11,6 @@
 
 mod tables;
 
-pub(super) use tables::WIDE;
-
 pub(super) fn in_ranges(character: char, ranges: &[(u32, u32)]) -> bool {
     let point = u32::from(character);
     let next = ranges.partition_point(|&(_, end)| end < point);

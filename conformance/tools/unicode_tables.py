@@ -13,7 +13,6 @@ SHA256 = {
     "UnicodeData.txt": "ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f",
     "SpecialCasing.txt": "8d5de354eef79f2395a54c9c7dcebbaf3d30fc962d0f85611ea97aa973a0c451",
     "DerivedCoreProperties.txt": "39d35161f2954497f69e08bdb9e701493f476a3d30222de20028feda36c1dabd",
-    "EastAsianWidth.txt": "43adc76c0686a42cb370764eb8cfe2b2a45b10b855e5572a2db4a0eecce15d5b",
 }
 PCRE_UNICODE_VERSION = "15.0.0"
 PCRE_UNICODE_DATA_SHA256 = "806e9aed65037197f1ec85e12be6e8cd870fc5608b4de0fffd990f689f376a73"
@@ -117,10 +116,6 @@ def generate(data_dir):
     for area, name, *_ in ucd_rows("DerivedCoreProperties.txt", data_dir):
         if name in properties:
             properties[name].append(span(area))
-    wide = [
-        span(area) for area, width in ucd_rows("EastAsianWidth.txt", data_dir)
-        if width in {"F", "W"}
-    ]
 
     uppercase_letters = [
         (int(row[0], 16), int(row[0], 16))
@@ -140,7 +135,6 @@ def generate(data_dir):
     ]
 
     for name, ranges in (
-        ("WIDE", wide),
         ("CASED", properties["Cased"]),
         ("CASE_IGNORABLE", properties["Case_Ignorable"]),
         ("UPPERCASE_LETTER", uppercase_letters),

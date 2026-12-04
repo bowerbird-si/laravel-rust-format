@@ -55,6 +55,10 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
         ("str_upper", str::upper),
         ("str_lower", str::lower),
         ("str_singular", str::singular),
+        ("str_camel", str::camel),
+        ("str_kebab", str::kebab),
+        ("str_squish", str::squish),
+        ("str_apa", str::apa),
     ] {
         add_text_filter(env, name, move |value, _| Ok(transform(value)));
     }
@@ -114,8 +118,14 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
         Ok(str::plural(text(&word)?, count))
     });
 
+    register_string_filters(env);
+
     add_number_filter(env, "number_format_intl", |value, args| {
-        Ok(match precision(args, None)? {
+        let precision = precision(args, None)?;
+        if let Some(locale) = number_locale(args)? {
+            return Ok(locale.format(value, precision));
+        }
+        Ok(match precision {
             Some(precision) => number::format_with(value, precision),
             None => number::format(value),
         })
@@ -125,7 +135,6 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
             "number_file_size",
             number::file_size_with as fn(PhpNumber, Precision) -> String,
         ),
-        ("number_percentage", number::percentage_with),
         ("number_abbreviate", number::abbreviate_with),
     ] {
         add_number_filter(env, name, move |value, args| {
@@ -135,21 +144,214 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
             ))
         });
     }
+    add_number_filter(env, "number_percentage", |value, args| {
+        let precision = precision(args, Some(0))?.unwrap_or(Precision::Exact(0));
+        Ok(match number_locale(args)? {
+            Some(locale) => locale.percentage(value, precision),
+            None => number::percentage_with(value, precision),
+        })
+    });
     let currency = config.currency.clone();
     add_number_filter(env, "number_currency", move |value, args| {
-        let code = args.optional("code")?.unwrap_or(currency.as_str());
+        let code = args.optional("code")?;
         let precision = args.optional("precision")?;
-        number::currency_with(value, code, number::IcuData::default(), precision)
-            .ok_or_else(|| invalid(format!("number_currency can't format currency code {code:?}")))
+        let formatted = match number_locale(args)? {
+            Some(locale) => locale.with_currency(&currency).currency(value, code, precision),
+            None => number::currency_with(value, code.unwrap_or(&currency), number::IcuData::default(), precision),
+        };
+        formatted.ok_or_else(|| invalid(format!("can't format currency code {:?}", code.unwrap_or(&currency))))
     });
     add_number_filter(env, "number_for_humans", |value, args| {
         let precision = precision(args, Some(0))?.unwrap_or(Precision::Exact(0));
         let abbreviate = args.optional("abbreviate")?.unwrap_or(false);
         Ok(number::for_humans_with(value, precision, abbreviate))
     });
-    add_number_filter(env, "number_ordinal", |value, _| Ok(number::ordinal(value)));
+    add_number_filter(env, "number_ordinal", |value, args| match number_locale(args)? {
+        Some(locale) => locale.ordinal(value).map_err(core_error),
+        None => Ok(number::ordinal(value)),
+    });
+    add_number_filter(env, "number_spell", |value, args| {
+        let locale = number_locale(args)?;
+        let after = args.optional("after")?;
+        let until = args.optional("until")?;
+        match locale {
+            Some(locale) => locale.spell(value, after, until).map_err(core_error),
+            None => Ok(number::spell_with(value, after, until)),
+        }
+    });
+    add_number_filter(env, "number_spell_ordinal", |value, args| match number_locale(args)? {
+        Some(locale) => locale.spell_ordinal(value).map_err(core_error),
+        None => Ok(number::spell_ordinal(value)),
+    });
 
     register_date_filters(env, TimeZone::get(&config.timezone));
+}
+
+fn register_string_filters(env: &mut Environment<'static>) {
+    for (name, transform) in [
+        ("str_after", str::after as for<'a> fn(&'a str, &str) -> &'a str),
+        ("str_after_last", str::after_last),
+        ("str_before", str::before),
+        ("str_before_last", str::before_last),
+    ] {
+        add_text_filter(env, name, move |value, args| {
+            Ok(transform(value, args.required("search")?).to_owned())
+        });
+    }
+    for (name, transform) in [
+        (
+            "str_between",
+            str::between as for<'a> fn(&'a str, &str, &str) -> &'a str,
+        ),
+        ("str_between_first", str::between_first),
+    ] {
+        add_text_filter(env, name, move |value, args| {
+            Ok(transform(value, args.required("from")?, args.required("to")?).to_owned())
+        });
+    }
+    add_text_filter(env, "str_snake", |value, args| {
+        Ok(str::snake_with(value, args.optional("delimiter")?.unwrap_or("_")))
+    });
+    add_text_filter(env, "str_studly", |value, args| {
+        Ok(str::studly_with(value, args.optional("normalize")?.unwrap_or(false)))
+    });
+    add_text_filter(env, "str_initials", |value, args| {
+        Ok(str::initials_with(value, args.optional("capitalize")?.unwrap_or(false)))
+    });
+    add_text_filter(env, "str_mask", |value, args| {
+        str::mask_with(
+            value,
+            args.required("character")?,
+            args.required("index")?,
+            args.optional("length")?,
+        )
+        .map_err(core_error)
+    });
+    for (name, transform) in [
+        (
+            "str_pad_left",
+            str::pad_left_with as fn(&str, i64, &str) -> crate::Result<String>,
+        ),
+        ("str_pad_right", str::pad_right_with),
+        ("str_pad_both", str::pad_both_with),
+    ] {
+        add_text_filter(env, name, move |value, args| {
+            transform(value, args.required("length")?, args.optional("pad")?.unwrap_or(" ")).map_err(core_error)
+        });
+    }
+    add_text_filter(env, "str_replace", |value, args| {
+        Ok(str::replace_with(
+            args.required("search")?,
+            args.required("replacement")?,
+            value,
+            args.optional("case_sensitive")?.unwrap_or(true),
+        ))
+    });
+    add_text_filter(env, "str_word_wrap", |value, args| {
+        str::word_wrap_with(
+            value,
+            args.optional("width")?.unwrap_or(75),
+            args.optional("line_break")?.unwrap_or("\n"),
+            args.optional("cut_long_words")?.unwrap_or(false),
+        )
+        .map_err(core_error)
+    });
+    add_text_filter(env, "str_match", |value, args| {
+        str::match_first(args.required("pattern")?, value)
+            .map(str::to_owned)
+            .map_err(core_error)
+    });
+    add_text_filter(env, "str_is_match", |value, args| {
+        str::is_match(args.required::<&str>("pattern")?, value).map_err(core_error)
+    });
+    add_text_filter(env, "str_replace_matches", |value, args| {
+        str::replace_matches_with_limit(
+            args.required::<&str>("pattern")?,
+            args.required("replacement")?,
+            value,
+            args.optional("limit")?.unwrap_or(-1),
+        )
+        .map_err(core_error)
+    });
+    for (name, render) in [
+        (
+            "str_markdown",
+            str::markdown_with as fn(&str, &str::MarkdownOptions<'_>) -> String,
+        ),
+        ("str_inline_markdown", str::inline_markdown_with),
+    ] {
+        add_text_filter(env, name, move |value, args| {
+            let html_input = match args.optional("html_input")?.unwrap_or("allow") {
+                "allow" => str::HtmlInput::Allow,
+                "escape" => str::HtmlInput::Escape,
+                "strip" => str::HtmlInput::Strip,
+                mode => return Err(invalid(format!("unknown html_input mode {mode:?}"))),
+            };
+            Ok(render(
+                value,
+                &str::MarkdownOptions {
+                    html_input,
+                    allow_unsafe_links: args.optional("allow_unsafe_links")?.unwrap_or(true),
+                    soft_break: args.optional("soft_break")?.unwrap_or("\n"),
+                },
+            ))
+        });
+    }
+
+    add_text_filter(env, "php_nl2br", |value, args| {
+        Ok(php::nl2br_with(value, args.optional("is_xhtml")?.unwrap_or(true)))
+    });
+    add_text_filter(env, "php_str_pad", |value, args| {
+        let length = args.required("length")?;
+        let pad = args.optional("pad")?.unwrap_or(" ");
+        let side = args.optional("side")?.unwrap_or(1);
+        let side = php::Pad::from_php(side).ok_or_else(|| invalid("side must be 0 (left), 1 (right), or 2 (both)"))?;
+        template_utf8(php::str_pad_with(value, length, pad, side))
+    });
+    add_text_filter(env, "php_wordwrap", |value, args| {
+        template_utf8(php::wordwrap_with(
+            value,
+            args.optional("width")?.unwrap_or(75),
+            args.optional("line_break")?.unwrap_or("\n"),
+            args.optional("cut_long_words")?.unwrap_or(false),
+        ))
+    });
+    add_text_filter(env, "php_strip_tags", |value, args| {
+        let allowed = args.next("allowed_tags")?;
+        if absent(&allowed) {
+            return Ok(php::strip_tags(value, &php::PhpValue::Null));
+        }
+        if allowed.kind() == ValueKind::Seq {
+            let mut tags = php::PhpArray::default();
+            for tag in allowed.try_iter()? {
+                tags.append(php::PhpValue::String(text(&tag)?.to_owned()))
+                    .map_err(core_error)?;
+            }
+            return Ok(php::strip_tags(value, &tags));
+        }
+        Ok(php::strip_tags(value, text(&allowed)?))
+    });
+}
+
+fn template_utf8(bytes: crate::Result<Vec<u8>>) -> Result<String, Error> {
+    String::from_utf8(bytes.map_err(core_error)?)
+        .map_err(|error| invalid("the PHP byte result is not valid UTF-8").with_source(error))
+}
+
+fn core_error(error: crate::Error) -> Error {
+    invalid(error.to_string()).with_source(error)
+}
+
+fn number_locale(args: &mut Arguments<'_>) -> Result<Option<number::Locale<'static>>, Error> {
+    args.optional::<&str>("locale")?
+        .map(|code| number::Locale::new(code, number::IcuData::default()).map_err(core_error))
+        .transpose()
+}
+
+fn carbon_locale(args: &mut Arguments<'_>) -> Result<carbon::Locale, Error> {
+    Ok(args
+        .optional::<&str>("locale")?
+        .map_or_else(carbon::Locale::default, carbon::Locale::new))
 }
 
 fn register_date_filters(env: &mut Environment<'static>, timezone: Result<TimeZone, jiff::Error>) {
@@ -174,6 +376,41 @@ fn register_date_filters(env: &mut Environment<'static>, timezone: Result<TimeZo
     add_filter(env, "carbon_date_string", {
         let parse = parse.clone();
         move |value, _| Ok(carbon::to_date_string(parse(value)?))
+    });
+    for (name, format) in [
+        (
+            "carbon_iso_format",
+            carbon::iso_format_in as fn(carbon::Locale, ZonedDateTime, &str) -> String,
+        ),
+        ("carbon_translated_format", carbon::translated_format_in),
+    ] {
+        let parse = parse.clone();
+        add_filter(env, name, move |value, args| {
+            let pattern = args.required("format")?;
+            Ok(format(carbon_locale(args)?, parse(value)?, pattern))
+        });
+    }
+    add_filter(env, "carbon_calendar", {
+        let parse = parse.clone();
+        move |value, args| {
+            let reference = args.required::<Value>("reference")?;
+            Ok(carbon::calendar_in(
+                carbon_locale(args)?,
+                parse(value)?,
+                parse(&reference)?,
+            ))
+        }
+    });
+    add_filter(env, "carbon_diff_for_humans_in", {
+        let parse = parse.clone();
+        move |value, args| {
+            let other = args.required::<Value>("other")?;
+            Ok(carbon::diff_for_humans_in(
+                carbon_locale(args)?,
+                parse(value)?,
+                Relative::To(&parse(&other)?),
+            ))
+        }
     });
     add_filter(env, "diff_for_humans", move |value, args| {
         let value = parse(value)?;

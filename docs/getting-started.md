@@ -29,9 +29,11 @@ assert_eq!(summary, "Visit…");
 
 [Register the provider](laravel-integration.md) and pass numbers, strings and dates in the view context. This MiniJinja template uses literal values so you can also paste it into a view as a smoke test.
 
-```jinja
+```
 {{ 1234.5|number_format(2) }} {# 1,234.50 #}
 {{ "city"|str_plural(3) }} {# cities #}
 ```
 
 The adapter re-exports the Rust functions at `laravel_rust_format::core`. You can format values in a view model and pass strings to the template, or call [the filters](templates.md) directly.
+
+Community package, not affiliated with Laravel.

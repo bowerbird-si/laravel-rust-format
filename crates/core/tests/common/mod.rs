@@ -325,12 +325,16 @@ pub fn load_group(group: &str) -> Vec<(String, Runtime, Vec<Case>)> {
 
 /// Runs every case of `group` for every runtime, and fails with a readable report listing each
 /// difference. `run` maps a case to the Rust output; return `Err` for an unknown function.
-pub fn run_group(group: &str, mut run: impl FnMut(&Case, Runtime) -> Outcome) {
+pub fn run_group(group: &str, run: impl FnMut(&Case, Runtime) -> Outcome) {
+    run_group_where(group, |_| true, run);
+}
+
+pub fn run_group_where(group: &str, include: impl Fn(&Case) -> bool, mut run: impl FnMut(&Case, Runtime) -> Outcome) {
     let mut failures = String::new();
     let mut total = 0;
     let mut failed = 0;
     for (name, runtime, cases) in load_group(group) {
-        for case in &cases {
+        for case in cases.iter().filter(|case| include(case)) {
             total += 1;
             let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(case, runtime)));
             let problem = match got {

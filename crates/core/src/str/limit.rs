@@ -7,7 +7,8 @@
 //! | Str::limit | [limit], [limit_with], [Limit] |
 //! | Str::words | [words], [words_with] |
 
-use super::case::{WIDE, in_ranges, regex_space};
+use super::case::regex_space;
+use crate::php::width_prefix;
 
 const DEFAULT_END: &str = "...";
 
@@ -160,17 +161,6 @@ pub fn words_with(value: &str, words: usize, end: &str) -> String {
         Some((index, _)) => with_end(&value[..index], end),
         None => value.to_owned(),
     }
-}
-
-fn width_prefix(value: &str, mut width: usize) -> &str {
-    for (index, character) in value.char_indices() {
-        let columns = 1 + usize::from(in_ranges(character, WIDE));
-        let Some(remaining) = width.checked_sub(columns) else {
-            return &value[..index];
-        };
-        width = remaining;
-    }
-    value
 }
 
 fn with_end(value: &str, end: &str) -> String {

@@ -51,3 +51,5 @@ assert_eq!(rendered, "1,234.50");
 ```
 
 In a standalone environment, supply `other` to `diff_for_humans`. Disable the adapter’s default features if your app only needs the provider’s config and the Rust API. For projects without a Laravel for Rust dependency, install the core directly.
+
+Community package, not affiliated with Laravel.

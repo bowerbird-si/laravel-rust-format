@@ -1,5 +1,3 @@
-#![cfg(feature = "php-strings")]
-
 mod common;
 
 use common::{

@@ -28,6 +28,8 @@ With the default `minijinja` feature, write these expressions in a view.
 {{ "2026-12-03"|carbon_format("l jS F") }} {# Thursday 3rd December #}
 ```
 
+The adapter includes string transforms, regex and Markdown, number spellout and localized Carbon filters. Outputs follow MiniJinja autoescaping. The `minijinja` feature controls filter registration. The adapter re-exports the core with its default `markdown` and `random` features enabled. For a minimal dependency, use the core directly.
+
 Set `FORMATTING_CURRENCY` for template currency defaults and `FORMATTING_TIMEZONE` to display UTC timestamps in a specific zone. You can also call `register_filters` with a `FormattingConfig` in a standalone MiniJinja environment.
 
 Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `>=0.1.6, <0.2`. For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).

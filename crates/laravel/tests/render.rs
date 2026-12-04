@@ -27,6 +27,8 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
     let narrow_space = "\u{202f}";
     let markup = "<b>&</b>";
 
+    let french_date = carbon::Locale::new("fr");
+    let french_number = number::Locale::new("fr", number::IcuData::default()).unwrap();
     let core_output = [
         php::number_format_with(1234.5, 2, ",", narrow_space),
         php::echo(php::round(3.5, 0)),
@@ -68,6 +70,58 @@ fn renders_every_filter_and_function_to_the_core_fixture_bytes() {
             .join()
             .apply(&zoned, carbon::Relative::To(&other)),
         str::upper(markup),
+        String::new(),
+        String::new(),
+        str::after("id:42", ":").into(),
+        str::after_last("a:b:c", ":").into(),
+        str::before("id:42", ":").into(),
+        str::before_last("a:b:c", ":").into(),
+        str::between("[a][b]", "[", "]").into(),
+        str::between_first("[a][b]", "[", "]").into(),
+        str::camel("user name"),
+        str::snake_with("UserName", "."),
+        str::studly("user name"),
+        str::kebab("UserName"),
+        str::mask_with("abcdef", "*", 1, Some(3)).unwrap(),
+        str::pad_left_with("猫", 3, "-").unwrap(),
+        str::pad_right_with("猫", 3, "-").unwrap(),
+        str::pad_both_with("猫", 4, "-").unwrap(),
+        str::replace_with("é", "x", "Été", false),
+        str::squish(" one\t  two "),
+        str::word_wrap_with("one two", 4, " / ", false).unwrap(),
+        str::apa("notes from the road"),
+        str::initials_with("ada lovelace", true),
+        str::match_first("/ID-([0-9]+)/", "ID-42").unwrap().into(),
+        Value::from(str::is_match("/^ID-/", "ID-42").unwrap()).to_string(),
+        str::replace_matches_with_limit("/blue/", "red", "blue blue", 1).unwrap(),
+        str::markdown("**hello**"),
+        str::inline_markdown_with(
+            "**hello**<br>",
+            &str::MarkdownOptions {
+                html_input: str::HtmlInput::Strip,
+                ..Default::default()
+            },
+        ),
+        number::Locale::new("en_IN", number::IcuData::default())
+            .unwrap()
+            .spell(100000, None, None)
+            .unwrap(),
+        number::spell_ordinal(123),
+        french_number.format(1234.5, None),
+        french_number.percentage(12.5, number::Precision::Exact(1)),
+        french_number.currency(1234.5, Some("EUR"), None).unwrap(),
+        number::Locale::new("en_GB", number::IcuData::default())
+            .unwrap()
+            .ordinal(21)
+            .unwrap(),
+        carbon::iso_format_in(french_date, &zoned, "LLLL"),
+        carbon::translated_format_in(french_date, &zoned, "l j F"),
+        carbon::calendar_in(french_date, &zoned, &other),
+        carbon::diff_for_humans_in(french_date, &zoned, carbon::Relative::To(&other)),
+        php::nl2br_with("<b>line</b>\nnext", false),
+        String::from_utf8(php::str_pad_with("x", 4, "-", php::Pad::Both).unwrap()).unwrap(),
+        String::from_utf8(php::wordwrap_with("one two", 4, " / ", false).unwrap()).unwrap(),
+        php::strip_tags("<b>bold</b><i>italic</i>", "<b>"),
         String::new(),
         String::new(),
     ];
@@ -254,6 +308,12 @@ fn handles_absent_values_and_reports_invalid_operations() {
         ("{{ '2026-01-01'|diff_for_humans }}", "explicit other date"),
         ("{{ 1|number_currency('€') }}", "currency code"),
         ("{{ 1|number_format(1, decimals=2) }}", "given twice"),
+        ("{{ 'x'|php_str_pad(2, 'é') }}", "valid UTF-8"),
+        ("{{ 'text'|str_match('/[/') }}", "str_match"),
+        ("{{ '**x**'|str_markdown(html_input='invalid') }}", "html_input"),
+        ("{{ 42|number_spell(locale='fr') }}", "unsupported"),
+        ("{{ '2026-01-01'|carbon_calendar('nonsense') }}", "as a date"),
+        ("{{ 'text'|php_strip_tags([42]) }}", "expected a string"),
     ] {
         let error = env.render_str(template, ()).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::InvalidOperation);

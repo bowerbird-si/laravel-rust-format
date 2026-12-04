@@ -1,5 +1,3 @@
-#![cfg(feature = "carbon-locale")]
-
 mod common;
 
 use common::{V, run_group, unknown};

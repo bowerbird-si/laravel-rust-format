@@ -4,7 +4,7 @@ Reproduce PHP Laravel’s formatting in Rust, byte for byte for the supported in
 
 For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_format(1.005, 2)` prints `1.01`.
 
-**Contents:** [Measured traps](#measured-traps) · [Install](#install) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
+**Contents** [Measured traps](#measured-traps) · [Install](#install) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
 
 ## Measured traps
 
@@ -64,14 +64,14 @@ Once you register the [service provider](docs/laravel-integration.md), you can w
 
 | Module | What it covers |
 | --- | --- |
-| [`php`](docs/php-functions.md) | `number_format`, `round`, `echo`, PHP value casts and equality, arrays, `sprintf`, JSON and ASCII case helpers |
-| [`str`](docs/strings.md) | Display-width and word limits, Unicode case, transliteration, slugs and English inflection |
-| [`number`](docs/numbers.md) | English decimals, currencies, file sizes, percentages, abbreviations, ordinals and ranges |
-| [`carbon`](docs/dates.md) | PHP date letters, Carbon’s string conversions and English relative times |
+| [`php`](docs/php-functions.md) | `number_format`, `round`, `echo`, PHP value casts and equality, arrays, `sprintf`, JSON, string operations, escaping, URL encoding and Base64 |
+| [`str`](docs/strings.md) | Display-width and word limits, Unicode case, transliteration, slugs, English inflection, search, transformations, PCRE, Markdown and random identifiers |
+| [`number`](docs/numbers.md) | localized decimals, currencies and percentages, plus English parsing, spellout, ordinals and range helpers |
+| [`carbon`](docs/dates.md) | PHP date letters, Carbon string conversions, calendar arithmetic, localized dates and relative time |
 
 ## In a Laravel for Rust app
 
-Register the provider once in `src/app.rs`. It adds 32 filters and a `plural()` function to the framework's MiniJinja engine, and reads two settings: `FORMATTING_CURRENCY` (default `USD`) and `FORMATTING_TIMEZONE` (default `UTC`).
+Register the provider once in `src/app.rs`. It adds 66 filters and a `plural()` function to the framework's MiniJinja engine, and reads two settings: `FORMATTING_CURRENCY` (default `USD`) and `FORMATTING_TIMEZONE` (default `UTC`).
 
 ```rust,ignore
 use laravel::Application;
@@ -133,18 +133,25 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
+| `carbon_calendar` | 5404 | 5404 | 5404 |
 | `carbon_diff` | 2293 | 2293 | 2293 |
 | `carbon_format` | 593 | 593 | 593 |
+| `carbon_locale` | 1867 | 1867 | 1867 |
 | `number` | 1108 | 1108 | 1108 |
+| `number_ext` | 10804 | 10804 | 10804 |
 | `php` | 1157 | 1157 | 1157 |
 | `php_json` | 852 | 852 | 852 |
 | `php_sprintf` | 1708 | 1708 | 1708 |
+| `php_strings` | 2758 | 2758 | 2758 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
+| `str_pattern` | 2347 | 2347 | 2347 |
 | `str_plural` | 2138 | 2138 | 2138 |
+| `str_search` | 3335 | 3335 | 3335 |
+| `str_transform` | 2269 | 2269 | 2269 |
 | `value` | 19 | 19 | 19 |
-| **Total** | 13939 | 13939 | 13939 |
+| **Total** | 42723 | 42723 | 42723 |
 
 ## Which helpers should I use?
 
@@ -159,16 +166,32 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
 - **Laravel for Rust** `>=0.1.6, <0.2` for the adapter. The core works independently.
-- **PHP reference** PHP 8.4.27 with ICU 72.1 is the normative reference: CI regenerates its fixtures in a digest-pinned production image and fails on any difference. PHP 8.4 and 8.5 with ICU 76.1 are checked too. The default currency data is ICU 72.1; ICU 76.1 is available through `IcuData::Icu76`.
-- **Locale** English numbers, inflection and Carbon relative times. Slug and ASCII transliteration can select language-specific tables.
+- **PHP reference** PHP 8.4.27 with ICU 72.1 is the normative reference. CI regenerates its fixtures in the digest-pinned PHP image. PHP 8.4 and 8.5 with ICU 76.1 are checked too. The default number data is ICU 72.1. Select `IcuData::Icu76` to match ICU 76.1.
+- **Locale** Number formatting accepts ICU locale IDs. Parsing and spellout target English. Carbon includes 28 locales by default. String inflection is English, and transliteration has language-specific tables.
+- **PCRE2** The tested bundled build uses PCRE2 10.46. PHP builds can use different Unicode tables. See [Parity](docs/parity.md).
+
+## Cargo features
+
+| Feature | Default | Enables |
+| --- | --- | --- |
+| `markdown` | On | `str::markdown` and `str::inline_markdown` with Comrak |
+| `random` | On | Random strings, passwords, UUIDs and ULIDs with `getrandom` |
+| `serde_json` | Off | PHP value views and conversions for `serde_json::Value` |
+| `carbon-locale-all` | Off | All 824 Carbon locale codes. The core always includes 28. |
+
+PCRE2 stays required in core builds. Set `PCRE2_SYS_STATIC=1` to compile the bundled C library with a C toolchain. A core dependency with `default-features = false` drops Comrak and `getrandom`.
+
+The adapter enables `minijinja` by default and uses the core with its defaults. Disable the adapter’s default features to omit filter registration.
 
 Start with the [guide](docs/index.md), look up a [PHP or Blade call](docs/migrating-from-php.md), or find a [MiniJinja filter](docs/templates.md).
 
 ## Credits and licence
 
 - **Laravel** supplies the behavior of `Illuminate\Support\Str`, `Number` and `Pluralizer` (MIT). This port exposes typed Rust functions with English number and inflection defaults. [laravel/framework](https://github.com/laravel/framework)
-- **Carbon** supplies the date formats and English relative-time rules (MIT). The Rust core uses Jiff and takes a clock instant explicitly. Thanks to Milos Sakovic, Paul and Pete Scopes (pdscopes) for Carbon’s `en.php` strings. [briannesbitt/Carbon](https://github.com/briannesbitt/Carbon)
+- **Carbon** supplies the calendar, formats and relative-time translations (MIT). The Rust core uses Jiff and takes a clock instant explicitly. The generated Carbon locale tables credit the authors of each language file. [Translation credits](crates/core/src/carbon/locale/data.rs) · [Extended translation credits](crates/core/src/carbon/locale/data_all.rs) [briannesbitt/Carbon](https://github.com/briannesbitt/Carbon)
 - **Doctrine Inflector** supplies the English inflection rules (MIT). The port generates Rust tables for those rules. [doctrine/inflector](https://github.com/doctrine/inflector)
 - **Portable ASCII** supplies transliteration tables for `Str::ascii` and `Str::slug` (MIT). The port generates Rust tables from its data. [voku/portable-ascii](https://github.com/voku/portable-ascii)
 
-This project uses the [MIT licence](LICENSE). See [NOTICE](NOTICE) for upstream notices, including the Unicode data licence. This is a community package. It is not affiliated with or endorsed by Laravel or Carbon.
+- **League CommonMark**, **Ramsey UUID** and **Symfony UID** supply reference behavior in the PHP oracle. Comrak renders Markdown and the core builds the identifiers in Rust. [league/commonmark](https://github.com/thephpleague/commonmark) · [ramsey/uuid](https://github.com/ramsey/uuid) · [symfony/uid](https://github.com/symfony/uid)
+
+This project uses the [MIT licence](LICENSE). See [NOTICE](NOTICE) for upstream notices, including the Unicode data licence. Community package, not affiliated with Laravel.
