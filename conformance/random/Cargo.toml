@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "parity-worker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["serde_json"]
+serde_json = []
+
+[dependencies]
+laravel-rust-format-core = { path = "../../crates/core", features = ["serde_json", "carbon-locale-all"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+jiff = "1"

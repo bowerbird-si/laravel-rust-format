@@ -531,6 +531,7 @@ impl<'a> DiffForHumans<'a> {
         if self.skip.is_empty() {
             // Carbon's serialized copy makes a negative component positive again.
             interval.clock = interval.clock.map(i64::abs);
+            interval.days = interval.days.abs();
         }
         if !self.skip.is_empty()
             && total_days >= 28
@@ -751,6 +752,16 @@ impl Interval {
         let date = base
             .checked_add(SignedDuration::from_micros(days * MICROS_PER_DAY + interval_time))
             .expect("the synthetic date is inside the supported range");
+        let origin = jiff::civil::date(2000, 1, 1).at(0, 0, 0, 0);
+        let date = if omitted_cycles == 0 && date < origin {
+            // Carbon flips the synthetic interval before rounding when adding
+            // its mixed-sign fields lands before the rounding origin.
+            origin
+                .checked_add(origin.duration_since(date))
+                .expect("reflected interval")
+        } else {
+            date
+        };
         let time = time_micros(date.time());
         let day = i64::from(date.day() - 1);
         let month_days = i64::from(date.days_in_month());
@@ -827,6 +838,10 @@ fn micros(timestamp: Timestamp) -> i64 {
     timestamp.as_nanosecond().div_euclid(1000) as i64
 }
 
+fn unix_seconds(timestamp: Timestamp) -> i64 {
+    micros(timestamp).div_euclid(MICROS_PER_SECOND)
+}
+
 fn time_micros(time: Time) -> i64 {
     let seconds = i64::from(time.hour()) * 3600 + i64::from(time.minute()) * 60 + i64::from(time.second());
     seconds * MICROS_PER_SECOND + i64::from(time.subsec_nanosecond() / 1000)
@@ -866,9 +881,35 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
     let mut total_days = b.duration_since(a).as_secs() / 86400;
     let clock_delta = time_micros(later.time()) - time_micros(earlier.time());
 
+    let earlier_dst = earlier.time_zone().to_offset_info(earlier.timestamp()).dst().is_dst();
+    let later_dst = later.time_zone().to_offset_info(later.timestamp()).dst().is_dst();
+    let mut first_fold_borrow = false;
     let mut clock = if a == b {
-        if clock_delta < 0 {
+        if offset_delta < 0 && clock_delta < 0 {
+            // PHP's same-day rollback correction works on the whole Unix-second
+            // difference and carries the wall-clock fraction separately.
+            let fraction = i64::from(earlier.time().subsec_nanosecond() / 1000)
+                - i64::from(later.time().subsec_nanosecond() / 1000);
+            let unix_seconds =
+                unix_seconds(later.timestamp()) - unix_seconds(earlier.timestamp()) - i64::from(fraction < 0);
+            let [hours, minutes, seconds, _] = clock_values(unix_seconds * MICROS_PER_SECOND);
+            let correction = match (earlier_dst, later_dst) {
+                (true, false) => i64::from(earlier.hour() - later.hour()),
+                (false, true) => -1,
+                _ => 0,
+            };
+            [
+                hours + correction,
+                minutes,
+                seconds,
+                fraction.rem_euclid(MICROS_PER_SECOND),
+            ]
+        } else if offset_delta < 0 && (earlier_dst == later_dst || later_dst && clock_delta == 0) {
+            clock_values(clock_delta)
+        } else if clock_delta < 0 {
             clock_values(elapsed)
+        } else if offset_delta > 0 && !later_dst {
+            clock_values(clock_delta)
         } else {
             clock_with_offset(clock_delta, offset_delta)
         }
@@ -884,27 +925,41 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
             zone.to_ambiguous_zoned_datetime(later.datetime()).offset(),
             AmbiguousOffset::Fold { before, .. } if before == later.offset()
         );
-        if in_first_fold && later.offset().seconds() < 0 && offset_delta == 0 && elapsed >= MICROS_PER_DAY {
+        if in_first_fold
+            && later.offset().seconds() < 0
+            && offset_delta == 0
+            && unix_seconds(later.timestamp()) - unix_seconds(earlier.timestamp()) >= 86400
+        {
             // PHP can use 24 hours for the remainder when the endpoint is in the first
             // occurrence of a repeated hour, even on a multi-day difference.
-            days -= 1;
+            first_fold_borrow = true;
             let [_, minutes, seconds, micros] = clock_values(remainder);
             [24, minutes, seconds, micros]
-        } else if borrowed && total_days == 0 && offset_delta < 0 {
+        } else if borrowed && total_days == 0 && offset_delta < 0 && earlier_dst != later_dst {
             clock_with_offset(remainder, offset_delta)
-        } else if offset_delta > 0 {
+        } else if offset_delta > 0 && later_dst && !earlier_dst {
             let anchor_date = if borrowed { shift_days(b, -1) } else { b };
             let anchor = DateTime::from_parts(anchor_date, earlier.time());
             let anchor_offset = match zone.to_ambiguous_zoned_datetime(anchor).offset() {
                 AmbiguousOffset::Unambiguous { offset } => offset,
-                AmbiguousOffset::Gap { before, .. } | AmbiguousOffset::Fold { before, .. } => before,
+                AmbiguousOffset::Gap { before, after } => {
+                    let is_next_day = anchor_date.duration_since(a).as_secs() == 86400;
+                    // At the first whole second of the gap PHP subtracts the
+                    // offset change, even for an anchor with fractional seconds.
+                    if is_next_day
+                        && let Ok(projected) = before.to_timestamp(anchor)
+                        && projected
+                            .checked_sub(SignedDuration::from_secs(1))
+                            .is_ok_and(|previous| zone.to_offset(previous) == after)
+                    {
+                        after
+                    } else {
+                        before
+                    }
+                }
+                AmbiguousOffset::Fold { before, .. } => before,
             };
-            let correction = later.offset().seconds() - anchor_offset.seconds();
-            if correction > 0 && remainder >= i64::from(correction) * MICROS_PER_SECOND {
-                clock_with_offset(remainder, correction)
-            } else {
-                clock_values(remainder)
-            }
+            clock_with_offset(remainder, (later.offset().seconds() - anchor_offset.seconds()).max(0))
         } else {
             clock_values(remainder)
         }
@@ -932,7 +987,7 @@ fn calendar_interval(earlier: &ZonedDateTime, later: &ZonedDateTime, inverted: b
         Interval {
             years: months / 12,
             months: months % 12,
-            days,
+            days: days - i64::from(first_fold_borrow),
             clock,
         },
         total_days,

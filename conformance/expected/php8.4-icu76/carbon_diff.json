@@ -66630,6 +66630,212 @@
             ],
             "now": "2026-12-03T14:30:00+00:00",
             "out": "1 month, 2 weeks and 5 days before"
+        },
+        {
+            "id": "fold-fractional-second-borrow",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-10-25T02:00:00+01:00[Europe/Paris]"
+                },
+                {
+                    "t": "date",
+                    "v": "2026-10-25T02:59:59.999999+02:00[Europe/Paris]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 second after"
+        },
+        {
+            "id": "fold-two-hour-rollback",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2019-10-27T01:00:00+00:00[Antarctica/Troll]"
+                },
+                {
+                    "t": "date",
+                    "v": "2019-10-27T02:59:59+02:00[Antarctica/Troll]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 hour after"
+        },
+        {
+            "id": "fold-negative-dst",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-10-25T01:00:00+00:00[Europe/Dublin]"
+                },
+                {
+                    "t": "date",
+                    "v": "2026-10-25T01:00:00+01:00[Europe/Dublin]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "0 seconds after"
+        },
+        {
+            "id": "same-day-standard-offset-jump",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "1945-04-02T04:00:00+02:00[Europe/Sofia]"
+                },
+                {
+                    "t": "date",
+                    "v": "1945-04-02T02:59:59+01:00[Europe/Sofia]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 hour after"
+        },
+        {
+            "id": "cross-day-standard-offset-jump",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2000-09-17T01:00:00+09:00[Asia/Dili]"
+                },
+                {
+                    "t": "date",
+                    "v": "2000-09-16T23:59:59+08:00[Asia/Dili]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 hour after"
+        },
+        {
+            "id": "cross-day-dst-gap-anchor",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2023-03-26T04:00:00+02:00[Europe/Paris]"
+                },
+                {
+                    "t": "date",
+                    "v": "2023-03-25T02:59:59+01:00[Europe/Paris]"
+                },
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "parts",
+                            2
+                        ]
+                    ]
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 day 1 hour after"
+        },
+        {
+            "id": "cross-day-standard-offset-rollback",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "1942-05-14T23:00:00+06:30[Asia/Dhaka]"
+                },
+                {
+                    "t": "date",
+                    "v": "1942-05-15T22:00:00+05:30[Asia/Dhaka]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "23 hours before"
+        },
+        {
+            "id": "first-fold-short-day",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2020-11-01T01:00:00-04:00[America/New_York]"
+                },
+                {
+                    "t": "date",
+                    "v": "2020-10-31T01:00:00.000001-04:00[America/New_York]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 day after"
+        },
+        {
+            "id": "first-fold-preserves-month",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2020-11-01T01:00:00-04:00[America/New_York]"
+                },
+                {
+                    "t": "date",
+                    "v": "2020-10-01T01:00:00-04:00[America/New_York]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 month after"
+        },
+        {
+            "id": "fold-crosses-hour-before-offset-rollback",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2024-04-07T02:46:00+12:45[Pacific/Chatham]"
+                },
+                {
+                    "t": "date",
+                    "v": "2024-04-07T03:44:59+13:45[Pacific/Chatham]"
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "1 hour after"
+        },
+        {
+            "id": "round-negative-dst-interval",
+            "fn": "diff_for_humans",
+            "args": [
+                {
+                    "t": "date",
+                    "v": "2026-10-25T01:59:59.000001+01:00[Europe/Dublin]"
+                },
+                {
+                    "t": "date",
+                    "v": "2026-10-25T01:01:28.500001+00:00[Europe/Dublin]"
+                },
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "syntax",
+                            1
+                        ],
+                        [
+                            "options",
+                            92
+                        ],
+                        [
+                            "minimumUnit",
+                            "minute"
+                        ],
+                        [
+                            "skip",
+                            "week"
+                        ]
+                    ]
+                }
+            ],
+            "now": "2026-12-03T14:30:00+00:00",
+            "out": "58 minutes"
         }
     ]
 }

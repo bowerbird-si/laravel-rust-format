@@ -119,26 +119,52 @@ pub fn strval(value: &(impl AsPhpValue + ?Sized)) -> String {
 /// assert!(!loose_eq(&PhpValue::Null, "0"));
 /// ```
 pub fn loose_eq(left: &(impl AsPhpValue + ?Sized), right: &(impl AsPhpValue + ?Sized)) -> bool {
+    try_loose_eq(left, right).unwrap_or(false)
+}
+
+/// PHP's loose equality with a fallible 512-array traversal limit.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::try_loose_eq;
+/// assert!(try_loose_eq("01", &1).unwrap());
+/// ~~~
+pub fn try_loose_eq(left: &(impl AsPhpValue + ?Sized), right: &(impl AsPhpValue + ?Sized)) -> crate::Result<bool> {
+    loose_eq_at(left, right, 0)
+}
+
+fn loose_eq_at(
+    left: &(impl AsPhpValue + ?Sized),
+    right: &(impl AsPhpValue + ?Sized),
+    depth: usize,
+) -> crate::Result<bool> {
     use PhpKind::{Array, Bool, Float, Int, Null, String};
 
     let (a, b) = (left.kind(), right.kind());
-    match (a, b) {
+    Ok(match (a, b) {
         (Bool(_), _) | (_, Bool(_)) => truthy(a) == truthy(b),
         (Null, String(text)) | (String(text), Null) => text.is_empty(),
         (Null, _) | (_, Null) => !truthy(a) && !truthy(b),
         (Array(a_len), Array(b_len)) => {
             if a_len != b_len {
-                return false;
+                return Ok(false);
             }
             if left
                 .array_identity()
                 .is_some_and(|id| right.array_identity() == Some(id))
             {
-                return true;
+                return Ok(true);
             }
+            crate::error::check_array_depth(depth)?;
             let right: HashMap<_, _> = right.entries().collect();
-            left.entries()
-                .all(|(key, a)| right.get(&key).is_some_and(|b| loose_eq(a, *b)))
+            for (key, a) in left.entries() {
+                let Some(b) = right.get(&key) else {
+                    return Ok(false);
+                };
+                if !loose_eq_at(a, *b, depth + 1)? {
+                    return Ok(false);
+                }
+            }
+            true
         }
         (Array(_), _) | (_, Array(_)) => false,
         (String(a), String(b)) => equal_strings(a, b),
@@ -147,7 +173,7 @@ pub fn loose_eq(left: &(impl AsPhpValue + ?Sized), right: &(impl AsPhpValue + ?S
         (Int(a), Int(b)) => a == b,
         (Int(a), Float(b)) | (Float(b), Int(a)) => a as f64 == b,
         (Float(a), Float(b)) => a == b,
-    }
+    })
 }
 
 fn equal_numbers(a: PhpNumber, b: PhpNumber) -> bool {

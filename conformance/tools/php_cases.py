@@ -206,6 +206,8 @@ def main():
     ]:
         case("ucwords", name, word, delimiters)
 
+    case("echo", "scientific-midpoint-retains-zero", {"t": "float", "v": "100000000000005.0"})
+
     output = Path(__file__).resolve().parents[1] / "cases" / "php.json"
     lines = ",\n".join(f"        {json.dumps(item, ensure_ascii=False)}" for item in cases)
     output.write_text(f'{{\n    "cases": [\n{lines}\n    ]\n}}\n', encoding="utf-8")

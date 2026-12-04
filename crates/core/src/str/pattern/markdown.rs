@@ -109,11 +109,7 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
     options.parse.ignore_setext = true;
 
     let input = input.replace("\r\n", "\n").replace('\r', "\n");
-    let mut marker = (0..)
-        .map(|index| format!("\u{e000}{index}\u{e001}"))
-        .find(|marker| !input.contains(marker))
-        .expect("finite input cannot contain every marker");
-    marker.push(' ');
+    let marker = inline_marker(&input);
     let shielded = shield_blocks(&input, &marker);
     let root = parse_document(&arena, &shielded, &options);
     let mut html = String::new();
@@ -129,6 +125,23 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
         }
     }
     html.replace(&marker, "").replace(marker.trim_end(), "")
+}
+
+fn inline_marker(input: &str) -> String {
+    let used: std::collections::HashSet<usize> = input
+        .match_indices('\u{e000}')
+        .filter_map(|(start, prefix)| {
+            let tail = &input[start + prefix.len()..];
+            let length = tail.bytes().take_while(u8::is_ascii_digit).count();
+            let digits = &tail[..length];
+            if (length > 1 && digits.starts_with('0')) || !tail[length..].starts_with('\u{e001}') {
+                return None;
+            }
+            digits.parse().ok()
+        })
+        .collect();
+    let index = (0..).find(|index| !used.contains(index)).expect("finite input");
+    format!("\u{e000}{index}\u{e001} ")
 }
 
 fn shield_blocks(input: &str, marker: &str) -> String {

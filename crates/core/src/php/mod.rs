@@ -37,13 +37,16 @@ mod json;
 mod sprintf;
 mod value;
 
-pub use coerce::{boolval, floatval, intval, loose_eq, strval};
+pub use coerce::{boolval, floatval, intval, loose_eq, strval, try_loose_eq};
 pub use json::{JsonFlags, json_encode};
-pub use sprintf::{sprintf, sprintf_bytes};
-pub use value::{AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values};
+pub use sprintf::{sprintf, sprintf_bytes, sprintf_bytes_with_limits, sprintf_with_limits};
+pub use value::{
+    AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values, try_owned_value,
+};
 mod strings;
 pub use strings::*;
 
+pub use crate::error::Limits;
 use crate::{Error, PhpNumber, Result};
 
 /// PHP's `number_format($num, $decimals)` with a decimal point and comma grouping.
@@ -81,6 +84,22 @@ pub fn number_format_with(
     dec_point: &str,
     thousands_sep: &str,
 ) -> Result<String> {
+    number_format_with_limits(num, decimals, dec_point, thousands_sep, Limits::UNLIMITED)
+}
+
+/// PHP's number_format with literal separators and an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{Limits, number_format_with_limits};
+/// assert!(number_format_with_limits(1234, 2, ".", ",", Limits::new(7, 0)).is_err());
+/// ~~~
+pub fn number_format_with_limits(
+    num: impl Into<PhpNumber>,
+    decimals: i32,
+    dec_point: &str,
+    thousands_sep: &str,
+    limits: Limits,
+) -> Result<String> {
     let places = decimals.max(0) as usize;
     let number = match num.into() {
         // For negative precision PHP also uses exact integer rounding for integral floats
@@ -99,11 +118,14 @@ pub fn number_format_with(
         }
         PhpNumber::Float(value) => {
             if value.is_nan() {
+                limits.check_output(3)?;
                 return Ok("nan".into());
             }
             if value.is_infinite() {
+                limits.check_output(3)?;
                 return Ok("inf".into());
             }
+            limits.check_output(places)?;
             let magnitude = round(value.abs(), decimals);
             // PHP's fixed-point conversion computes at most 318 fractional digits.
             let fixed_places = places.min(318);
@@ -120,6 +142,7 @@ pub fn number_format_with(
         .and_then(|bytes| bytes.checked_add(if places != 0 { dec_point.len() } else { 0 }))
         .and_then(|bytes| bytes.checked_add(places))
         .ok_or_else(too_large)?;
+    limits.check_output(capacity)?;
     let mut formatted = String::new();
     formatted.try_reserve_exact(capacity).map_err(|_| too_large())?;
 

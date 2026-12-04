@@ -1,6 +1,9 @@
 use std::sync::LazyLock;
 
-use crate::PhpNumber;
+use crate::{
+    PhpNumber, Result,
+    str::{RegexLimits, check_limit, pcre_error},
+};
 
 use pcre2::bytes::{Regex, RegexBuilder};
 
@@ -57,18 +60,48 @@ pub fn is(pattern: &str, value: &str) -> bool {
 /// assert!(is_with("Σ*", "ς!", true));
 /// ```
 pub fn is_with(pattern: &str, value: &str, ignore_case: bool) -> bool {
+    try_is_with(pattern, value, ignore_case).unwrap_or(false)
+}
+
+/// Laravel's Str::is with errors for pattern, subject or PCRE2 limits.
+///
+/// ~~~
+/// use laravel_rust_format_core::str::try_is_with;
+/// assert!(try_is_with("a*z", "a\nz", false).unwrap());
+/// ~~~
+pub fn try_is_with(pattern: &str, value: &str, ignore_case: bool) -> Result<bool> {
+    let limits = RegexLimits::default();
+    check_limit(pattern.len(), limits.max_pattern_bytes, "wildcard pattern bytes")?;
+    check_limit(value.len(), limits.max_subject_bytes, "wildcard subject bytes")?;
     if pattern == "*" || pattern == value {
-        return true;
+        return Ok(true);
     }
     if ignore_case && super::super::lower(pattern) == super::super::lower(value) {
-        return true;
+        return Ok(true);
     }
-    let pattern = format!(r"^{}\z", preg_quote(pattern, true));
-    regex()
+    let pattern = format!(r"{}^{}\z", limits.directives(), preg_quote(pattern, true));
+    let matcher = regex()
         .dotall(true)
         .caseless(ignore_case)
         .build(&pattern)
-        .is_ok_and(|regex| regex.is_match(value.as_bytes()).unwrap_or(false))
+        .map_err(pcre_error)?;
+    matcher.is_match(value.as_bytes()).map_err(pcre_error)
+}
+
+/// Laravel's Str::is with an ordered list, returning the first matching result or error.
+///
+/// ~~~
+/// use laravel_rust_format_core::str::try_is_any_with;
+/// assert!(try_is_any_with(&["no", "yes*"], "yes!", false).unwrap());
+/// ~~~
+pub fn try_is_any_with(patterns: &[&str], value: &str, ignore_case: bool) -> Result<bool> {
+    check_limit(patterns.len(), 128, "wildcard pattern count")?;
+    for pattern in patterns {
+        if try_is_with(pattern, value, ignore_case)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Laravel's `Str::is` with a slice of patterns. An empty slice has no match.
@@ -88,7 +121,7 @@ pub fn is_any(patterns: &[&str], value: &str) -> bool {
 /// assert!(is_any_with(&["admin/*", "DOCS/*"], "docs/setup", true));
 /// ```
 pub fn is_any_with(patterns: &[&str], value: &str, ignore_case: bool) -> bool {
-    patterns.iter().any(|pattern| is_with(pattern, value, ignore_case))
+    try_is_any_with(patterns, value, ignore_case).unwrap_or(false)
 }
 
 /// Laravel's `Str::excerpt`. Uses a 100-character radius and `"..."` for omitted text.

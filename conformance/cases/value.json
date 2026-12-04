@@ -19,6 +19,7 @@
         { "id": "not-numeric-hex", "fn": "numeric", "args": ["0x1A"] },
         { "id": "not-numeric-exponent-only", "fn": "numeric", "args": ["1e"] },
         { "id": "negative-zero-float", "fn": "numeric", "args": ["-0.0"] },
-        { "id": "negative-zero-int", "fn": "numeric", "args": ["-0"] }
-    ]
+        { "id": "negative-zero-int", "fn": "numeric", "args": ["-0"] },
+    {"id": "numeric-int-min-trailing-space", "fn": "numeric", "args": ["-9223372036854775808 "]}
+  ]
 }

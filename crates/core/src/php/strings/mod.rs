@@ -25,7 +25,7 @@ pub use html::*;
 pub use markup::strip_tags;
 pub use replace::*;
 
-use super::{AsPhpValue, PhpKind, strval};
+use super::{AsPhpValue, Limits, PhpKind, strval};
 use crate::{Error, Result};
 
 /// PHP's `nl2br($string)`. Inserts XHTML breaks before LF, CR, CRLF, and LFCR.
@@ -123,8 +123,19 @@ pub fn str_pad(value: &str, length: i64) -> Result<Vec<u8>> {
 /// assert_eq!(str_pad_with("x", 2, "é", Pad::Right).unwrap(), [b'x', 0xc3]);
 /// ```
 pub fn str_pad_with(value: &str, length: i64, pattern: &str, mode: Pad) -> Result<Vec<u8>> {
+    str_pad_with_limits(value, length, pattern, mode, Limits::UNLIMITED)
+}
+
+/// PHP's str_pad with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{Limits, Pad, str_pad_with_limits};
+/// assert!(str_pad_with_limits("x", 5, "é", Pad::Right, Limits::new(4, 0)).is_err());
+/// ~~~
+pub fn str_pad_with_limits(value: &str, length: i64, pattern: &str, mode: Pad, limits: Limits) -> Result<Vec<u8>> {
     let total = padding_needed("str_pad", value.len(), length, pattern)?;
     let (left, right) = mode.lengths(total);
+    limits.check_growth(value.len(), total)?;
     let mut result = Vec::new();
     result
         .try_reserve_exact(value.len() + total)
@@ -154,6 +165,16 @@ pub fn mb_str_pad(value: &str, length: i64) -> Result<String> {
 /// assert_eq!(mb_str_pad_with("x", 4, "猫犬", Pad::Both).unwrap(), "猫x猫犬");
 /// ```
 pub fn mb_str_pad_with(value: &str, length: i64, pattern: &str, mode: Pad) -> Result<String> {
+    mb_str_pad_with_limits(value, length, pattern, mode, Limits::UNLIMITED)
+}
+
+/// PHP's mb_str_pad with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{Limits, Pad, mb_str_pad_with_limits};
+/// assert!(mb_str_pad_with_limits("x", 5, "é", Pad::Right, Limits::new(4, 0)).is_err());
+/// ~~~
+pub fn mb_str_pad_with_limits(value: &str, length: i64, pattern: &str, mode: Pad, limits: Limits) -> Result<String> {
     let total = padding_needed("mb_str_pad", value.chars().count(), length, pattern)?;
     let (left, right) = mode.lengths(total);
     let mut result = String::new();
@@ -170,6 +191,7 @@ pub fn mb_str_pad_with(value: &str, length: i64, pattern: &str, mode: Pad) -> Re
             .and_then(|(left, right)| value.len().checked_add(left)?.checked_add(right))
     }
     .ok_or_else(|| Error::invalid_argument("mb_str_pad(): output too large"))?;
+    limits.check_output(capacity)?;
     result
         .try_reserve_exact(capacity)
         .map_err(|_| Error::invalid_argument("mb_str_pad(): output too large"))?;
@@ -373,6 +395,16 @@ pub fn rtrim_with<'a>(value: &'a str, mask: &str) -> &'a [u8] {
 /// assert_eq!(str_repeat("é", 2).unwrap(), "éé");
 /// ```
 pub fn str_repeat(value: &str, times: i64) -> Result<String> {
+    str_repeat_with_limits(value, times, Limits::UNLIMITED)
+}
+
+/// PHP's str_repeat with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{Limits, str_repeat_with_limits};
+/// assert_eq!(str_repeat_with_limits("é", 2, Limits::new(4, 0)).unwrap(), "éé");
+/// ~~~
+pub fn str_repeat_with_limits(value: &str, times: i64, limits: Limits) -> Result<String> {
     if times < 0 {
         return Err(Error::invalid_argument(
             "str_repeat(): Argument #2 ($times) must be greater than or equal to 0",
@@ -386,6 +418,7 @@ pub fn str_repeat(value: &str, times: i64) -> Result<String> {
         .len()
         .checked_mul(times)
         .ok_or_else(|| Error::invalid_argument("str_repeat(): output too large"))?;
+    limits.check_output(length)?;
     let mut output = String::new();
     output
         .try_reserve_exact(length)

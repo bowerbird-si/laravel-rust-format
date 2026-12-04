@@ -282,3 +282,43 @@ pub fn pad_right_with(value: &str, length: i64, pad: &str) -> Result<String> {
 pub fn repeat(value: &str, times: i64) -> Result<String> {
     crate::php::str_repeat(value, times)
 }
+
+/// Laravel's Str::padBoth with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::{php::Limits, str::pad_both_with_limits};
+/// assert!(pad_both_with_limits("x", 3, "猫", Limits::new(6, 0)).is_err());
+/// ~~~
+pub fn pad_both_with_limits(value: &str, length: i64, pad: &str, limits: crate::php::Limits) -> Result<String> {
+    crate::php::mb_str_pad_with_limits(value, length, pad, crate::php::Pad::Both, limits)
+}
+
+/// Laravel's Str::padLeft with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::{php::Limits, str::pad_left_with_limits};
+/// assert!(pad_left_with_limits("x", 3, "猫", Limits::new(6, 0)).is_err());
+/// ~~~
+pub fn pad_left_with_limits(value: &str, length: i64, pad: &str, limits: crate::php::Limits) -> Result<String> {
+    crate::php::mb_str_pad_with_limits(value, length, pad, crate::php::Pad::Left, limits)
+}
+
+/// Laravel's Str::padRight with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::{php::Limits, str::pad_right_with_limits};
+/// assert!(pad_right_with_limits("x", 3, "猫", Limits::new(6, 0)).is_err());
+/// ~~~
+pub fn pad_right_with_limits(value: &str, length: i64, pad: &str, limits: crate::php::Limits) -> Result<String> {
+    crate::php::mb_str_pad_with_limits(value, length, pad, crate::php::Pad::Right, limits)
+}
+
+/// Laravel's Str::repeat with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::{php::Limits, str::repeat_with_limits};
+/// assert!(repeat_with_limits("🙂", 3, Limits::new(10, 0)).is_err());
+/// ~~~
+pub fn repeat_with_limits(value: &str, times: i64, limits: crate::php::Limits) -> Result<String> {
+    crate::php::str_repeat_with_limits(value, times, limits)
+}

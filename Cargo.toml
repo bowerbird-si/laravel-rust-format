@@ -11,7 +11,6 @@ repository = "https://github.com/bowerbird-si/laravel-rust-format"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
-laravel-rust-format-core = { path = "crates/core", version = "0.1.0" }
 jiff = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -52,3 +52,25 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           php conformance/tools/compare_fixture_outputs.php
+
+  randomized-parity:
+    name: 200,000 seeded comparisons against production PHP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814
+    env:
+      PHP84: php
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl build-essential python3 tzdata util-linux
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: install-php-extensions intl @composer
+      - run: composer install --no-interaction --working-dir=conformance/php
+      - name: Build the Rust worker
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSLo /tmp/rustup-init.sh https://sh.rustup.rs
+          sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain none
+          . "$HOME/.cargo/env"
+          python3 conformance/random/prepare.py
+          cargo build --locked --release --manifest-path conformance/random/Cargo.toml --target-dir target
+      - run: python3 conformance/random/run.py --count 200000

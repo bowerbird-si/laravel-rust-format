@@ -28,9 +28,13 @@ With the default `minijinja` feature, write these expressions in a view.
 {{ "2026-12-03"|carbon_format("l jS F") }} {# Thursday 3rd December #}
 ```
 
-The adapter includes string transforms, regex and Markdown, number spellout and localized Carbon filters. Outputs follow MiniJinja autoescaping. The `minijinja` feature controls filter registration. The adapter re-exports the core with its default `markdown` and `random` features enabled. For a minimal dependency, use the core directly.
+The adapter includes PHP arrays, JSON and printf formatting, string transforms, regular expressions, Markdown, number spellout and localized Carbon filters. It enables `minijinja`, `markdown` and `random` by default. It also forwards the core's optional `serde_json` and `carbon-locale-all` features. Set `default-features = false, features = ["minijinja"]` for the template bindings without Markdown or random helpers.
 
-Set `FORMATTING_CURRENCY` for template currency defaults and `FORMATTING_TIMEZONE` to display UTC timestamps in a specific zone. You can also call `register_filters` with a `FormattingConfig` in a standalone MiniJinja environment.
+Most outputs follow MiniJinja autoescaping. `php_e` returns the exact HTML-escaped Laravel bytes as a safe value. `blade_json` returns safe JSON for script expressions and single-quoted data attributes. Use `php_json_encode` with HTML autoescaping for double-quoted data attributes.
+
+Set `FORMATTING_CURRENCY` for template currency defaults and `FORMATTING_TIMEZONE` for timestamp display. Pass `tz="Europe/Brussels"` to override the zone for a Carbon filter or for `php_date`. The `now()`, `time()` and `php_date("Y")` helpers read the Laravel application clock.
+
+`FORMATTING_MAX_OUTPUT_BYTES` and `FORMATTING_MAX_COLLECTION_ITEMS` set per-call template budgets. In a standalone MiniJinja environment, pass `FormattingConfig::default()` or `FormattingConfig::new("EUR", "Europe/Brussels")` to `register_filters`.
 
 Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `>=0.1.6, <0.2`. For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).
 

@@ -4,7 +4,7 @@ Reproduce PHP Laravel’s formatting in Rust, byte for byte for the supported in
 
 For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_format(1.005, 2)` prints `1.01`.
 
-**Contents** [Measured traps](#measured-traps) · [Install](#install) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
+**Contents** [Measured traps](#measured-traps) · [Quick start](#quick-start) · [In a Laravel for Rust app](#in-a-laravel-for-rust-app) · [Relative dates](#relative-dates) · [PHP is the oracle](#php-is-the-oracle) · [Which helpers should I use?](#which-helpers-should-i-use) · [Compatibility](#compatibility) · [Cargo features](#cargo-features) · [Credits and licence](#credits-and-licence) · [Full guide](docs/index.md)
 
 ## Measured traps
 
@@ -15,51 +15,44 @@ For example, Rust’s `format!("{:.2}", 1.005)` prints `1.00`. PHP’s `number_f
 | Limit `東京` to two | Framework `Str::limit` → `東京` | Laravel `Str::limit` → `東...` |
 | Slugify `Café Mañana & Co.` | Framework `Str::slug` → `café-mañana-co` | Laravel `Str::slug` → `cafe-manana-co` |
 
-## Install
-
-| Crate | Use it for | After the first crates.io release |
-| --- | --- | --- |
-| `laravel-rust-format` | Laravel for Rust apps. Adds a service provider and MiniJinja filters, and re-exports the core. | `cargo add laravel-rust-format` |
-| `laravel-rust-format-core` | Any Rust project. Just the formatting functions, with no framework dependency. | `cargo add laravel-rust-format-core` |
-
-Until the first release, use a Git dependency in `Cargo.toml`. Choose the line for the crate you want.
-
-```toml
-[dependencies]
-laravel-rust-format = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
-# Or use the core on its own:
-# laravel-rust-format-core = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
-```
-
 ## Quick start
 
-Import the four modules from the core. With the adapter, the same modules are available under `laravel_rust_format::core`.
+Use `laravel-rust-format-core` for the standalone Rust functions. After the first crates.io release, use `cargo add laravel-rust-format-core`. Until then, create a binary project with `cargo new formatting-demo` and use this `Cargo.toml`.
+
+```toml
+[package]
+name = "formatting-demo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+
+[dependencies]
+laravel-rust-format-core = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
+jiff = "1"
+```
+
+Save this as `src/main.rs` and run `cargo run`.
 
 ```rust
 use laravel_rust_format_core::{carbon, number, php, str};
 
-assert_eq!(format!("{:.2}", 1.005), "1.00");
-assert_eq!(php::number_format(1.005, 2).unwrap(), "1.01");
-assert_eq!(php::echo(0.1 + 0.2), "0.3");
+fn main() -> laravel_rust_format_core::Result<()> {
+    assert_eq!(format!("{:.2}", 1.005), "1.00");
+    assert_eq!(php::number_format(1.005, 2)?, "1.01");
+    assert_eq!(php::echo(0.1 + 0.2), "0.3");
 
-assert_eq!(str::limit("東京", 2), "東...");
-assert_eq!(str::slug("Café Mañana & Co."), "cafe-manana-co");
-assert_eq!(str::plural("criterion", 2), "criteria");
+    assert_eq!(str::limit("東京", 2), "東...");
+    assert_eq!(str::slug("Café Mañana & Co."), "cafe-manana-co");
+    assert_eq!(str::plural("criterion", 2), "criteria");
 
-assert_eq!(number::file_size(1000), "1 KB");
-assert_eq!(number::currency(1234.5, "JPY").as_deref(), Some("¥1,234"));
+    assert_eq!(number::file_size(1000), "1 KB");
+    assert_eq!(number::currency(1234.5, "JPY").as_deref(), Some("¥1,234"));
 
-let date: jiff::Timestamp = "2026-12-03T14:30:07Z".parse().unwrap();
-assert_eq!(carbon::format(date, "l jS F").unwrap(), "Thursday 3rd December");
-```
-
-The date example uses Jiff 1. Add it with `cargo add jiff@1`, or use the framework’s `laravel::time` types in an app.
-
-Once you register the [service provider](docs/laravel-integration.md), you can write the same operations in a MiniJinja template.
-
-```jinja
-{{ 1.005|number_format(2) }} {# 1.01 #}
-{{ "criterion"|str_plural(2) }} {# criteria #}
+    let date: jiff::Timestamp = "2026-12-03T14:30:07Z".parse().unwrap();
+    assert_eq!(carbon::format(date, "l jS F")?, "Thursday 3rd December");
+    println!("{}", carbon::format(date, "l jS F")?);
+    Ok(())
+}
 ```
 
 | Module | What it covers |
@@ -71,15 +64,22 @@ Once you register the [service provider](docs/laravel-integration.md), you can w
 
 ## In a Laravel for Rust app
 
-Register the provider once in `src/app.rs`. It adds 66 filters and a `plural()` function to the framework's MiniJinja engine, and reads two settings: `FORMATTING_CURRENCY` (default `USD`) and `FORMATTING_TIMEZONE` (default `UTC`).
+For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. After the first crates.io release, use `cargo add laravel-rust-format`. Until then, add this line to the app’s `Cargo.toml`.
+
+```toml
+[dependencies]
+laravel-rust-format = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
+```
+
+Register the provider once in the application builder in `src/app.rs`.
 
 ```rust,ignore
 use laravel::Application;
+use laravel_rust_format::FormattingServiceProvider;
 
-Application::configure()
-    .with_providers(|providers| {
-        providers.add(laravel_rust_format::FormattingServiceProvider);
-    })
+let _builder = Application::configure().with_providers(|providers| {
+    providers.add(FormattingServiceProvider);
+});
 ```
 
 Then write templates the way you wrote Blade:
@@ -100,7 +100,7 @@ With `score = 4.25`, three sources, `name = "São Tomé & Príncipe"`, `type = "
 <small>2.5 MB · €1,234.50 · Nov 3, 2026 · 1 month ago</small>
 ```
 
-`diff_for_humans` reads the framework clock (`laravel::now()`), so `app.travel(..)` and frozen clocks in tests apply. Every filter, its arguments and its PHP equivalent are in the [template reference](docs/templates.md).
+The clock helpers `now()`, `time()`, `php_date("Y")`, and `diff_for_humans` with no comparison date follow the Laravel clock, including `app.travel(..)` and frozen clocks. Set `FORMATTING_CURRENCY` (default `USD`) or `FORMATTING_TIMEZONE` (default `UTC`) for display defaults. `FORMATTING_MAX_OUTPUT_BYTES` and `FORMATTING_MAX_COLLECTION_ITEMS` configure template output budgets. See the [template reference](docs/templates.md) and [provider configuration](docs/laravel-integration.md).
 
 ## Relative dates
 
@@ -182,7 +182,7 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
 PCRE2 stays required in core builds. Set `PCRE2_SYS_STATIC=1` to compile the bundled C library with a C toolchain. A core dependency with `default-features = false` drops Comrak and `getrandom`.
 
-The adapter enables `minijinja` by default and uses the core with its defaults. Disable the adapter’s default features to omit filter registration.
+The adapter enables `minijinja`, `markdown` and `random` by default and forwards the four core features above. Set `default-features = false, features = ["minijinja"]` to keep template registration without Markdown or random helpers.
 
 Start with the [guide](docs/index.md), look up a [PHP or Blade call](docs/migrating-from-php.md), or find a [MiniJinja filter](docs/templates.md).
 

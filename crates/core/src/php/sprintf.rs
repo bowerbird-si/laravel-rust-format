@@ -1,4 +1,6 @@
-use super::{AsPhpValue, PhpKind, decimal::general, floatval, intval, strval};
+use std::borrow::Cow;
+
+use super::{AsPhpValue, Limits, PhpKind, decimal::general, floatval, intval, strval};
 use crate::{Error, Result};
 
 /// PHP's `sprintf($format, ...$args)` in the C locale.
@@ -17,7 +19,17 @@ use crate::{Error, Result};
 /// assert_eq!(sprintf("%.0e", &[2.5]).unwrap(), "2e+0");
 /// ```
 pub fn sprintf(format: &str, args: &[impl AsPhpValue]) -> Result<String> {
-    String::from_utf8(sprintf_bytes(format, args)?)
+    sprintf_with_limits(format, args, Limits::UNLIMITED)
+}
+
+/// PHP's sprintf with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{Limits, sprintf_with_limits};
+/// assert!(sprintf_with_limits("%1000000000d", &[42], Limits::default()).is_err());
+/// ~~~
+pub fn sprintf_with_limits(format: &str, args: &[impl AsPhpValue], limits: Limits) -> Result<String> {
+    String::from_utf8(sprintf_bytes_with_limits(format, args, limits)?)
         .map_err(|_| Error::unsupported("PHP sprintf produced a non-UTF-8 byte string"))
 }
 
@@ -30,21 +42,35 @@ pub fn sprintf(format: &str, args: &[impl AsPhpValue]) -> Result<String> {
 /// assert_eq!(sprintf_bytes("%.1s", &["é"]).unwrap(), [0xc3]);
 /// ```
 pub fn sprintf_bytes(format: &str, args: &[impl AsPhpValue]) -> Result<Vec<u8>> {
+    sprintf_bytes_with_limits(format, args, Limits::UNLIMITED)
+}
+
+/// Byte-output PHP sprintf with an output byte ceiling.
+///
+/// ~~~
+/// use laravel_rust_format_core::php::{Limits, sprintf_bytes_with_limits};
+/// assert_eq!(sprintf_bytes_with_limits("%c", &[255], Limits::new(1, 0)).unwrap(), [0xff]);
+/// ~~~
+pub fn sprintf_bytes_with_limits(format: &str, args: &[impl AsPhpValue], limits: Limits) -> Result<Vec<u8>> {
     let mut output = Vec::new();
     let mut parser = Format {
         rest: format.as_bytes(),
         next: 0,
         args,
+        limits,
     };
     while let Some(percent) = parser.rest.iter().position(|&byte| byte == b'%') {
+        limits.check_growth(output.len(), percent)?;
         output.extend_from_slice(&parser.rest[..percent]);
         parser.rest = &parser.rest[percent + 1..];
         if parser.take(b'%') {
+            limits.check_growth(output.len(), 1)?;
             output.push(b'%');
         } else {
             parser.directive(&mut output)?;
         }
     }
+    limits.check_growth(output.len(), parser.rest.len())?;
     output.extend_from_slice(parser.rest);
     Ok(output)
 }
@@ -53,6 +79,7 @@ struct Format<'a, T> {
     rest: &'a [u8],
     next: usize,
     args: &'a [T],
+    limits: Limits,
 }
 
 impl<T: AsPhpValue> Format<'_, T> {
@@ -133,6 +160,7 @@ impl<T: AsPhpValue> Format<'_, T> {
             left: false,
             plus: false,
             width: 0,
+            limits: self.limits,
         };
         while let Some((&flag, rest)) = self.rest.split_first() {
             match flag {
@@ -167,10 +195,15 @@ impl<T: AsPhpValue> Format<'_, T> {
         }
         let value = self.argument(position)?;
         match spec {
-            Some(b'%') => output.push(b'%'),
-            Some(b'c') => output.push(intval(value) as u8),
+            Some(b'%' | b'c') => {
+                style.limits.check_growth(output.len(), 1)?;
+                output.push(if spec == Some(b'%') { b'%' } else { intval(value) as u8 });
+            }
             Some(b's') => {
-                let text = strval(value);
+                let text = match value.kind() {
+                    PhpKind::String(text) => Cow::Borrowed(text),
+                    _ => Cow::Owned(strval(value)),
+                };
                 let length = precision.map_or(text.len(), |limit| text.len().min(limit as usize));
                 style.write(output, &text.as_bytes()[..length], None, false)?;
             }
@@ -208,6 +241,7 @@ struct Style {
     left: bool,
     plus: bool,
     width: usize,
+    limits: Limits,
 }
 
 impl Style {
@@ -224,6 +258,7 @@ impl Style {
     fn write(&self, out: &mut Vec<u8>, text: &[u8], sign: Option<u8>, integer: bool) -> Result<()> {
         let length = text.len() + usize::from(sign.is_some());
         let padding = self.width.saturating_sub(length);
+        self.limits.check_growth(out.len(), length.max(self.width))?;
         out.try_reserve(length.max(self.width))
             .map_err(|_| Error::invalid_argument("PHP sprintf output is too large"))?;
         let pad = if integer && self.left && self.pad == b'0' {
@@ -250,16 +285,21 @@ impl Style {
     fn float(&self, out: &mut Vec<u8>, spec: u8, precision: Option<i32>, value: f64) -> Result<()> {
         if !value.is_finite() {
             let overwrite = self.plus && !self.left && self.pad == b'0';
-            out.extend_from_slice(match (value.is_nan(), value.is_sign_negative(), overwrite) {
+            let text: &[u8] = match (value.is_nan(), value.is_sign_negative(), overwrite) {
                 (true, _, true) => b"+aN",
                 (true, _, false) => b"NaN",
                 (false, true, _) => b"-INF",
                 (false, false, true) => b"+NF",
                 (false, false, false) => b"INF",
-            });
+            };
+            self.limits.check_growth(out.len(), text.len())?;
+            out.extend_from_slice(text);
             return Ok(());
         }
         let places = precision.unwrap_or(6).clamp(0, 53) as usize;
+        if matches!(spec, b'f' | b'F' | b'e' | b'E') {
+            self.limits.check_growth(out.len(), places + 1)?;
+        }
         let magnitude = value.abs();
         let marker = if spec.is_ascii_uppercase() { 'E' } else { 'e' };
         let (text, negative) = match spec {

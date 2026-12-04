@@ -10,13 +10,21 @@ pub(super) fn general(value: f64, precision: Option<usize>, exponent_marker: cha
     let (mantissa, exponent) = scientific.split_once('e').expect("scientific format");
     let exponent: i32 = exponent.parse().expect("scientific exponent");
     let (leading, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    let fraction = fraction.trim_end_matches('0');
+    let scientific_notation = exponent < -4 || exponent >= precision.unwrap_or(17) as i32;
+    let fraction = if scientific_notation
+        && fraction.ends_with('0')
+        && is_downward_midpoint(magnitude, exponent - fraction.len() as i32, fraction.len())
+    {
+        fraction
+    } else {
+        fraction.trim_end_matches('0')
+    };
 
     let mut output = String::new();
     if value.is_sign_negative() {
         output.push('-');
     }
-    if exponent < -4 || exponent >= precision.unwrap_or(17) as i32 {
+    if scientific_notation {
         output.push_str(leading);
         output.push('.');
         output.push_str(if fraction.is_empty() { "0" } else { fraction });
@@ -37,6 +45,29 @@ pub(super) fn general(value: f64, precision: Option<usize>, exponent_marker: cha
         }
     }
     output
+}
+
+// A midpoint is an odd multiple of half the decimal rounding unit. Check
+// the exact binary significand first so a neighboring float cannot pass
+// just because the next decimal digit rounds to 5.
+fn is_downward_midpoint(value: f64, decimal_power: i32, places: usize) -> bool {
+    let bits = value.to_bits();
+    let biased_exponent = (bits >> 52) as i32;
+    let significand = bits & ((1 << 52) - 1) | (u64::from(biased_exponent != 0) << 52);
+    let trailing = significand.trailing_zeros();
+    if significand == 0 || biased_exponent.max(1) - 1075 + trailing as i32 != decimal_power - 1 {
+        return false;
+    }
+    if decimal_power > 0
+        && !5_u64
+            .checked_pow(decimal_power as u32)
+            .is_some_and(|factor| (significand >> trailing).is_multiple_of(factor))
+    {
+        return false;
+    }
+    let extended = format!("{value:.digits$e}", digits = places + 1);
+    let mantissa = extended.split_once('e').expect("scientific format").0;
+    mantissa.ends_with("05")
 }
 
 fn shortest_scientific(value: f64) -> String {

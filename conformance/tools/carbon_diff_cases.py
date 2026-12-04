@@ -182,6 +182,31 @@ for i in range(360):
     zone_a, zone_b = rng.choices(zones, k=2)
     add(f"random-{i:03d}", start.astimezone(zone_a), end.astimezone(zone_b), options=opts)
 
+add("fold-fractional-second-borrow",
+    "2026-10-25T02:00:00+01:00[Europe/Paris]", "2026-10-25T02:59:59.999999+02:00[Europe/Paris]")
+add("fold-two-hour-rollback",
+    "2019-10-27T01:00:00+00:00[Antarctica/Troll]", "2019-10-27T02:59:59+02:00[Antarctica/Troll]")
+add("fold-negative-dst",
+    "2026-10-25T01:00:00+00:00[Europe/Dublin]", "2026-10-25T01:00:00+01:00[Europe/Dublin]")
+add("same-day-standard-offset-jump",
+    "1945-04-02T04:00:00+02:00[Europe/Sofia]", "1945-04-02T02:59:59+01:00[Europe/Sofia]")
+add("cross-day-standard-offset-jump",
+    "2000-09-17T01:00:00+09:00[Asia/Dili]", "2000-09-16T23:59:59+08:00[Asia/Dili]")
+add("cross-day-dst-gap-anchor",
+    "2023-03-26T04:00:00+02:00[Europe/Paris]", "2023-03-25T02:59:59+01:00[Europe/Paris]", options={'parts': 2})
+add("cross-day-standard-offset-rollback",
+    "1942-05-14T23:00:00+06:30[Asia/Dhaka]", "1942-05-15T22:00:00+05:30[Asia/Dhaka]")
+add("first-fold-short-day",
+    "2020-11-01T01:00:00-04:00[America/New_York]", "2020-10-31T01:00:00.000001-04:00[America/New_York]")
+add("first-fold-preserves-month",
+    "2020-11-01T01:00:00-04:00[America/New_York]", "2020-10-01T01:00:00-04:00[America/New_York]")
+
+add("fold-crosses-hour-before-offset-rollback",
+    "2024-04-07T02:46:00+12:45[Pacific/Chatham]", "2024-04-07T03:44:59+13:45[Pacific/Chatham]")
+add("round-negative-dst-interval",
+    "2026-10-25T01:59:59.000001+01:00[Europe/Dublin]", "2026-10-25T01:01:28.500001+00:00[Europe/Dublin]",
+    options={"syntax": 1, "options": 92, "minimumUnit": "minute", "skip": "week"})
+
 path = Path(__file__).resolve().parents[1] / "cases" / "carbon_diff.json"
 encoded_cases = ",\n".join("    " + json.dumps(case, ensure_ascii=False) for case in CASES)
 path.write_text('{\n  "now": "' + NOW.isoformat() + '",\n  "cases": [\n' + encoded_cases + "\n  ]\n}\n")
