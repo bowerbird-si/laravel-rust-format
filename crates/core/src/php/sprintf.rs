@@ -1,0 +1,276 @@
+use super::{AsPhpValue, PhpKind, decimal::general, floatval, intval, strval};
+use crate::{Error, Result};
+
+/// PHP's `sprintf($format, ...$args)` in the C locale.
+///
+/// Supports mixed positional and sequential arguments, including `*` and `*m$` for width
+/// and precision. A bare dot in a float conversion uses default precision (PHP 8.4).
+/// Write `.0` for the zero precision PHP 8.5 uses for a bare dot. Malformed formats and invalid
+/// or missing arguments return [`crate::ErrorKind::InvalidArgument`]. Use [`sprintf_bytes`]
+/// when the result can include invalid UTF-8.
+///
+/// ```
+/// use laravel_rust_format_core::php::{PhpValue, sprintf};
+/// let args = [PhpValue::Int(7), PhpValue::String("café".into())];
+/// assert_eq!(sprintf("%2$s %1$04d", &args).unwrap(), "café 0007");
+/// assert_eq!(sprintf("%.0e", &[2.5]).unwrap(), "2e+0");
+/// ```
+pub fn sprintf(format: &str, args: &[impl AsPhpValue]) -> Result<String> {
+    String::from_utf8(sprintf_bytes(format, args)?)
+        .map_err(|_| Error::unsupported("PHP sprintf produced a non-UTF-8 byte string"))
+}
+
+/// PHP's `sprintf` with byte output. PHP counts bytes in string precision and padding, and
+/// `%c` writes the low eight bits of the integer argument.
+///
+/// ```
+/// use laravel_rust_format_core::php::sprintf_bytes;
+/// assert_eq!(sprintf_bytes("%c", &[255]).unwrap(), [0xff]);
+/// assert_eq!(sprintf_bytes("%.1s", &["é"]).unwrap(), [0xc3]);
+/// ```
+pub fn sprintf_bytes(format: &str, args: &[impl AsPhpValue]) -> Result<Vec<u8>> {
+    let mut output = Vec::new();
+    let mut parser = Format {
+        rest: format.as_bytes(),
+        next: 0,
+        args,
+    };
+    while let Some(percent) = parser.rest.iter().position(|&byte| byte == b'%') {
+        output.extend_from_slice(&parser.rest[..percent]);
+        parser.rest = &parser.rest[percent + 1..];
+        if parser.take(b'%') {
+            output.push(b'%');
+        } else {
+            parser.directive(&mut output)?;
+        }
+    }
+    output.extend_from_slice(parser.rest);
+    Ok(output)
+}
+
+struct Format<'a, T> {
+    rest: &'a [u8],
+    next: usize,
+    args: &'a [T],
+}
+
+impl<T: AsPhpValue> Format<'_, T> {
+    fn take(&mut self, byte: u8) -> bool {
+        if self.rest.first() == Some(&byte) {
+            self.rest = &self.rest[1..];
+            true
+        } else {
+            false
+        }
+    }
+
+    fn digits(&self) -> usize {
+        self.rest.iter().take_while(|byte| byte.is_ascii_digit()).count()
+    }
+
+    fn number(&mut self, digits: usize) -> Option<i32> {
+        let (prefix, rest) = self.rest.split_at(digits);
+        self.rest = rest;
+        std::str::from_utf8(prefix).expect("ASCII digits").parse().ok()
+    }
+
+    fn position(&mut self) -> Result<Option<usize>> {
+        let digits = self.digits();
+        if digits == 0 || self.rest.get(digits) != Some(&b'$') {
+            return Ok(None);
+        }
+        let number = self
+            .number(digits)
+            .filter(|number| (1..i32::MAX).contains(number))
+            .ok_or_else(|| Error::invalid_argument("invalid PHP sprintf argument number"))?;
+        self.rest = &self.rest[1..];
+        Ok(Some(number as usize - 1))
+    }
+
+    fn argument(&mut self, position: Option<usize>) -> Result<&T> {
+        let index = position.unwrap_or_else(|| {
+            let index = self.next;
+            self.next += 1;
+            index
+        });
+        self.args
+            .get(index)
+            .ok_or_else(|| Error::invalid_argument(format!("missing PHP sprintf argument {}", index + 1)))
+    }
+
+    fn measure(&mut self, precision: bool) -> Result<Option<i32>> {
+        if self.take(b'*') {
+            let position = self.position()?;
+            let PhpKind::Int(value) = self.argument(position)?.kind() else {
+                return Err(Error::invalid_argument(
+                    "PHP sprintf width and precision must be integers",
+                ));
+            };
+            let min = if precision { -1 } else { 0 };
+            return i32::try_from(value)
+                .ok()
+                .filter(|&value| value >= min)
+                .map(Some)
+                .ok_or_else(|| Error::invalid_argument("PHP sprintf width or precision out of range"));
+        }
+        let digits = self.digits();
+        if digits == 0 {
+            return Ok(None);
+        }
+        self.number(digits)
+            .map(Some)
+            .ok_or_else(|| Error::invalid_argument("PHP sprintf width or precision out of range"))
+    }
+
+    fn directive(&mut self, output: &mut Vec<u8>) -> Result<()> {
+        let position = self.position()?;
+        let mut style = Style {
+            pad: b' ',
+            left: false,
+            plus: false,
+            width: 0,
+        };
+        while let Some((&flag, rest)) = self.rest.split_first() {
+            match flag {
+                b'-' => style.left = true,
+                b'+' => style.plus = true,
+                b'0' | b' ' => style.pad = flag,
+                b'\'' => {
+                    let (&byte, rest) = rest
+                        .split_first()
+                        .ok_or_else(|| Error::invalid_argument("missing PHP sprintf padding byte"))?;
+                    style.pad = byte;
+                    self.rest = rest;
+                    continue;
+                }
+                _ => break,
+            }
+            self.rest = rest;
+        }
+
+        style.width = self.measure(false)?.unwrap_or(0) as usize;
+        let precision = if self.take(b'.') { self.measure(true)? } else { None };
+        self.take(b'l');
+        let spec = self.rest.first().copied();
+        if spec.is_some() {
+            self.rest = &self.rest[1..];
+        }
+        let general = matches!(spec, Some(b'g' | b'G' | b'h' | b'H'));
+        if precision == Some(-1) && !general {
+            return Err(Error::invalid_argument(
+                "precision -1 requires PHP sprintf %g, %G, %h or %H",
+            ));
+        }
+        let value = self.argument(position)?;
+        match spec {
+            Some(b'%') => output.push(b'%'),
+            Some(b'c') => output.push(intval(value) as u8),
+            Some(b's') => {
+                let text = strval(value);
+                let length = precision.map_or(text.len(), |limit| text.len().min(limit as usize));
+                style.write(output, &text.as_bytes()[..length], None, false)?;
+            }
+            Some(b'd') => {
+                let value = intval(value);
+                let sign = style.sign(value < 0);
+                style.write(output, value.unsigned_abs().to_string().as_bytes(), sign, true)?;
+            }
+            Some(b'u') => style.write(output, (intval(value) as u64).to_string().as_bytes(), None, true)?,
+            Some(spec @ (b'b' | b'o' | b'x' | b'X')) => {
+                let text = if precision.is_some() {
+                    String::new()
+                } else {
+                    let bits = intval(value) as u64;
+                    match spec {
+                        b'b' => format!("{bits:b}"),
+                        b'o' => format!("{bits:o}"),
+                        b'x' => format!("{bits:x}"),
+                        _ => format!("{bits:X}"),
+                    }
+                };
+                style.write(output, text.as_bytes(), None, false)?;
+            }
+            Some(spec @ (b'e' | b'E' | b'f' | b'F' | b'g' | b'G' | b'h' | b'H')) => {
+                style.float(output, spec, precision, floatval(value))?;
+            }
+            _ => return Err(Error::invalid_argument("invalid or missing PHP sprintf specifier")),
+        }
+        Ok(())
+    }
+}
+
+struct Style {
+    pad: u8,
+    left: bool,
+    plus: bool,
+    width: usize,
+}
+
+impl Style {
+    fn sign(&self, negative: bool) -> Option<u8> {
+        if negative {
+            Some(b'-')
+        } else if self.plus {
+            Some(b'+')
+        } else {
+            None
+        }
+    }
+
+    fn write(&self, out: &mut Vec<u8>, text: &[u8], sign: Option<u8>, integer: bool) -> Result<()> {
+        let length = text.len() + usize::from(sign.is_some());
+        let padding = self.width.saturating_sub(length);
+        out.try_reserve(length.max(self.width))
+            .map_err(|_| Error::invalid_argument("PHP sprintf output is too large"))?;
+        let pad = if integer && self.left && self.pad == b'0' {
+            b' '
+        } else {
+            self.pad
+        };
+        if !self.left && pad == b'0' {
+            out.extend(sign);
+            out.resize(out.len() + padding, pad);
+        } else {
+            if !self.left {
+                out.resize(out.len() + padding, pad);
+            }
+            out.extend(sign);
+        }
+        out.extend_from_slice(text);
+        if self.left {
+            out.resize(out.len() + padding, pad);
+        }
+        Ok(())
+    }
+
+    fn float(&self, out: &mut Vec<u8>, spec: u8, precision: Option<i32>, value: f64) -> Result<()> {
+        if !value.is_finite() {
+            let overwrite = self.plus && !self.left && self.pad == b'0';
+            out.extend_from_slice(match (value.is_nan(), value.is_sign_negative(), overwrite) {
+                (true, _, true) => b"+aN",
+                (true, _, false) => b"NaN",
+                (false, true, _) => b"-INF",
+                (false, false, true) => b"+NF",
+                (false, false, false) => b"INF",
+            });
+            return Ok(());
+        }
+        let places = precision.unwrap_or(6).clamp(0, 53) as usize;
+        let magnitude = value.abs();
+        let marker = if spec.is_ascii_uppercase() { 'E' } else { 'e' };
+        let (text, negative) = match spec {
+            b'f' | b'F' => (format!("{magnitude:.places$}"), value < 0.0),
+            b'e' | b'E' => {
+                let scientific = format!("{magnitude:.places$e}");
+                let (mantissa, exponent) = scientific.split_once('e').expect("scientific format");
+                let exponent: i32 = exponent.parse().expect("scientific exponent");
+                (format!("{mantissa}{marker}{exponent:+}"), value < 0.0)
+            }
+            _ => (
+                general(magnitude, (precision != Some(-1)).then_some(places.max(1)), marker),
+                value.is_sign_negative(),
+            ),
+        };
+        self.write(out, text.as_bytes(), self.sign(negative), false)
+    }
+}

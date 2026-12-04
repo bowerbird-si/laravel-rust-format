@@ -40,3 +40,66 @@ assert_eq!(php::strtoupper("café"), "CAFé");
 ```
 
 `ucfirst` and `lcfirst` act on the initial ASCII letter. `ucwords` also acts after whitespace delimiters. Pass custom delimiter bytes or ranges such as `0..9` to `ucwords_with`. `strtolower` and `strtoupper` act throughout the string. All five preserve non-ASCII UTF-8 bytes.
+
+## PHP values in migrated templates
+
+Use Rust semantics for new code. The helpers here preserve PHP behavior where an existing template depends on PHP’s output, casts or comparisons.
+
+| PHP call or expression | Rust API | Behavior |
+| --- | --- | --- |
+| `echo $value`, `(string) $value` | `php::echo(&value)`, `php::strval(&value)` | False and null give an empty string, true gives `"1"`, and an array gives `"Array"`. PHP also warns on array-to-string conversion. |
+| `(bool) $value` | `php::boolval(&value)` | The only false strings are `""` and `"0"`. An empty array is false. NaN is true. |
+| `$left == $right` | `php::loose_eq(&left, &right)` | Numeric strings compare numerically. A boolean operand triggers truth conversion. Two arrays compare recursively by key, independent of order. |
+| `(int) $value` | `php::intval(&value)` | Reads a decimal prefix from strings, including exponents. Finite string overflows saturate. Floats truncate toward zero and wrap modulo 2⁶⁴. NaN and infinity give zero. |
+| `(float) $value` | `php::floatval(&value)` | Reads a decimal prefix and preserves signed zero. Numeric casts of arrays give zero for an empty array and one otherwise. |
+| `array_filter($array)` | `php::array_filter(&array)?` | Keeps original keys and order, dropping values that PHP considers false. |
+| `array_values($array)` | `php::array_values(&array)?` | Returns the values in order with keys renumbered from zero. |
+
+`PhpValue` and `PhpArray` are owned. Insert `PhpKey::Int` or `PhpKey::String` into a `PhpArray`. Canonical decimal integer keys such as `"1"` and `"-5"` become integers. Keys such as `"01"`, `"1.0"`, `" 1"` and `"-0"` remain strings. Replacing a key keeps its position. The next append starts at zero when there is no integer key and otherwise follows the greatest integer key, including a negative one.
+
+```rust
+use laravel_rust_format_core::php::{self, JsonFlags, PhpArray, PhpValue};
+
+let mut array = PhpArray::default();
+array.append(PhpValue::String("0".into())).unwrap();
+array.append(PhpValue::String("00".into())).unwrap();
+let retained = php::array_filter(&array).unwrap();
+assert_eq!(php::json_encode(&retained, JsonFlags::NONE).unwrap(), r#"{"1":"00"}"#);
+assert_eq!(php::json_encode(&php::array_values(&retained).unwrap(), JsonFlags::NONE).unwrap(), r#"["00"]"#);
+assert!(php::loose_eq("01", "1"));
+assert!(!php::loose_eq("abc", &0));
+assert_eq!(php::intval(" 12abc"), 12);
+```
+
+A host engine can implement `AsPhpValue` for its own enum. `kind()` borrows string data and reports array length, and `entries()` yields normalized keys and borrowed elements in order. The helpers use static dispatch, so they can traverse the host’s values directly. A helper returning an owned array copies the selected contents into that array.
+
+Enable the core crate’s `serde_json` Cargo feature to use `serde_json::Value` directly or convert with `PhpValue::from(&value)`. JSON arrays become PHP lists, and JSON objects become PHP arrays with normalized keys. Unsigned integers outside the signed 64-bit range become floats. JSON object order follows the caller’s choice of `serde_json/preserve_order`.
+
+Existing primitive numeric calls such as `php::echo(0.1 + 0.2)` still work. With a custom type previously accepted through `Into<PhpNumber>`, first convert it with `let number: PhpNumber = value.into()`, then call `php::echo(number)`.
+
+## Formatted strings
+
+`php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats, non-integer dynamic widths or precisions, and too few arguments return `ErrorKind::InvalidArgument`. See the [PHP sprintf reference](https://www.php.net/manual/en/function.sprintf.php).
+
+```rust
+use laravel_rust_format_core::php::{sprintf, PhpValue};
+let args = [PhpValue::Int(7), PhpValue::Int(2), PhpValue::Float(1.005)];
+assert_eq!(sprintf("%3$*1$.*2$f", &args).unwrap(), "   1.00");
+assert_eq!(sprintf("%.0e", &[2.5]).unwrap(), "2e+0");
+```
+
+Float rounding in `sprintf` uses the stored float, with ties to even. Scientific exponents have an explicit sign and no leading zeros. PHP allows precision `-1` through `*` with `%g %G %h %H` for the shortest round-tripping form. For a bare precision dot on a floating-point conversion, the helper follows PHP 8.4 and uses the default precision. Write `.0` for the zero precision PHP 8.5 uses there.
+
+Widths and string precision are measured in bytes. Use `php::sprintf_bytes` to reproduce byte output such as `%c` with 255 or `%.1s` with `"é"`. `php::sprintf` returns `ErrorKind::Unsupported` when the output would be invalid UTF-8.
+
+## JSON for Blade
+
+`php::json_encode(&value, JsonFlags::BLADE)` uses the four hexadecimal escaping flags that Blade applies by default to `@json`, with depth 512. For ordinary `json_encode` use `JsonFlags::NONE`. Compose `HEX_TAG`, `HEX_APOS`, `HEX_AMP`, `HEX_QUOT`, `UNESCAPED_SLASHES`, `UNESCAPED_UNICODE`, `PRETTY_PRINT` and `PRESERVE_ZERO_FRACTION` with `|`.
+
+```rust
+use laravel_rust_format_core::php::{json_encode, JsonFlags};
+assert_eq!(json_encode("</script>", JsonFlags::BLADE).unwrap(), r#""\u003C\/script\u003E""#);
+assert_eq!(json_encode(&-0.0, JsonFlags::PRESERVE_ZERO_FRACTION).unwrap(), "-0.0");
+```
+
+The encoder uses PHP’s default `serialize_precision=-1`. An array becomes a JSON list when its keys are `0, 1, …` in order. Other arrays become objects. NaN, infinity and arrays beyond depth 512 return `ErrorKind::InvalidArgument`.
