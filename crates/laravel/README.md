@@ -2,11 +2,11 @@
 
 Bring PHP Laravel and Carbon formatting to Laravel for Rust. The adapter adds a service provider and MiniJinja filters, and re-exports the framework-independent core.
 
-After the first crates.io release, install with `cargo add laravel-rust-format`. Until then, add this Git dependency to `Cargo.toml`.
+Install with `cargo add laravel-rust-format`, or add this line to `Cargo.toml`.
 
 ```toml
 [dependencies]
-laravel-rust-format = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
+laravel-rust-format = "0.1"
 ```
 
 Add the provider to your Laravel application builder.

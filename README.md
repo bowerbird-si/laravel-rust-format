@@ -1,7 +1,7 @@
 # laravel-rust-format
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/format/) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-format?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-format) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-format?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-format) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
 Rust port of `illuminate/support`’s formatting: Laravel’s `Str`, `Number` and Carbon helpers and PHP’s own formatting functions, byte for byte for the supported inputs. Keep the same slugs, labels, amounts and dates when you move code or templates from PHP.
@@ -23,7 +23,7 @@ Used in production across multiple projects.
 
 ## Quick start
 
-Use `laravel-rust-format-core` for the standalone Rust functions. After the first crates.io release, use `cargo add laravel-rust-format-core`. Until then, create a binary project with `cargo new formatting-demo` and use this `Cargo.toml`.
+Use `laravel-rust-format-core` for the standalone Rust functions. Create a project with `cargo new formatting-demo`, then run `cargo add laravel-rust-format-core jiff`. The `Cargo.toml` looks like this.
 
 ```toml
 [package]
@@ -33,7 +33,7 @@ edition = "2024"
 rust-version = "1.99"
 
 [dependencies]
-laravel-rust-format-core = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
+laravel-rust-format-core = "0.1"
 jiff = "1"
 ```
 
@@ -70,11 +70,11 @@ fn main() -> laravel_rust_format_core::Result<()> {
 
 ## In a Laravel for Rust app
 
-For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. After the first crates.io release, use `cargo add laravel-rust-format`. Until then, add this line to the app’s `Cargo.toml`.
+For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. Run `cargo add laravel-rust-format`, or add this line to the app’s `Cargo.toml`.
 
 ```toml
 [dependencies]
-laravel-rust-format = { git = "https://github.com/bowerbird-si/laravel-rust-format" }
+laravel-rust-format = "0.1"
 ```
 
 Register the provider once in the application builder in `src/app.rs`.
@@ -241,6 +241,6 @@ sure, open an issue first.
 
 ## Status and licence
 
-Pre-release: 0.1.0 is not on crates.io yet. Maintenance status: active.
+Alpha: the API can still change between 0.x minor releases (see [CHANGELOG.md](CHANGELOG.md)). Maintenance status: active.
 
 This project uses the [MIT licence](LICENSE). See [NOTICE](NOTICE) for upstream notices, including the Unicode data licence. Community package, not affiliated with Laravel.
