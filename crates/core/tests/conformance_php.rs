@@ -4,8 +4,9 @@
 
 mod common;
 
-use common::{V, run_group, unknown};
+use common::{V, php_values::php_outcome, run_group, unknown};
 use laravel_rust_format_core::php;
+use laravel_rust_format_core::php::RoundingMode;
 
 #[test]
 fn formatting_matches_php() {
@@ -22,6 +23,23 @@ fn formatting_matches_php() {
             .unwrap(),
             "number_format" => php::number_format(input.number(), precision()).unwrap(),
             "round" => return Ok(V::Float(php::round(input.number(), precision()))),
+            "round_with" => {
+                let mode = match case.arg(2) {
+                    V::Str(name) => Ok(match name.as_str() {
+                        "HalfAwayFromZero" => RoundingMode::HalfAwayFromZero,
+                        "HalfTowardsZero" => RoundingMode::HalfTowardsZero,
+                        "HalfEven" => RoundingMode::HalfEven,
+                        "HalfOdd" => RoundingMode::HalfOdd,
+                        "TowardsZero" => RoundingMode::TowardsZero,
+                        "AwayFromZero" => RoundingMode::AwayFromZero,
+                        "NegativeInfinity" => RoundingMode::NegativeInfinity,
+                        "PositiveInfinity" => RoundingMode::PositiveInfinity,
+                        _ => return unknown(case),
+                    }),
+                    mode => RoundingMode::try_from(mode.int()),
+                };
+                return php_outcome(mode.map(|mode| V::Float(php::round_with(input.number(), precision(), mode))));
+            }
             "echo" => php::echo(input.number()),
             "ucfirst" => php::ucfirst(input.str()),
             "lcfirst" => php::lcfirst(input.str()),

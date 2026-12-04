@@ -31,6 +31,8 @@ pub enum ErrorKind {
     Unsupported,
     /// A caller-supplied output budget or the default traversal or regex budget was exceeded.
     LimitExceeded,
+    /// A sink rejected the formatted output from PHP `printf`, `vprintf` or `fprintf`.
+    WriteFailed,
 }
 
 impl Error {

@@ -19,6 +19,15 @@ fn php_json_matches_php() {
     run_group("php_json", |case, _| {
         let (value, flags) = match case.func.as_str() {
             "json_encode" => (input(case.arg(0)), JsonFlags::from_bits(case.arg(1).int() as u32)),
+            "json_encode_bytes" => {
+                let hex = case.arg(0).str();
+                let bytes: Vec<_> = (0..hex.len())
+                    .step_by(2)
+                    .map(|index| u8::from_str_radix(&hex[index..index + 2], 16).unwrap())
+                    .collect();
+                let flags = JsonFlags::from_bits(case.arg(1).int() as u32);
+                return php_outcome(php::json_encode_bytes(&bytes, flags).map(V::Str));
+            }
             "json_encode_with" | "js_from" | "js_from_object" => {
                 let flags = JsonFlags::from_bits(case.arg(1).int() as u32);
                 let depth = case.arg(2).int();

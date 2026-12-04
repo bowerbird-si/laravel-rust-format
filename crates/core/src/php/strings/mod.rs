@@ -666,10 +666,7 @@ pub fn implode(separator: &str, parts: &(impl AsPhpValue + ?Sized)) -> Result<St
         if index != 0 {
             output.push_str(separator);
         }
-        match value.kind() {
-            PhpKind::String(value) => output.push_str(value),
-            _ => output.push_str(&strval(value)),
-        }
+        output.push_str(&super::strval_cow(value));
     }
     Ok(output)
 }

@@ -1,6 +1,4 @@
-use std::borrow::Cow;
-
-use super::{AsPhpValue, Limits, PhpKind, decimal::general, floatval, intval, strval};
+use super::{AsPhpValue, Limits, PhpKind, decimal::general, floatval, intval, strval_cow};
 use crate::{Error, Result};
 
 /// PHP's `sprintf($format, ...$args)` in the C locale.
@@ -20,6 +18,74 @@ use crate::{Error, Result};
 /// ```
 pub fn sprintf(format: &str, args: &[impl AsPhpValue]) -> Result<String> {
     sprintf_with_limits(format, args, Limits::UNLIMITED)
+}
+
+/// Writes PHP's `printf($format, ...$args)` output to a UTF-8 sink and returns its byte count.
+///
+/// Format and UTF-8 errors are reported before the sink is touched. Use [`fprintf`] for
+/// byte strings. A sink error may leave partial output.
+///
+/// ```
+/// use laravel_rust_format_core::php::printf;
+/// let mut output = String::new();
+/// assert_eq!(printf(&mut output, "%s!", &["café"]).unwrap(), 6);
+/// assert_eq!(output, "café!");
+/// ```
+pub fn printf(out: &mut (impl std::fmt::Write + ?Sized), format: &str, args: &[impl AsPhpValue]) -> Result<usize> {
+    let output = sprintf(format, args)?;
+    out.write_str(&output)
+        .map_err(|error| Error::new(crate::ErrorKind::WriteFailed, error.to_string()))?;
+    Ok(output.len())
+}
+
+/// Writes PHP's `vprintf($format, $values)` output to a UTF-8 sink and returns its byte count.
+/// The values are read in array insertion order. Their keys are ignored. Too few values
+/// return [`crate::ErrorKind::InvalidArgument`], corresponding to PHP’s `ValueError`.
+///
+/// ```
+/// use laravel_rust_format_core::php::{PhpArray, PhpKey, PhpValue, vprintf};
+/// let mut values = PhpArray::default();
+/// values.insert(PhpKey::String("count".into()), PhpValue::Int(7));
+/// let mut output = String::new();
+/// assert_eq!(vprintf(&mut output, "%02d", &values).unwrap(), 2);
+/// assert_eq!(output, "07");
+/// ```
+pub fn vprintf(
+    out: &mut (impl std::fmt::Write + ?Sized),
+    format: &str,
+    values: &(impl AsPhpValue + ?Sized),
+) -> Result<usize> {
+    let PhpKind::Array(_) = values.kind() else {
+        return Err(Error::new(
+            crate::ErrorKind::TypeError,
+            "PHP vprintf expects an array of values",
+        ));
+    };
+    let args: Vec<_> = values.entries().map(|(_, value)| value).collect();
+    printf(out, format, &args).map_err(|error| {
+        if error.kind() == crate::ErrorKind::ArgumentCountError {
+            Error::invalid_argument(error.message())
+        } else {
+            error
+        }
+    })
+}
+
+/// Writes PHP's `fprintf($stream, $format, ...$args)` output to a byte sink and returns its byte count.
+///
+/// Format errors are reported before writing. A sink error may leave partial output.
+///
+/// ```
+/// use laravel_rust_format_core::php::fprintf;
+/// let mut output = Vec::new();
+/// assert_eq!(fprintf(&mut output, "%c", &[255]).unwrap(), 1);
+/// assert_eq!(output, [0xff]);
+/// ```
+pub fn fprintf(out: &mut (impl std::io::Write + ?Sized), format: &str, args: &[impl AsPhpValue]) -> Result<usize> {
+    let output = sprintf_bytes(format, args)?;
+    out.write_all(&output)
+        .map_err(|error| Error::new(crate::ErrorKind::WriteFailed, error.to_string()))?;
+    Ok(output.len())
 }
 
 /// PHP's sprintf with an output byte ceiling.
@@ -200,10 +266,7 @@ impl<T: AsPhpValue> Format<'_, T> {
                 output.push(if spec == Some(b'%') { b'%' } else { intval(value) as u8 });
             }
             Some(b's') => {
-                let text = match value.kind() {
-                    PhpKind::String(text) => Cow::Borrowed(text),
-                    _ => Cow::Owned(strval(value)),
-                };
+                let text = strval_cow(value);
                 let length = precision.map_or(text.len(), |limit| text.len().min(limit as usize));
                 style.write(output, &text.as_bytes()[..length], None, false)?;
             }

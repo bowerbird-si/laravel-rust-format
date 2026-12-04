@@ -27,6 +27,14 @@ return [
         return Js::from($object, $flags, $depth)->toHtml();
     },
     'json_encode' => static fn ($value, $flags = 0) => json_encode($value, $flags | JSON_THROW_ON_ERROR, 512),
+    'json_encode_bytes' => static function (string $hex, int $flags): string {
+        $result = json_encode(hex2bin($hex), $flags);
+        if ($result === false) {
+            throw new JsonException(json_last_error_msg());
+        }
+
+        return $result;
+    },
     'json_depth' => static function (int $depth) {
         $value = null;
         for ($i = 0; $i < $depth; $i++) {

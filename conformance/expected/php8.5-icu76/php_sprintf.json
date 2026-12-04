@@ -20421,6 +20421,350 @@
                 1005
             ],
             "out": "1.00e+3"
+        },
+        {
+            "id": "printf-empty",
+            "fn": "printf",
+            "args": [
+                ""
+            ],
+            "out": [
+                "",
+                0
+            ]
+        },
+        {
+            "id": "fprintf-empty",
+            "fn": "fprintf",
+            "args": [
+                ""
+            ],
+            "out": [
+                "",
+                0
+            ]
+        },
+        {
+            "id": "vprintf-empty",
+            "fn": "vprintf",
+            "args": [
+                "",
+                []
+            ],
+            "out": [
+                "",
+                0
+            ]
+        },
+        {
+            "id": "printf-literal",
+            "fn": "printf",
+            "args": [
+                "a\u0000é🚩"
+            ],
+            "out": [
+                "6100c3a9f09f9aa9",
+                8
+            ]
+        },
+        {
+            "id": "fprintf-literal",
+            "fn": "fprintf",
+            "args": [
+                "a\u0000é🚩"
+            ],
+            "out": [
+                "6100c3a9f09f9aa9",
+                8
+            ]
+        },
+        {
+            "id": "vprintf-literal",
+            "fn": "vprintf",
+            "args": [
+                "a\u0000é🚩",
+                []
+            ],
+            "out": [
+                "6100c3a9f09f9aa9",
+                8
+            ]
+        },
+        {
+            "id": "printf-positional",
+            "fn": "printf",
+            "args": [
+                "%2$s %1$04d %%",
+                7,
+                "café"
+            ],
+            "out": [
+                "636166c3a920303030372025",
+                12
+            ]
+        },
+        {
+            "id": "fprintf-positional",
+            "fn": "fprintf",
+            "args": [
+                "%2$s %1$04d %%",
+                7,
+                "café"
+            ],
+            "out": [
+                "636166c3a920303030372025",
+                12
+            ]
+        },
+        {
+            "id": "vprintf-positional",
+            "fn": "vprintf",
+            "args": [
+                "%2$s %1$04d %%",
+                [
+                    7,
+                    "café"
+                ]
+            ],
+            "out": [
+                "636166c3a920303030372025",
+                12
+            ]
+        },
+        {
+            "id": "printf-strings",
+            "fn": "printf",
+            "args": [
+                "%s/%s/%s",
+                null,
+                false,
+                [
+                    1
+                ]
+            ],
+            "out": [
+                "2f2f4172726179",
+                7
+            ]
+        },
+        {
+            "id": "fprintf-strings",
+            "fn": "fprintf",
+            "args": [
+                "%s/%s/%s",
+                null,
+                false,
+                [
+                    1
+                ]
+            ],
+            "out": [
+                "2f2f4172726179",
+                7
+            ]
+        },
+        {
+            "id": "vprintf-strings",
+            "fn": "vprintf",
+            "args": [
+                "%s/%s/%s",
+                [
+                    null,
+                    false,
+                    [
+                        1
+                    ]
+                ]
+            ],
+            "out": [
+                "2f2f4172726179",
+                7
+            ]
+        },
+        {
+            "id": "printf-widths",
+            "fn": "printf",
+            "args": [
+                "%3$*1$.*2$f",
+                7,
+                2,
+                {
+                    "t": "float",
+                    "bits": "3ff0147ae147ae14"
+                }
+            ],
+            "out": [
+                "202020312e3030",
+                7
+            ]
+        },
+        {
+            "id": "fprintf-widths",
+            "fn": "fprintf",
+            "args": [
+                "%3$*1$.*2$f",
+                7,
+                2,
+                {
+                    "t": "float",
+                    "bits": "3ff0147ae147ae14"
+                }
+            ],
+            "out": [
+                "202020312e3030",
+                7
+            ]
+        },
+        {
+            "id": "vprintf-widths",
+            "fn": "vprintf",
+            "args": [
+                "%3$*1$.*2$f",
+                [
+                    7,
+                    2,
+                    {
+                        "t": "float",
+                        "bits": "3ff0147ae147ae14"
+                    }
+                ]
+            ],
+            "out": [
+                "202020312e3030",
+                7
+            ]
+        },
+        {
+            "id": "printf-missing",
+            "fn": "printf",
+            "args": [
+                "ready %s %d",
+                "é"
+            ],
+            "out": {
+                "t": "error",
+                "class": "ArgumentCountError",
+                "message": "3 arguments are required, 2 given"
+            }
+        },
+        {
+            "id": "fprintf-missing",
+            "fn": "fprintf",
+            "args": [
+                "ready %s %d",
+                "é"
+            ],
+            "out": {
+                "t": "error",
+                "class": "ArgumentCountError",
+                "message": "4 arguments are required, 3 given"
+            }
+        },
+        {
+            "id": "vprintf-missing",
+            "fn": "vprintf",
+            "args": [
+                "ready %s %d",
+                [
+                    "é"
+                ]
+            ],
+            "out": {
+                "t": "error",
+                "class": "ValueError",
+                "message": "The arguments array must contain 2 items, 1 given"
+            }
+        },
+        {
+            "id": "printf-specifier",
+            "fn": "printf",
+            "args": [
+                "ready %Q",
+                1
+            ],
+            "out": {
+                "t": "error",
+                "class": "ValueError",
+                "message": "Unknown format specifier \"Q\""
+            }
+        },
+        {
+            "id": "fprintf-specifier",
+            "fn": "fprintf",
+            "args": [
+                "ready %Q",
+                1
+            ],
+            "out": {
+                "t": "error",
+                "class": "ValueError",
+                "message": "Unknown format specifier \"Q\""
+            }
+        },
+        {
+            "id": "vprintf-specifier",
+            "fn": "vprintf",
+            "args": [
+                "ready %Q",
+                [
+                    1
+                ]
+            ],
+            "out": {
+                "t": "error",
+                "class": "ValueError",
+                "message": "Unknown format specifier \"Q\""
+            }
+        },
+        {
+            "id": "vprintf-values-in-order",
+            "fn": "vprintf",
+            "args": [
+                "%2$s %1$d",
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "two",
+                            12
+                        ],
+                        [
+                            0,
+                            "α"
+                        ]
+                    ]
+                }
+            ],
+            "out": [
+                "ceb1203132",
+                5
+            ]
+        },
+        {
+            "id": "vprintf-type-error",
+            "fn": "vprintf",
+            "args": [
+                "%s",
+                null
+            ],
+            "out": {
+                "t": "error",
+                "class": "TypeError",
+                "message": "vprintf(): Argument #2 ($values) must be of type array, null given"
+            }
+        },
+        {
+            "id": "fprintf-arbitrary-bytes",
+            "fn": "fprintf",
+            "args": [
+                "%c%.1s",
+                255,
+                "é"
+            ],
+            "out": [
+                "ffc3",
+                2
+            ]
         }
     ]
 }

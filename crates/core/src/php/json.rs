@@ -43,9 +43,9 @@ impl JsonFlags {
     pub const PRESERVE_ZERO_FRACTION: Self = Self(1024);
     /// PHP's `JSON_UNESCAPED_LINE_TERMINATORS`: with Unicode unescaped, leaves U+2028 and U+2029 literal.
     pub const UNESCAPED_LINE_TERMINATORS: Self = Self(2048);
-    /// PHP's `JSON_INVALID_UTF8_IGNORE`; Rust string inputs are already valid UTF-8.
+    /// PHP's `JSON_INVALID_UTF8_IGNORE`: drops malformed units in [`json_encode_bytes`].
     pub const INVALID_UTF8_IGNORE: Self = Self(1 << 20);
-    /// PHP's `JSON_INVALID_UTF8_SUBSTITUTE`; Rust string inputs are already valid UTF-8.
+    /// PHP's `JSON_INVALID_UTF8_SUBSTITUTE`: replaces malformed units in [`json_encode_bytes`] with U+FFFD.
     pub const INVALID_UTF8_SUBSTITUTE: Self = Self(1 << 21);
     /// PHP's `JSON_THROW_ON_ERROR`. Rust reports errors through `Result` with or without this flag.
     pub const THROW_ON_ERROR: Self = Self(1 << 22);
@@ -110,7 +110,8 @@ pub fn json_encode(value: &(impl AsPhpValue + ?Sized), flags: JsonFlags) -> Resu
 /// PHP's `json_encode($value, $flags, $depth)`.
 ///
 /// Scalars do not count toward depth. PHP's partial-output flag takes precedence over
-/// the throw flag. For Rust's UTF-8 strings, both PHP invalid-UTF-8 flags are no-ops.
+/// the throw flag. PHP interprets depth as a signed 32-bit integer.
+/// Use [`json_encode_bytes`] when encoding a PHP byte string.
 ///
 /// ```
 /// use laravel_rust_format_core::php::{JsonFlags, PhpArray, json_encode_with};
@@ -122,8 +123,78 @@ pub fn json_encode_with(value: &(impl AsPhpValue + ?Sized), flags: JsonFlags, de
         flags,
         out: String::new(),
     };
-    encoder.encode(value, depth)?;
+    encoder.encode(value, i64::from(depth as i32))?;
     Ok(encoder.out)
+}
+
+/// PHP's `json_encode($string, $flags)` for a PHP byte string.
+///
+/// The ignore flag takes precedence over substitution. With neither flag, malformed UTF-8
+/// returns a JSON error, or emits `null` if partial output is requested.
+///
+/// ```
+/// use laravel_rust_format_core::php::{JsonFlags, json_encode_bytes};
+/// assert_eq!(json_encode_bytes(b"a\xffb", JsonFlags::INVALID_UTF8_SUBSTITUTE).unwrap(), r#""a\ufffdb""#);
+/// assert_eq!(json_encode_bytes(b"a\xffb", JsonFlags::INVALID_UTF8_IGNORE).unwrap(), r#""ab""#);
+/// ```
+pub fn json_encode_bytes(bytes: &[u8], flags: JsonFlags) -> Result<String> {
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        return json_encode(text, flags);
+    }
+
+    let ignore = flags.has(JsonFlags::INVALID_UTF8_IGNORE);
+    let substitute = flags.has(JsonFlags::INVALID_UTF8_SUBSTITUTE);
+    if !ignore && !substitute {
+        if flags.has(JsonFlags::PARTIAL_OUTPUT_ON_ERROR) {
+            return Ok("null".into());
+        }
+        return Err(json_error("Malformed UTF-8 characters, possibly incorrectly encoded"));
+    }
+
+    // Malformed input is never numeric in PHP, even if removing malformed bytes
+    // produces a numeric-looking string.
+    let mut encoder = Encoder {
+        flags,
+        out: String::new(),
+    };
+    encoder.out.push('"');
+    let mut rest = bytes;
+    loop {
+        match std::str::from_utf8(rest) {
+            Ok(valid) => {
+                encoder.string_body(valid);
+                break;
+            }
+            Err(error) => {
+                let (prefix, invalid) = rest.split_at(error.valid_up_to());
+                if let Ok(prefix) = std::str::from_utf8(prefix) {
+                    encoder.string_body(prefix);
+                }
+                if !ignore {
+                    encoder.string_body("\u{fffd}");
+                }
+                rest = &invalid[malformed_width(invalid)..];
+            }
+        }
+    }
+    encoder.out.push('"');
+    Ok(encoder.out)
+}
+
+// PHP consumes the continuation bytes of a structurally recognizable unit even when
+// the code point is out of range, a surrogate, or overlong.
+fn malformed_width(bytes: &[u8]) -> usize {
+    let width = match bytes[0] {
+        0xc2..=0xdf => 2,
+        0xe0..=0xef => 3,
+        0xf0..=0xf4 => 4,
+        _ => 1,
+    };
+    1 + bytes[1..]
+        .iter()
+        .take(width - 1)
+        .take_while(|&&byte| byte & 0xc0 == 0x80)
+        .count()
 }
 
 struct Encoder {
@@ -254,6 +325,11 @@ impl Encoder {
 
     fn string(&mut self, text: &str) {
         self.out.push('"');
+        self.string_body(text);
+        self.out.push('"');
+    }
+
+    fn string_body(&mut self, text: &str) {
         for ch in text.chars() {
             let escaped = match ch {
                 '<' if self.flags.has(JsonFlags::HEX_TAG) => r"\u003C",
@@ -286,7 +362,6 @@ impl Encoder {
             };
             self.out.push_str(escaped);
         }
-        self.out.push('"');
     }
 }
 

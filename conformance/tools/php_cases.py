@@ -208,6 +208,57 @@ def main():
 
     case("echo", "scientific-midpoint-retains-zero", {"t": "float", "v": "100000000000005.0"})
 
+    modes = [
+        "HalfAwayFromZero", "HalfTowardsZero", "HalfEven", "HalfOdd",
+        "TowardsZero", "AwayFromZero", "NegativeInfinity", "PositiveInfinity",
+    ]
+    for mode in modes:
+        for name, midpoint, precision in ties:
+            sample = float(midpoint)
+            for label, value in (("lower", math.nextafter(sample, 0)),
+                                 ("at", sample), ("higher", math.nextafter(sample, math.inf))):
+                for sign, signed in (("positive", value), ("negative", -value)):
+                    case("round_with", f"{mode}-{name}-{label}-{sign}", float_arg(signed), precision, mode)
+        for label, value, precision in [
+            ("zero", float_arg(-0.0), 0),
+            ("negative-zero-result", float_arg(-0.04), 1),
+            ("negative-wide-zero-result", float_arg(-0.04), -23),
+            ("int-large", int_arg(2**63 - 1), -5),
+            ("int-unscaled", int_arg(2**53 + 1), 2),
+            ("float-large", float_arg(float(2**52)), 0),
+            ("float-exact-tenth", float_arg(0.29), 2),
+            ("float-below-tenth", float_arg(math.nextafter(0.29, 0)), 2),
+            ("float-above-tenth", float_arg(math.nextafter(0.29, math.inf)), 2),
+            ("nan", float_arg(math.nan), -1),
+            ("inf", float_arg(math.inf), 1),
+            ("negative-inf", float_arg(-math.inf), 1),
+            ("wide-positive", float_arg(1e-310), 309),
+            ("wide-negative", float_arg(-1.0), -309),
+        ]:
+            case("round_with", f"{mode}-{label}", value, precision, mode)
+
+    # Scale/unscale can move a value onto a boundary already above the input.
+    for index, (bits, precision) in enumerate([
+        ("5b9e16af3e4f7ec1", -129), ("42fed4f9e37d8bec", 1),
+        ("7464554d2a3341ee", -237), ("844c0723b74fb932", 303),
+    ]):
+        for mode in modes:
+            case("round_with", f"{mode}-scaled-past-input-{index}",
+                 {"t": "float", "bits": bits}, precision, mode)
+
+    mode_rng = random.Random(4512)
+    for index in range(160):
+        precision = mode_rng.randrange(-25, 26)
+        unit = 10.0 ** -precision
+        coefficient = mode_rng.choice([10, 10**4, 10**13, 10**15, 10**16])
+        multiple = mode_rng.randrange(coefficient) * unit
+        value = mode_rng.choice([multiple, math.nextafter(multiple, 0), math.nextafter(multiple, math.inf)])
+        case("round_with", f"seeded-{index}", float_arg(mode_rng.choice([-value, value])),
+             precision, mode_rng.choice(modes))
+    for mode in (0, *range(1, 9), 9, -1):
+        for value in (1.25, -1.21):
+            case("round_with", f"integer-mode-{mode}-{value}", float_arg(value), 1, mode)
+
     output = Path(__file__).resolve().parents[1] / "cases" / "php.json"
     lines = ",\n".join(f"        {json.dumps(item, ensure_ascii=False)}" for item in cases)
     output.write_text(f'{{\n    "cases": [\n{lines}\n    ]\n}}\n', encoding="utf-8")

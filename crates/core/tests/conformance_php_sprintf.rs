@@ -34,15 +34,56 @@ fn php_sprintf_matches_php() {
         let args: Vec<_> = case.args[1..].iter().map(input).collect();
         let result = match case.func.as_str() {
             "sprintf" => php::sprintf(format, &args).map(V::Str),
-            "sprintf_bytes" => php::sprintf_bytes(format, &args).map(|bytes| {
-                let mut hex = String::new();
-                for byte in bytes {
-                    write!(hex, "{byte:02x}").unwrap();
+            "sprintf_bytes" => php::sprintf_bytes(format, &args).map(|bytes| V::Str(hex(&bytes))),
+            "printf" | "vprintf" => {
+                let mut out = String::new();
+                let result = if case.func == "printf" {
+                    php::printf(&mut out, format, &args)
+                } else {
+                    php::vprintf(&mut out, format, &args[0])
+                };
+                if result.is_err() {
+                    assert!(out.is_empty());
                 }
-                V::Str(hex)
-            }),
+                result.map(|length| written(out.as_bytes(), length))
+            }
+            "fprintf" => {
+                let mut out = Vec::new();
+                php::fprintf(&mut out, format, &args).map(|length| written(&out, length))
+            }
             _ => return unknown(case),
         };
         php_outcome(result)
     });
+}
+
+fn hex(bytes: &[u8]) -> String {
+    let mut hex = String::new();
+    for byte in bytes {
+        write!(hex, "{byte:02x}").unwrap();
+    }
+    hex
+}
+
+fn written(bytes: &[u8], length: usize) -> V {
+    V::List(vec![V::Str(hex(bytes)), V::Int(length.try_into().unwrap())])
+}
+
+#[test]
+fn sink_errors_and_non_utf8_are_reported() {
+    struct Rejects;
+
+    impl std::fmt::Write for Rejects {
+        fn write_str(&mut self, _: &str) -> std::fmt::Result {
+            Err(std::fmt::Error)
+        }
+    }
+
+    assert_eq!(
+        php::printf(&mut Rejects, "%d", &[42]).unwrap_err().kind(),
+        laravel_rust_format_core::ErrorKind::WriteFailed,
+    );
+    let mut output = String::from("before");
+    assert!(php::printf(&mut output, "%c", &[255]).is_err());
+    assert_eq!(output, "before");
 }

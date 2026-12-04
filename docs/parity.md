@@ -168,8 +168,10 @@ Large English spellouts preserve ICU's differences between integer and float inp
 ## PHP values and formatting
 
 - **PHP 8.5 precision syntax.** A bare dot in a floating-point `sprintf` directive, such as `%.f` or `%.g`, uses the default precision in PHP 8.4 and zero in PHP 8.5. The public Rust API follows 8.4. The 8.5 conformance cases with a bare dot compare against explicit zero precision in Rust. Write `.0` to request that spelling on either runtime.
-- **Locale and bytes.** `sprintf` uses the C locale. PHP string precision, field width and character conversion count bytes. Use `sprintf_bytes` when the result can include invalid UTF-8. Input strings and keys in the shared value model are UTF-8.
-- **JSON and arrays.** The same ordered array may encode as a list or object depending on its keys. The default depth is 512. The partial-output flag allows deeper output and substitutes values for nonfinite floats and recursive members. The supported JSON flags and cast rules are listed in the [PHP functions guide](php-functions.md).
+- **Locale and bytes.** `sprintf` uses the C locale. PHP string precision, field width and character conversion count bytes. Use `sprintf_bytes` or `fprintf` when the result can include invalid UTF-8. `printf` and `vprintf` accept UTF-8 sinks. Input strings and keys in the shared value model are UTF-8.
+- **JSON and arrays.** The same ordered array may encode as a list or object depending on its keys. The default depth is 512. The partial-output flag allows deeper output and substitutes values for nonfinite floats and recursive members. `json_encode_bytes` supports a standalone byte string, including the invalid-UTF-8 flags. Nested strings and keys use the UTF-8 value model. The JSON flags and cast rules are listed in the [PHP functions guide](php-functions.md).
+
+- **Laravel join.** An array or collection with one item and nonempty final glue returns the item in its original type. Collection field lookup supports PHP arrays in the shared value model. PHP objects and callback arguments are outside that model.
 
 ### PHP string functions
 

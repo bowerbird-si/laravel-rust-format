@@ -5,7 +5,8 @@ This software reproduces the output of, and includes code ported from or data ge
 the following projects. Their licence notices follow.
 
 --------------------------------------------------------------------------------
-Laravel (laravel/framework, illuminate/support): Str, Number, Pluralizer
+Laravel (laravel/framework, illuminate/support, illuminate/collections): Str, Number, Pluralizer,
+Arr and Collection joining
 https://github.com/laravel/framework
 Copyright (c) Taylor Otwell
 MIT License

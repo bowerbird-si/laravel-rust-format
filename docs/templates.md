@@ -13,7 +13,7 @@ Use an example expression in an interpolation to print its result. Signatures sh
 | Filter | PHP equivalent | Example expression | Output |
 | --- | --- | --- | --- |
 | `number_format(decimals=0, dec_point=".", thousands_sep=",")` | `number_format` | `1.005\|number_format(2)` | `1.01` |
-| `php_round(precision=0)` | `round`, default mode | `4.0\|php_round\|php_echo` | `4` |
+| `php_round(precision=0, mode="HalfAwayFromZero")` | `round` | `4.0\|php_round\|php_echo` | `4` |
 | `php_echo` | Numeric `echo` or cast to string | `(0.1 + 0.2)\|php_echo` | `0.3` |
 | `ucfirst` | `ucfirst` | `"élan"\|ucfirst` | `élan` |
 | `php_lcfirst` | `lcfirst` | `"HELLO"\|php_lcfirst` | `hELLO` |
@@ -27,11 +27,15 @@ Use an example expression in an interpolation to print its result. Signatures sh
 
 `php_round` returns a float, including for whole results. Pipe it to `php_echo` for PHP 8.4’s numeric output. `(-0.4)|php_round|php_echo` renders as `-0`, and `1e15|php_round|php_echo` renders as `1.0E+15`. `php_ucwords` uses PHP’s default whitespace delimiters when `separators` is omitted or `none`. For `php_str_pad`, the side is `0` for left, `1` for right, or `2` for both. The byte-oriented `php_str_pad` and `php_wordwrap` report `InvalidOperation` if a cut splits a UTF-8 character. Padding and wrapping also report this error if the requested output cannot be allocated.
 
+The optional `mode=` keyword accepts a PHP case name such as `"HalfEven"`, or an integer
+mode such as `3`. Both make `2.5|php_round(mode="HalfEven")|php_echo` render as `2`.
+
 | Filter | Arguments | Example expression | Result before HTML autoescaping |
 | --- | --- | --- | --- |
 | `php_trim` | `characters=none` | `"abc!cab"\|php_trim("a..c")` | `!` |
 | `php_ltrim` | `characters=none` | `"__id__"\|php_ltrim("_")` | `id__` |
 | `php_rtrim` | `characters=none` | `"__id__"\|php_rtrim("_")` | `__id` |
+| `arr_join` | `glue, final_glue=""` | `["a", "b", "c"]\|arr_join(", ", final_glue=" and ")` | `a, b and c` |
 | `php_implode` | `separator=""` | `[12, false, "x"]\|php_implode("/")` | `12//x` |
 | `php_explode` | `separator, limit=9223372036854775807` | `"a,b,c"\|php_explode(",", limit=2)` | `["a", "b,c"]` |
 | `php_array_filter` | | `["0", "00", false, 4]\|php_array_filter` | Keys `1` and `3` with values `"00"` and `4` |

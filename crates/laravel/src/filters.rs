@@ -37,8 +37,13 @@ pub fn register_filters(env: &mut Environment<'static>, config: &FormattingConfi
     });
     add_number_filter(env, limits, "php_round", |value, args| {
         let precision = args.optional("precision")?.unwrap_or(0);
+        let mode = args
+            .keyword::<Value>("mode")?
+            .map(rounding_mode)
+            .transpose()?
+            .unwrap_or_default();
         args.finish()?;
-        Ok(php::round(value, precision))
+        Ok(php::round_with(value, precision, mode))
     });
     add_number_filter(env, limits, "php_echo", |value, args| {
         args.finish()?;
@@ -980,6 +985,27 @@ impl<'a> ArgType<'a> for NumericArgument {
 
     fn from_value(value: Option<&Value>) -> Result<Self, Error> {
         read_number(value.ok_or_else(|| Error::from(ErrorKind::MissingArgument))?).map(Self)
+    }
+}
+
+fn rounding_mode(value: Value) -> Result<php::RoundingMode, Error> {
+    use php::RoundingMode::*;
+
+    if value.is_integer()
+        && let Some(number) = value.as_i64()
+    {
+        return php::RoundingMode::try_from(number).map_err(core_error);
+    }
+    match value.as_str() {
+        Some("HalfAwayFromZero") => Ok(HalfAwayFromZero),
+        Some("HalfTowardsZero") => Ok(HalfTowardsZero),
+        Some("HalfEven") => Ok(HalfEven),
+        Some("HalfOdd") => Ok(HalfOdd),
+        Some("TowardsZero") => Ok(TowardsZero),
+        Some("AwayFromZero") => Ok(AwayFromZero),
+        Some("NegativeInfinity") => Ok(NegativeInfinity),
+        Some("PositiveInfinity") => Ok(PositiveInfinity),
+        _ => Err(invalid("expected a PHP RoundingMode case name or integer mode")),
     }
 }
 

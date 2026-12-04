@@ -15,6 +15,7 @@
 //! | --- | --- |
 //! | [`php`] | PHP rounding, value coercion, formatting, strings, escaping and encoding |
 //! | [`str`](mod@str) | `Illuminate\Support\Str` |
+//! | [`arr`] | `Illuminate\Support\Arr::join` and `Collection::join` |
 //! | [`number`] | `Illuminate\Support\Number` and ICU locales |
 //! | [`carbon`] | Carbon date parsing, PHP date patterns, calendar arithmetic, localized formatting and relative time |
 //! | [`js`] | `Illuminate\Support\Js::from` and Blade’s JavaScript directive |
@@ -35,6 +36,7 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![deny(missing_docs)]
 
+pub mod arr;
 pub mod carbon;
 mod error;
 pub mod js;

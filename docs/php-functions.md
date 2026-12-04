@@ -11,6 +11,9 @@ assert_eq!(php::number_format(1.005, 2).unwrap(), "1.01");
 assert_eq!(php::number_format(1234.5, -2).unwrap(), "1,200");
 assert_eq!(php::number_format_with(1234.5, 2, ",", "\u{202f}").unwrap(), "1\u{202f}234,50");
 assert_eq!(php::round(1.005, 2), 1.01);
+assert_eq!(php::round_with(1250, -2, php::RoundingMode::HalfOdd), 1300.0);
+let mode = php::RoundingMode::try_from(php::PHP_ROUND_HALF_EVEN).unwrap();
+assert_eq!(php::round_with(1250, -2, mode), 1200.0);
 assert_eq!(php::round(-0.4, 0).to_bits(), (-0.0_f64).to_bits());
 assert_eq!(php::echo(0.1 + 0.2), "0.3");
 assert_eq!(php::echo(1e14), "1.0E+14");
@@ -21,6 +24,7 @@ assert_eq!(php::echo(1e14), "1.0E+14");
 | `number_format($n, $decimals)` | `php::number_format(n, decimals)` | `Result<String>`. Ties round away from zero. Negative precision rounds to the left of the decimal point. |
 | `number_format($n, $decimals, $point, $sep)` | `php::number_format_with(n, decimals, point, sep)` | `Result<String>`. Separators are inserted literally and may be empty. |
 | `round($n, $precision)` | `php::round(n, precision)` | `f64`, with PHP’s default half-away-from-zero mode. |
+| `round($n, $precision, $mode)` | `php::round_with(n, precision, mode)` | `f64`, with any PHP 8.4 `RoundingMode`. Convert legacy integer modes with `RoundingMode::try_from`. |
 | `echo $n`, `(string) $n` | `php::echo(n)` | String. Floats use PHP’s default `precision=14`, including its exponent spelling and signed zero. Integers keep their digits. |
 
 For a Blade expression that printed a rounded number, compose `php::echo(php::round(n, precision))`. Keep the `f64` from `round` when you need to do more arithmetic.
@@ -117,6 +121,25 @@ assert_eq!(
 );
 ```
 
+## Joining Laravel arrays and collections
+
+Use `arr::join(&items, glue)` for the default final glue or `arr::join_with(&items, glue, final_glue)`
+to set it. A singleton with a nonempty final glue returns its original value, including its type.
+
+```rust
+use laravel_rust_format_core::{arr, php::{PhpArray, PhpValue}};
+
+let mut items = PhpArray::default();
+items.append(PhpValue::Int(12)).unwrap();
+assert_eq!(arr::join_with(&items, ", ", " and ").unwrap(), PhpValue::Int(12));
+items.append(PhpValue::String("café".into())).unwrap();
+assert_eq!(arr::join(&items, ", ").unwrap(), "12, café");
+assert_eq!(arr::join_with(&items, ", ", " and ").unwrap(), PhpValue::String("12 and café".into()));
+```
+
+`arr::collection_join` and `arr::collection_join_with` follow Laravel’s collection rules. If the
+first item is an array, the glue selects a field path for the prefix instead of delimiting it.
+
 ## Formatted strings
 
 `php::sprintf(format, &args)` supports `%b %c %d %e %E %f %F %g %G %h %H %o %s %u %x %X %%` using the C locale. It accepts argument numbers such as `%2$s`, padding and alignment flags, width, precision and integer width or precision arguments such as `%3$*1$.*2$f`. Invalid formats and non-integer dynamic widths or precisions return `ErrorKind::InvalidArgument`. Too few arguments return `ErrorKind::ArgumentCountError`.
@@ -132,9 +155,33 @@ Float rounding in `sprintf` uses the stored float, with ties to even. Scientific
 
 Widths and string precision are measured in bytes. Use `php::sprintf_bytes` to reproduce byte output such as `%c` with 255 or `%.1s` with `"é"`. `php::sprintf` returns `ErrorKind::Unsupported` when the output would be invalid UTF-8.
 
+Use `php::printf` and `php::vprintf` to write to a `std::fmt::Write` and return the byte count.
+`vprintf` accepts a PHP array view and uses its insertion order. `php::fprintf` accepts an
+`std::io::Write` and can write arbitrary bytes. All three validate the formatted output before writing.
+
+```rust
+use laravel_rust_format_core::php::{fprintf, printf};
+
+let mut text = String::new();
+assert_eq!(printf(&mut text, "%s!", &["café"]).unwrap(), 6);
+assert_eq!(text, "café!");
+let mut bytes = Vec::new();
+assert_eq!(fprintf(&mut bytes, "%c", &[255]).unwrap(), 1);
+assert_eq!(bytes, [0xff]);
+```
+
 ## JSON and JavaScript for Blade
 
 `php::json_encode(&value, JsonFlags::BLADE)` uses Blade’s four HEX flags at depth 512. `php::json_encode_with(&value, flags, depth)` exposes PHP’s depth and flag arguments. Combine flags with `|` or pass the PHP mask through `JsonFlags::from_bits`.
+
+`php::json_encode_bytes(bytes, flags)` encodes a PHP string with arbitrary bytes.
+`INVALID_UTF8_IGNORE` takes precedence over `INVALID_UTF8_SUBSTITUTE` when both are set.
+Without either, malformed input returns a JSON error or produces `null` under `PARTIAL_OUTPUT_ON_ERROR`.
+
+```rust
+use laravel_rust_format_core::php::{JsonFlags, json_encode_bytes};
+assert_eq!(json_encode_bytes(b"a\xffb", JsonFlags::INVALID_UTF8_SUBSTITUTE).unwrap(), r#""a\ufffdb""#);
+```
 
 ```rust
 use laravel_rust_format_core::{js, php::{JsonFlags, PhpArray, PhpValue, json_encode_with}};

@@ -595,3 +595,24 @@ fn emits_raw_blade_json_javascript_and_php_html_escaping() {
         "null|null|null"
     );
 }
+
+#[test]
+fn renders_rounding_modes_and_laravel_join() {
+    let env = environment(&FormattingConfig::default());
+    let template = r#"{{ 2.5|php_round(mode="HalfEven")|php_echo }}|{{ 2.5|php_round(mode=4)|php_echo }}|{{ [12, false, "x"]|arr_join("/", final_glue=" and ") }}|{{ ([12]|arr_join("/", " and ")) is integer }}"#;
+    assert_eq!(env.render_str(template, context! {}).unwrap(), "2|3|12/ and x|True",);
+    for mode in ["0", "33", "'unknown'", "1.5"] {
+        let template = format!("{{{{ 2.5|php_round(mode={mode}) }}}}");
+        let error = env.render_str(&template, context! {}).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidOperation);
+    }
+
+    let mut config = FormattingConfig::default();
+    config.limits = php::Limits::new(4, 8);
+    let env = environment(&config);
+    let template = r#"{{ ["a", "b"]|arr_join(", ", final_glue=" and ") }}"#;
+    assert_eq!(
+        env.render_str(template, context! {}).unwrap_err().kind(),
+        ErrorKind::InvalidOperation
+    );
+}

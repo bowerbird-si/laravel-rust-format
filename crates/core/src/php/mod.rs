@@ -3,7 +3,9 @@
 //! | Rust | PHP |
 //! | --- | --- |
 //! | [`number_format`], [`number_format_with`] | `number_format($num, $decimals, $decimal_separator, $thousands_separator)` |
-//! | [`round`] | `round($num, $precision)` with `RoundingMode::HalfAwayFromZero` |
+//! | [`round`], [`round_with`] | `round($num, $precision)` with the specified mode (default: `RoundingMode::HalfAwayFromZero`) |
+//! | [`printf`], [`vprintf`], [`fprintf`] | `printf()`, `vprintf()`, `fprintf()` |
+//! | [`json_encode`], [`json_encode_with`], [`json_encode_bytes`] | `json_encode()` |
 //! | [`echo`] | `echo $num`, interpolation, and `(string) $num` with `precision=14` |
 //! | [`ucfirst`], [`lcfirst`] | `ucfirst($string)`, `lcfirst($string)` |
 //! | [`ucwords`], [`ucwords_with`] | `ucwords($string, $separators)` |
@@ -37,9 +39,10 @@ mod json;
 mod sprintf;
 mod value;
 
+pub(crate) use coerce::strval_cow;
 pub use coerce::{boolval, floatval, intval, loose_eq, strval, try_loose_eq};
-pub use json::{JsonFlags, json_encode, json_encode_with};
-pub use sprintf::{sprintf, sprintf_bytes, sprintf_bytes_with_limits, sprintf_with_limits};
+pub use json::{JsonFlags, json_encode, json_encode_bytes, json_encode_with};
+pub use sprintf::{fprintf, printf, sprintf, sprintf_bytes, sprintf_bytes_with_limits, sprintf_with_limits, vprintf};
 pub use value::{
     AsPhpValue, PhpArray, PhpKey, PhpKeyRef, PhpKind, PhpValue, array_filter, array_values, try_owned_value,
 };
@@ -194,6 +197,94 @@ fn rounded_magnitude(value: u64, decimals: i32) -> u128 {
 /// assert_eq!(round(1234.5678, -3), 1000.0);
 /// ```
 pub fn round(num: impl Into<PhpNumber>, precision: i32) -> f64 {
+    round_with(num, precision, RoundingMode::HalfAwayFromZero)
+}
+
+/// PHP 8.4's `RoundingMode` enum. The four `Half*` modes differ only at midpoints.
+///
+/// ```
+/// use laravel_rust_format_core::php::{RoundingMode, round_with};
+/// assert_eq!(round_with(2.5, 0, RoundingMode::HalfEven), 2.0);
+/// assert_eq!(round_with(-2.1, 0, RoundingMode::NegativeInfinity), -3.0);
+/// ```
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum RoundingMode {
+    /// PHP's default. At a tie, increase the magnitude.
+    #[default]
+    HalfAwayFromZero,
+    /// At a tie, decrease the magnitude.
+    HalfTowardsZero,
+    /// At a tie, use the even multiple of the requested unit.
+    HalfEven,
+    /// At a tie, use the odd multiple of the requested unit.
+    HalfOdd,
+    /// Discard the fractional part at the requested precision.
+    TowardsZero,
+    /// Increase the magnitude whenever the value lies between two multiples.
+    AwayFromZero,
+    /// Round down toward negative infinity.
+    NegativeInfinity,
+    /// Round up toward positive infinity.
+    PositiveInfinity,
+}
+
+/// PHP's legacy integer mode for [`RoundingMode::HalfAwayFromZero`].
+/// ```
+/// use laravel_rust_format_core::php::{PHP_ROUND_HALF_UP, RoundingMode};
+/// assert_eq!(RoundingMode::try_from(PHP_ROUND_HALF_UP).unwrap(), RoundingMode::HalfAwayFromZero);
+/// ```
+pub const PHP_ROUND_HALF_UP: i64 = 1;
+/// PHP's legacy integer mode for [`RoundingMode::HalfTowardsZero`].
+/// ```
+/// use laravel_rust_format_core::php::{PHP_ROUND_HALF_DOWN, RoundingMode};
+/// assert_eq!(RoundingMode::try_from(PHP_ROUND_HALF_DOWN).unwrap(), RoundingMode::HalfTowardsZero);
+/// ```
+pub const PHP_ROUND_HALF_DOWN: i64 = 2;
+/// PHP's legacy integer mode for [`RoundingMode::HalfEven`].
+/// ```
+/// use laravel_rust_format_core::php::{PHP_ROUND_HALF_EVEN, RoundingMode};
+/// assert_eq!(RoundingMode::try_from(PHP_ROUND_HALF_EVEN).unwrap(), RoundingMode::HalfEven);
+/// ```
+pub const PHP_ROUND_HALF_EVEN: i64 = 3;
+/// PHP's legacy integer mode for [`RoundingMode::HalfOdd`].
+/// ```
+/// use laravel_rust_format_core::php::{PHP_ROUND_HALF_ODD, RoundingMode};
+/// assert_eq!(RoundingMode::try_from(PHP_ROUND_HALF_ODD).unwrap(), RoundingMode::HalfOdd);
+/// ```
+pub const PHP_ROUND_HALF_ODD: i64 = 4;
+
+impl TryFrom<i64> for RoundingMode {
+    type Error = Error;
+
+    fn try_from(mode: i64) -> Result<Self> {
+        match mode {
+            PHP_ROUND_HALF_UP => Ok(Self::HalfAwayFromZero),
+            PHP_ROUND_HALF_DOWN => Ok(Self::HalfTowardsZero),
+            PHP_ROUND_HALF_EVEN => Ok(Self::HalfEven),
+            PHP_ROUND_HALF_ODD => Ok(Self::HalfOdd),
+            5 => Ok(Self::PositiveInfinity),
+            6 => Ok(Self::NegativeInfinity),
+            7 => Ok(Self::TowardsZero),
+            8 => Ok(Self::AwayFromZero),
+            _ => Err(Error::invalid_argument(
+                "round(): Argument #3 ($mode) must be a valid rounding mode (RoundingMode::*)",
+            )),
+        }
+    }
+}
+
+/// PHP's `round($num, $precision, $mode)` with an explicit rounding mode.
+///
+/// Accepts the same precision and special float values as [`round`]. Use
+/// `RoundingMode::try_from(integer)` to validate PHP integer modes.
+///
+/// ```
+/// use laravel_rust_format_core::php::{RoundingMode, round_with};
+/// assert_eq!(round_with(1250, -2, RoundingMode::HalfOdd), 1300.0);
+/// assert_eq!(round_with(1.005, 2, RoundingMode::TowardsZero), 1.0);
+/// ```
+pub fn round_with(num: impl Into<PhpNumber>, precision: i32, mode: RoundingMode) -> f64 {
     let number = num.into();
     let value = number.as_f64();
     if number.is_int() && precision >= 0 {
@@ -202,8 +293,8 @@ pub fn round(num: impl Into<PhpNumber>, precision: i32) -> f64 {
     if !value.is_finite() || value == 0.0 || precision > 308 {
         return value;
     }
-    if precision == 0 {
-        return value.round();
+    if precision == 0 && value.trunc() == value {
+        return value;
     }
     if precision < -308 {
         return 0.0;
@@ -229,7 +320,24 @@ pub fn round(num: impl Into<PhpNumber>, precision: i32) -> f64 {
     if unscale(units + 1.0) == magnitude {
         units += 1.0;
     }
-    if magnitude >= unscale(units + 0.5) {
+    let increase = match mode {
+        RoundingMode::TowardsZero => false,
+        RoundingMode::AwayFromZero => magnitude > unscale(units),
+        RoundingMode::NegativeInfinity => value < 0.0 && magnitude > unscale(units),
+        RoundingMode::PositiveInfinity => value > 0.0 && magnitude > unscale(units),
+        _ => {
+            let midpoint = unscale(units + 0.5);
+            magnitude > midpoint
+                || (magnitude == midpoint
+                    && match mode {
+                        RoundingMode::HalfAwayFromZero => true,
+                        RoundingMode::HalfEven => units % 2.0 != 0.0,
+                        RoundingMode::HalfOdd => units % 2.0 == 0.0,
+                        _ => false,
+                    })
+        }
+    };
+    if increase {
         units += 1.0;
     }
 

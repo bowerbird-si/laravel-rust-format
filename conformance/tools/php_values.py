@@ -151,6 +151,23 @@ def sprintf():
             for places in range(5):
                 cases.append(case("sprintf", f"exp-tie-{i}-{j}-{places}", f"%.{places}e", floating(adj)))
     cases.append(case("sprintf", "general-midpoint-retains-zero", "%.3g", 1005))
+    for name, fmt, args in [
+        ("empty", "", []),
+        ("literal", "a\0é🚩", []),
+        ("positional", "%2$s %1$04d %%", [7, "café"]),
+        ("strings", "%s/%s/%s", [None, False, [1]]),
+        ("widths", "%3$*1$.*2$f", [7, 2, floating(1.005)]),
+        ("missing", "ready %s %d", ["é"]),
+        ("specifier", "ready %Q", [1]),
+    ]:
+        cases.append(case("printf", name, fmt, *args))
+        cases.append(case("fprintf", name, fmt, *args))
+        cases.append(case("vprintf", name, fmt, args))
+    cases.extend([
+        case("vprintf", "values-in-order", "%2$s %1$d", mapping(["two", 12], [0, "α"])),
+        case("vprintf", "type-error", "%s", None),
+        case("fprintf", "arbitrary-bytes", "%c%.1s", 255, "é"),
+    ])
     save("php_sprintf", cases)
 
 
@@ -177,6 +194,10 @@ def json_encode():
         case("json_encode_with", "negative-depth-scalar", 42, 0, -1),
         case("json_encode_with", "negative-depth-array", [], 1 << 22, -1),
         case("json_encode_with", "depth-error", [[1]], 1 << 22, 1),
+        case("json_encode_with", "depth-wraps-to-zero", [], 1 << 22, 1 << 32),
+        case("json_encode_with", "depth-wraps-to-one", [1], 0, 1 - (1 << 32)),
+        case("json_encode_with", "depth-wraps-to-negative", [], 0, 1 << 31),
+        case("json_encode_with", "depth-wrapped-partial", [1], 512 | (1 << 22), 1 << 32),
         case("json_encode_with", "no-throw-error", [floating(math.inf)], 0, 1),
         case("js_from", "string", "</script>'&\"é", 0, 512),
         case("js_from", "numeric-string", "1234", 32, 512),
@@ -190,6 +211,32 @@ def json_encode():
         case("js_from", "number", floating(-0.0), 1024, 0),
         case("js_from", "depth-error", [[1]], 0, 1),
     ])
+    for i, mask in enumerate([32, 32 | 1024, 16 | 32 | 128 | 1024, 0, 1024]):
+        cases.append(case("json_encode", f"numeric-precision-{i}",
+                          [" -0 ", "-0.0", "12e+3", "-1e-9999", "1e9999", "1e-7", "1.e-2", "1.0x",
+                           "9007199254740993", "9007199254740993.0", "9223372036854775808",
+                           floating(0.1 + 0.2), floating(1.2345678901234567), floating(1e17)], mask))
+    for mask in [0, 256, 2048, 256 | 2048, 15 | 64 | 256 | 2048]:
+        cases.append(case("json_encode", f"line-terminators-{mask}", mapping([TEXT, TEXT]), mask))
+
+    for name, data in [
+        ("valid", TEXT.encode()),
+        ("valid-numeric", b"-1.2e3"),
+        ("numeric-after-ignore", b"1\xff2"),
+        ("isolated-continuations", bytes.fromhex("8081")),
+        ("illegal-leads", bytes.fromhex("c080c180f5808080ff")),
+        ("overlong", bytes.fromhex("e08080f0808080")),
+        ("surrogate", bytes.fromhex("eda080")),
+        ("too-large", bytes.fromhex("f4908080")),
+        ("partial-at-eof", bytes.fromhex("61e282")),
+        ("partial-before-ascii", bytes.fromhex("61e2825a")),
+        ("partial-before-valid", bytes.fromhex("e2e28080")),
+        ("mixed", bytes.fromhex("61ff62c2a2ff3c2622272fe280a8")),
+    ]:
+        for mask in [0, 1 << 22, 512, 512 | (1 << 22), 1 << 20, 1 << 21,
+                     (1 << 20) | (1 << 21), (1 << 21) | 256, (1 << 20) | 32 | 1024,
+                     (1 << 21) | 15 | 64 | 256 | 2048]:
+            cases.append(case("json_encode_bytes", f"{name}-{mask}", data.hex(), mask))
     save("php_json", cases)
 
 

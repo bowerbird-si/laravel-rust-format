@@ -44,6 +44,7 @@ The [regex parity notes](../docs/parity.md#regex) describe how these builds diff
 | Group | Coverage |
 | --- | --- |
 | `php`, `value`, `php_values`, `php_sprintf`, `php_json` | Numeric formatting, PHP value coercion, arrays, formatted strings and JSON |
+| `arr` | Laravel array and collection joining, including singleton return types and field paths |
 | `php_strings` | Byte strings, mbstring, markup, escaping and codecs |
 | `str_ascii`, `str_case`, `str_plural` | Transliteration, display-width limits, case and inflection |
 | `str_search`, `str_transform` | Search, slicing, validation and transformations |

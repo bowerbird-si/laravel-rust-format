@@ -9,6 +9,7 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `number_format($n)` | `php::number_format(n, 0)` | `n\|number_format` |
 | `number_format($n, $digits, $point, $sep)` | `php::number_format_with(n, digits, point, sep)` | `n\|number_format(digits, point, sep)` |
 | `round($n, $digits)` | `php::round(n, digits)` | `n\|php_round(digits)` |
+| `round($n, $digits, RoundingMode::HalfEven)` | `php::round_with(n, digits, php::RoundingMode::HalfEven)` | `n\|php_round(digits, mode="HalfEven")` |
 | `echo $n` / `{{ $n }}` for a number | `php::echo(n)` | `n\|php_echo` |
 | `echo $value` | `php::echo(&value)` | — |
 | `(bool) $value` / `boolval($value)` | `php::boolval(&value)` | — |
@@ -17,10 +18,14 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `(float) $value` / `floatval($value)` | `php::floatval(&value)` | — |
 | `(string) $value` / `strval($value)` | `php::strval(&value)` | — |
 | `sprintf($format, ...$args)` | `php::sprintf(format, &args)?` | — |
+| `printf($format, ...$args)` | `php::printf(&mut sink, format, &args)?` | — |
+| `vprintf($format, $values)` | `php::vprintf(&mut sink, format, &values)?` | — |
+| `fprintf($stream, $format, ...$args)` | `php::fprintf(&mut stream, format, &args)?` | — |
 | `array_filter($array)` | `php::array_filter(&array)?` (keeps original keys) | — |
 | `array_values($array)` | `php::array_values(&array)?` (starts keys again at zero) | — |
 | `json_encode($value)` | `php::json_encode(&value, php::JsonFlags::NONE)?` | `value\|php_json_encode` |
 | `json_encode($value, $flags, $depth)` | `php::json_encode_with(&value, flags, depth)?` | `value\|php_json_encode(flags, depth)` |
+| `json_encode($bytes, $flags)` for a PHP byte string | `php::json_encode_bytes(bytes, flags)?` | — |
 | `Js::from($value, $flags, $depth)` or Blade’s `@js` directive | `js::from(&value, flags, depth)?` | `value\|js_from(flags, depth)` |
 | Blade `@json($value)` | `php::json_encode(&value, php::JsonFlags::BLADE)?` | `value\|blade_json` |
 | `ucfirst($s)` | `php::ucfirst(s)` | `s\|ucfirst` |
@@ -69,6 +74,9 @@ Use Rust semantics for new code. Use explicit `php::` calls where a migrated tem
 | `bin2hex($s)` | `php::bin2hex(s)`, also accepts raw bytes | — |
 | `crc32($s)` | `php::crc32(s)`, also accepts raw bytes | — |
 | `implode($separator, $parts)` | `php::implode(separator, &parts)`, with `""` for PHP's implicit separator | — |
+| `Arr::join($parts, $glue)` | `arr::join(&parts, glue)?` | `parts\|arr_join(glue)` |
+| `Arr::join($parts, $glue, $finalGlue)` | `arr::join_with(&parts, glue, final_glue)?` | `parts\|arr_join(glue, final_glue)` |
+| `$collection->join($glue, $finalGlue)` | `arr::collection_join_with(&items, glue, final_glue)?` | — |
 | `explode($separator, $s, $limit)` | `php::explode(separator, s, limit)`, with `i64::MAX` for PHP's default limit | — |
 | `Str::limit($s, $n)` | `str::limit(s, n)` | `s\|str_limit(n)` |
 | `Str::limit($s, $n, $end)` | `str::limit_with(s, n, end)` | `s\|str_limit(n, end)` |

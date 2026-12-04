@@ -59,6 +59,7 @@ fn adapter_names_do_not_collide_with_minijinja_laravel_or_contrib() {
         "carbon_date_time_string",
         "str_append",
         "str_prepend",
+        "arr_join",
     ] {
         assert_eq!(
             adapter.render_str("{{ name is filter }}", context! { name }).unwrap(),

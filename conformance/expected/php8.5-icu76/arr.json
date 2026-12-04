@@ -1,0 +1,5120 @@
+{
+    "generated_by": {
+        "runtime": "php8.5-icu76",
+        "php": "8.5.12",
+        "icu": "76.1",
+        "icu_data": "76.1",
+        "tzdata": "0.system",
+        "packages": {
+            "illuminate/support": "v13.39.0",
+            "nesbot/carbon": "3.15.1",
+            "doctrine/inflector": "2.1.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "unicode": "16.0.0"
+    },
+    "group": "arr",
+    "cases": [
+        {
+            "id": "arr_join-empty-default",
+            "fn": "arr_join",
+            "args": [
+                [],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-empty-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [],
+                "",
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-empty-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-one-int-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12
+                ],
+                "/"
+            ],
+            "out": "12"
+        },
+        {
+            "id": "arr_join-one-int-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12
+                ],
+                ", ",
+                " and "
+            ],
+            "out": 12
+        },
+        {
+            "id": "arr_join-one-int-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12
+                ],
+                "",
+                "/"
+            ],
+            "out": 12
+        },
+        {
+            "id": "arr_join-one-int-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12
+                ],
+                "/",
+                ""
+            ],
+            "out": "12"
+        },
+        {
+            "id": "arr_join-one-false-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false
+                ],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-one-false-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false
+                ],
+                ", ",
+                " and "
+            ],
+            "out": false
+        },
+        {
+            "id": "arr_join-one-false-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false
+                ],
+                "",
+                "/"
+            ],
+            "out": false
+        },
+        {
+            "id": "arr_join-one-false-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false
+                ],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-one-null-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null
+                ],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-one-null-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": null
+        },
+        {
+            "id": "arr_join-one-null-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null
+                ],
+                "",
+                "/"
+            ],
+            "out": null
+        },
+        {
+            "id": "arr_join-one-null-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null
+                ],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-one-array-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "/"
+            ],
+            "out": "Array"
+        },
+        {
+            "id": "arr_join-one-array-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                ", ",
+                " and "
+            ],
+            "out": [
+                1,
+                2
+            ]
+        },
+        {
+            "id": "arr_join-one-array-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "",
+                "/"
+            ],
+            "out": [
+                1,
+                2
+            ]
+        },
+        {
+            "id": "arr_join-one-array-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "/",
+                ""
+            ],
+            "out": "Array"
+        },
+        {
+            "id": "arr_join-one-float-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                "/"
+            ],
+            "out": "-0"
+        },
+        {
+            "id": "arr_join-one-float-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": {
+                "t": "float",
+                "v": "-0.0",
+                "bits": "8000000000000000"
+            }
+        },
+        {
+            "id": "arr_join-one-float-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                "",
+                "/"
+            ],
+            "out": {
+                "t": "float",
+                "v": "-0.0",
+                "bits": "8000000000000000"
+            }
+        },
+        {
+            "id": "arr_join-one-float-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                "/",
+                ""
+            ],
+            "out": "-0"
+        },
+        {
+            "id": "arr_join-two-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                "/"
+            ],
+            "out": "a/b"
+        },
+        {
+            "id": "arr_join-two-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "a and b"
+        },
+        {
+            "id": "arr_join-two-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                "",
+                "/"
+            ],
+            "out": "a/b"
+        },
+        {
+            "id": "arr_join-two-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                "/",
+                ""
+            ],
+            "out": "a/b"
+        },
+        {
+            "id": "arr_join-many-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                "/"
+            ],
+            "out": "α/b/🧭/d"
+        },
+        {
+            "id": "arr_join-many-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "α, b, 🧭 and d"
+        },
+        {
+            "id": "arr_join-many-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                "",
+                "/"
+            ],
+            "out": "αb🧭/d"
+        },
+        {
+            "id": "arr_join-many-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                "/",
+                ""
+            ],
+            "out": "α/b/🧭/d"
+        },
+        {
+            "id": "arr_join-coercion-default",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                "/"
+            ],
+            "out": "12///1//-0/INF/Array"
+        },
+        {
+            "id": "arr_join-coercion-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "12, , , 1, , -0, INF and Array"
+        },
+        {
+            "id": "arr_join-coercion-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                "",
+                "/"
+            ],
+            "out": "121-0INF/Array"
+        },
+        {
+            "id": "arr_join-coercion-empty-final",
+            "fn": "arr_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                "/",
+                ""
+            ],
+            "out": "12///1//-0/INF/Array"
+        },
+        {
+            "id": "arr_join-keyed-default",
+            "fn": "arr_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                "/"
+            ],
+            "out": "a//c"
+        },
+        {
+            "id": "arr_join-keyed-final",
+            "fn": "arr_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                ", ",
+                " and "
+            ],
+            "out": "a,  and c"
+        },
+        {
+            "id": "arr_join-keyed-empty-glue",
+            "fn": "arr_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                "",
+                "/"
+            ],
+            "out": "a/c"
+        },
+        {
+            "id": "arr_join-keyed-empty-final",
+            "fn": "arr_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                "/",
+                ""
+            ],
+            "out": "a//c"
+        },
+        {
+            "id": "collection_join-empty-default",
+            "fn": "collection_join",
+            "args": [
+                [],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-empty-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [],
+                "",
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-empty-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-int-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12
+                ],
+                "/"
+            ],
+            "out": "12"
+        },
+        {
+            "id": "collection_join-one-int-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12
+                ],
+                ", ",
+                " and "
+            ],
+            "out": 12
+        },
+        {
+            "id": "collection_join-one-int-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12
+                ],
+                "",
+                "/"
+            ],
+            "out": 12
+        },
+        {
+            "id": "collection_join-one-int-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12
+                ],
+                "/",
+                ""
+            ],
+            "out": "12"
+        },
+        {
+            "id": "collection_join-one-false-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false
+                ],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-false-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false
+                ],
+                ", ",
+                " and "
+            ],
+            "out": false
+        },
+        {
+            "id": "collection_join-one-false-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false
+                ],
+                "",
+                "/"
+            ],
+            "out": false
+        },
+        {
+            "id": "collection_join-one-false-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false
+                ],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-null-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null
+                ],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-null-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": null
+        },
+        {
+            "id": "collection_join-one-null-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null
+                ],
+                "",
+                "/"
+            ],
+            "out": null
+        },
+        {
+            "id": "collection_join-one-null-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null
+                ],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-array-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "/"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-array-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                ", ",
+                " and "
+            ],
+            "out": [
+                1,
+                2
+            ]
+        },
+        {
+            "id": "collection_join-one-array-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "",
+                "/"
+            ],
+            "out": [
+                1,
+                2
+            ]
+        },
+        {
+            "id": "collection_join-one-array-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "/",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-one-float-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                "/"
+            ],
+            "out": "-0"
+        },
+        {
+            "id": "collection_join-one-float-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": {
+                "t": "float",
+                "v": "-0.0",
+                "bits": "8000000000000000"
+            }
+        },
+        {
+            "id": "collection_join-one-float-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                "",
+                "/"
+            ],
+            "out": {
+                "t": "float",
+                "v": "-0.0",
+                "bits": "8000000000000000"
+            }
+        },
+        {
+            "id": "collection_join-one-float-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    }
+                ],
+                "/",
+                ""
+            ],
+            "out": "-0"
+        },
+        {
+            "id": "collection_join-two-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                "/"
+            ],
+            "out": "a/b"
+        },
+        {
+            "id": "collection_join-two-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "a and b"
+        },
+        {
+            "id": "collection_join-two-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                "",
+                "/"
+            ],
+            "out": "a/b"
+        },
+        {
+            "id": "collection_join-two-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a",
+                    "b"
+                ],
+                "/",
+                ""
+            ],
+            "out": "a/b"
+        },
+        {
+            "id": "collection_join-many-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                "/"
+            ],
+            "out": "α/b/🧭/d"
+        },
+        {
+            "id": "collection_join-many-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "α, b, 🧭 and d"
+        },
+        {
+            "id": "collection_join-many-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                "",
+                "/"
+            ],
+            "out": "αb🧭/d"
+        },
+        {
+            "id": "collection_join-many-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "α",
+                    "b",
+                    "🧭",
+                    "d"
+                ],
+                "/",
+                ""
+            ],
+            "out": "α/b/🧭/d"
+        },
+        {
+            "id": "collection_join-coercion-default",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                "/"
+            ],
+            "out": "12///1//-0/INF/Array"
+        },
+        {
+            "id": "collection_join-coercion-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "12, , , 1, , -0, INF and Array"
+        },
+        {
+            "id": "collection_join-coercion-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                "",
+                "/"
+            ],
+            "out": "121-0INF/Array"
+        },
+        {
+            "id": "collection_join-coercion-empty-final",
+            "fn": "collection_join",
+            "args": [
+                [
+                    12,
+                    false,
+                    null,
+                    true,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "8000000000000000"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "7ff0000000000000"
+                    },
+                    []
+                ],
+                "/",
+                ""
+            ],
+            "out": "12///1//-0/INF/Array"
+        },
+        {
+            "id": "collection_join-keyed-default",
+            "fn": "collection_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                "/"
+            ],
+            "out": "a//c"
+        },
+        {
+            "id": "collection_join-keyed-final",
+            "fn": "collection_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                ", ",
+                " and "
+            ],
+            "out": "a,  and c"
+        },
+        {
+            "id": "collection_join-keyed-empty-glue",
+            "fn": "collection_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                "",
+                "/"
+            ],
+            "out": "a/c"
+        },
+        {
+            "id": "collection_join-keyed-empty-final",
+            "fn": "collection_join",
+            "args": [
+                {
+                    "t": "map",
+                    "v": [
+                        [
+                            "first",
+                            "a"
+                        ],
+                        [
+                            -7,
+                            null
+                        ],
+                        [
+                            "third",
+                            "c"
+                        ]
+                    ]
+                },
+                "/",
+                ""
+            ],
+            "out": "a//c"
+        },
+        {
+            "id": "collection_join-pluck-0",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "name"
+            ],
+            "out": "abc"
+        },
+        {
+            "id": "collection_join-pluck-final-0",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "name",
+                "!"
+            ],
+            "out": "ab!Array"
+        },
+        {
+            "id": "collection_join-pluck-1",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "nested.0"
+            ],
+            "out": "é🧭"
+        },
+        {
+            "id": "collection_join-pluck-final-1",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "nested.0",
+                "!"
+            ],
+            "out": "é🧭!Array"
+        },
+        {
+            "id": "collection_join-pluck-2",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "nested.*"
+            ],
+            "out": "ArrayArray"
+        },
+        {
+            "id": "collection_join-pluck-final-2",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "nested.*",
+                "!"
+            ],
+            "out": "ArrayArray!Array"
+        },
+        {
+            "id": "collection_join-pluck-3",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "\\*"
+            ],
+            "out": "star"
+        },
+        {
+            "id": "collection_join-pluck-final-3",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "\\*",
+                "!"
+            ],
+            "out": "star!Array"
+        },
+        {
+            "id": "collection_join-pluck-4",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "*"
+            ],
+            "out": "ArrayArrayArray"
+        },
+        {
+            "id": "collection_join-pluck-final-4",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "*",
+                "!"
+            ],
+            "out": "ArrayArray!Array"
+        },
+        {
+            "id": "collection_join-pluck-5",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "{first}"
+            ],
+            "out": "abc"
+        },
+        {
+            "id": "collection_join-pluck-final-5",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "{first}",
+                "!"
+            ],
+            "out": "ab!Array"
+        },
+        {
+            "id": "collection_join-pluck-6",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "{last}"
+            ],
+            "out": "literalArrayArray"
+        },
+        {
+            "id": "collection_join-pluck-final-6",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "{last}",
+                "!"
+            ],
+            "out": "literalArray!Array"
+        },
+        {
+            "id": "collection_join-pluck-7",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "\\{first}"
+            ],
+            "out": "literal"
+        },
+        {
+            "id": "collection_join-pluck-final-7",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "\\{first}",
+                "!"
+            ],
+            "out": "literal!Array"
+        },
+        {
+            "id": "collection_join-pluck-8",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-pluck-final-8",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "a"
+                            ],
+                            [
+                                "nested",
+                                {
+                                    "t": "map",
+                                    "v": [
+                                        [
+                                            "0",
+                                            "é"
+                                        ]
+                                    ]
+                                }
+                            ],
+                            [
+                                "*",
+                                "star"
+                            ],
+                            [
+                                "{first}",
+                                "literal"
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "b"
+                            ],
+                            [
+                                "nested",
+                                [
+                                    "🧭"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "t": "map",
+                        "v": [
+                            [
+                                "name",
+                                "c"
+                            ],
+                            [
+                                "empty",
+                                []
+                            ]
+                        ]
+                    }
+                ],
+                "",
+                "!"
+            ],
+            "out": "!Array"
+        },
+        {
+            "id": "collection_join-pluck-wildcard-first",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [
+                        [
+                            "a"
+                        ],
+                        [
+                            "b"
+                        ]
+                    ]
+                ],
+                "*.{first}"
+            ],
+            "out": "Array"
+        },
+        {
+            "id": "collection_join-pluck-wildcard-scalar-first",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [
+                        "a",
+                        [
+                            "b"
+                        ]
+                    ]
+                ],
+                "*.{first}"
+            ],
+            "out": {
+                "t": "error",
+                "class": "InvalidArgumentException",
+                "message": "Items cannot be represented by a scalar value."
+            }
+        },
+        {
+            "id": "arr_join-seeded-0",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7,
+                    "🚩",
+                    "🚩",
+                    -7
+                ],
+                "",
+                "🧭"
+            ],
+            "out": "-7🚩🚩🧭-7"
+        },
+        {
+            "id": "collection_join-seeded-0",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7,
+                    "🚩",
+                    "🚩",
+                    -7
+                ],
+                "",
+                "🧭"
+            ],
+            "out": "-7🚩🚩🧭-7"
+        },
+        {
+            "id": "arr_join-seeded-1",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    "🚩"
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": "🧭🚩"
+        },
+        {
+            "id": "collection_join-seeded-1",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    "🚩"
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": "🧭🚩"
+        },
+        {
+            "id": "arr_join-seeded-2",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "",
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true
+                ],
+                " · ",
+                ""
+            ],
+            "out": " · -7 · 0.33333333333333 · 1"
+        },
+        {
+            "id": "collection_join-seeded-2",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "",
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true
+                ],
+                " · ",
+                ""
+            ],
+            "out": " · -7 · 0.33333333333333 · 1"
+        },
+        {
+            "id": "arr_join-seeded-3",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "é",
+                    false,
+                    "🚩",
+                    "",
+                    "é",
+                    false,
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "é, , 🚩, , é, , 🚩 and 0.33333333333333"
+        },
+        {
+            "id": "collection_join-seeded-3",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "é",
+                    false,
+                    "🚩",
+                    "",
+                    "é",
+                    false,
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "é, , 🚩, , é, , 🚩 and 0.33333333333333"
+        },
+        {
+            "id": "arr_join-seeded-4",
+            "fn": "arr_join",
+            "args": [
+                [],
+                " · ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-4",
+            "fn": "collection_join",
+            "args": [
+                [],
+                " · ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-5",
+            "fn": "arr_join",
+            "args": [
+                [],
+                "\u0000",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-5",
+            "fn": "collection_join",
+            "args": [
+                [],
+                "\u0000",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-6",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    "a\u0000b",
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "🚩, 0.33333333333333, , a\u0000b and "
+        },
+        {
+            "id": "collection_join-seeded-6",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    "a\u0000b",
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "🚩, 0.33333333333333, , a\u0000b and "
+        },
+        {
+            "id": "arr_join-seeded-7",
+            "fn": "arr_join",
+            "args": [
+                [],
+                ", ",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-7",
+            "fn": "collection_join",
+            "args": [
+                [],
+                ", ",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-8",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "",
+                    "🚩",
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    9007199254740993,
+                    [],
+                    "",
+                    [],
+                    "é"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "\u0000🚩\u0000-7\u00000.33333333333333\u00009007199254740993\u00009007199254740993\u0000Array\u0000\u0000Array🧭é"
+        },
+        {
+            "id": "collection_join-seeded-8",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "",
+                    "🚩",
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    9007199254740993,
+                    [],
+                    "",
+                    [],
+                    "é"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "\u0000🚩\u0000-7\u00000.33333333333333\u00009007199254740993\u00009007199254740993\u0000Array\u0000\u0000Array🧭é"
+        },
+        {
+            "id": "arr_join-seeded-9",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [],
+                    9007199254740993
+                ],
+                "",
+                "🧭"
+            ],
+            "out": "Array🧭9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-9",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [],
+                    9007199254740993
+                ],
+                "",
+                "🧭"
+            ],
+            "out": "🧭9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-10",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "🚩",
+                    false,
+                    null,
+                    "é",
+                    ""
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "🚩 ·  ·  · é and "
+        },
+        {
+            "id": "collection_join-seeded-10",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "🚩",
+                    false,
+                    null,
+                    "é",
+                    ""
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "🚩 ·  ·  · é and "
+        },
+        {
+            "id": "arr_join-seeded-11",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true,
+                    -7
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": "1🧭-7"
+        },
+        {
+            "id": "collection_join-seeded-11",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true,
+                    -7
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": "1🧭-7"
+        },
+        {
+            "id": "arr_join-seeded-12",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false,
+                    9007199254740993,
+                    null,
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                " · ",
+                " and "
+            ],
+            "out": " · 9007199254740993 ·  · 🚩 and 0.33333333333333"
+        },
+        {
+            "id": "collection_join-seeded-12",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false,
+                    9007199254740993,
+                    null,
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                " · ",
+                " and "
+            ],
+            "out": " · 9007199254740993 ·  · 🚩 and 0.33333333333333"
+        },
+        {
+            "id": "arr_join-seeded-13",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "🚩",
+                    "🚩",
+                    false,
+                    9007199254740993,
+                    false,
+                    null,
+                    [],
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    null
+                ],
+                "",
+                "🧭"
+            ],
+            "out": "🚩🚩9007199254740993Array0.33333333333333a\u0000b🧭"
+        },
+        {
+            "id": "collection_join-seeded-13",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "🚩",
+                    "🚩",
+                    false,
+                    9007199254740993,
+                    false,
+                    null,
+                    [],
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    null
+                ],
+                "",
+                "🧭"
+            ],
+            "out": "🚩🚩9007199254740993Array0.33333333333333a\u0000b🧭"
+        },
+        {
+            "id": "arr_join-seeded-14",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    9007199254740993,
+                    false,
+                    false
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": ", , 0.33333333333333, , 9007199254740993, 🧭"
+        },
+        {
+            "id": "collection_join-seeded-14",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    9007199254740993,
+                    false,
+                    false
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": ", , 0.33333333333333, , 9007199254740993, 🧭"
+        },
+        {
+            "id": "arr_join-seeded-15",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "",
+                    null,
+                    []
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "\u0000 and Array"
+        },
+        {
+            "id": "collection_join-seeded-15",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "",
+                    null,
+                    []
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "\u0000 and Array"
+        },
+        {
+            "id": "arr_join-seeded-16",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    "",
+                    9007199254740993,
+                    "é",
+                    [],
+                    "🚩",
+                    "🚩"
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": " · é · 0.33333333333333 · a\u0000b ·  · 9007199254740993 · é · Array · 🚩🧭🚩"
+        },
+        {
+            "id": "collection_join-seeded-16",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    "",
+                    9007199254740993,
+                    "é",
+                    [],
+                    "🚩",
+                    "🚩"
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": " · é · 0.33333333333333 · a\u0000b ·  · 9007199254740993 · é · Array · 🚩🧭🚩"
+        },
+        {
+            "id": "arr_join-seeded-17",
+            "fn": "arr_join",
+            "args": [
+                [],
+                ", ",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-17",
+            "fn": "collection_join",
+            "args": [
+                [],
+                ", ",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-18",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "-7 and 0.33333333333333"
+        },
+        {
+            "id": "collection_join-seeded-18",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "-7 and 0.33333333333333"
+        },
+        {
+            "id": "arr_join-seeded-19",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    null,
+                    "a\u0000b",
+                    -7,
+                    "a\u0000b",
+                    "🚩",
+                    "",
+                    true,
+                    9007199254740993
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": ", , a\u0000b, -7, a\u0000b, 🚩, , 1🧭9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-19",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    null,
+                    "a\u0000b",
+                    -7,
+                    "a\u0000b",
+                    "🚩",
+                    "",
+                    true,
+                    9007199254740993
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": ", , a\u0000b, -7, a\u0000b, 🚩, , 1🧭9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-20",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "1"
+        },
+        {
+            "id": "collection_join-seeded-20",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "1"
+        },
+        {
+            "id": "arr_join-seeded-21",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    null,
+                    false,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "a\u0000b\u0000\u0000\u00000.33333333333333 and 9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-21",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    null,
+                    false,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "a\u0000b\u0000\u0000\u00000.33333333333333 and 9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-22",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true,
+                    false,
+                    "🚩"
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": "1 · 🧭🚩"
+        },
+        {
+            "id": "collection_join-seeded-22",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true,
+                    false,
+                    "🚩"
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": "1 · 🧭🚩"
+        },
+        {
+            "id": "arr_join-seeded-23",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true,
+                    false,
+                    [],
+                    true,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    true,
+                    null,
+                    "é",
+                    []
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "1, , Array, 1, é, 0.33333333333333, , 1, , é and Array"
+        },
+        {
+            "id": "collection_join-seeded-23",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true,
+                    false,
+                    [],
+                    true,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    true,
+                    null,
+                    "é",
+                    []
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "1, , Array, 1, é, 0.33333333333333, , 1, , é and Array"
+        },
+        {
+            "id": "arr_join-seeded-24",
+            "fn": "arr_join",
+            "args": [
+                [
+                    false,
+                    9007199254740993,
+                    "é"
+                ],
+                "",
+                ""
+            ],
+            "out": "9007199254740993é"
+        },
+        {
+            "id": "collection_join-seeded-24",
+            "fn": "collection_join",
+            "args": [
+                [
+                    false,
+                    9007199254740993,
+                    "é"
+                ],
+                "",
+                ""
+            ],
+            "out": "9007199254740993é"
+        },
+        {
+            "id": "arr_join-seeded-25",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    [],
+                    "é"
+                ],
+                ", ",
+                ""
+            ],
+            "out": ", Array, é"
+        },
+        {
+            "id": "collection_join-seeded-25",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    [],
+                    "é"
+                ],
+                ", ",
+                ""
+            ],
+            "out": ", Array, é"
+        },
+        {
+            "id": "arr_join-seeded-26",
+            "fn": "arr_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-26",
+            "fn": "collection_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-27",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7
+                ],
+                "",
+                " and "
+            ],
+            "out": -7
+        },
+        {
+            "id": "collection_join-seeded-27",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7
+                ],
+                "",
+                " and "
+            ],
+            "out": -7
+        },
+        {
+            "id": "arr_join-seeded-28",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    null,
+                    -7,
+                    "a\u0000b",
+                    "",
+                    9007199254740993,
+                    true,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": ", , -7, a\u0000b, , 9007199254740993, 1 and 0.33333333333333"
+        },
+        {
+            "id": "collection_join-seeded-28",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    null,
+                    -7,
+                    "a\u0000b",
+                    "",
+                    9007199254740993,
+                    true,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                ", ",
+                " and "
+            ],
+            "out": ", , -7, a\u0000b, , 9007199254740993, 1 and 0.33333333333333"
+        },
+        {
+            "id": "arr_join-seeded-29",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "é",
+                    true,
+                    "",
+                    "é",
+                    9007199254740993,
+                    "a\u0000b",
+                    "",
+                    9007199254740993
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "é\u00001\u0000\u0000é\u00009007199254740993\u0000a\u0000b\u0000🧭9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-29",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "é",
+                    true,
+                    "",
+                    "é",
+                    9007199254740993,
+                    "a\u0000b",
+                    "",
+                    9007199254740993
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "é\u00001\u0000\u0000é\u00009007199254740993\u0000a\u0000b\u0000🧭9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-30",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "🚩",
+                    "🚩",
+                    "",
+                    null
+                ],
+                " · ",
+                ""
+            ],
+            "out": "0.33333333333333 · 0.33333333333333 · 🚩 · 🚩 ·  · "
+        },
+        {
+            "id": "collection_join-seeded-30",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "🚩",
+                    "🚩",
+                    "",
+                    null
+                ],
+                " · ",
+                ""
+            ],
+            "out": "0.33333333333333 · 0.33333333333333 · 🚩 · 🚩 ·  · "
+        },
+        {
+            "id": "arr_join-seeded-31",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "🚩",
+                    "é",
+                    "a\u0000b",
+                    false,
+                    "a\u0000b"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "🚩\u0000é\u0000a\u0000b\u0000🧭a\u0000b"
+        },
+        {
+            "id": "collection_join-seeded-31",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "🚩",
+                    "é",
+                    "a\u0000b",
+                    false,
+                    "a\u0000b"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "🚩\u0000é\u0000a\u0000b\u0000🧭a\u0000b"
+        },
+        {
+            "id": "arr_join-seeded-32",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [],
+                    false,
+                    "é",
+                    "a\u0000b",
+                    false,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true,
+                    "🚩",
+                    -7
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "Array\u0000\u0000é\u0000a\u0000b\u0000\u0000\u00000.33333333333333\u00001\u0000🚩 and -7"
+        },
+        {
+            "id": "collection_join-seeded-32",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [],
+                    false,
+                    "é",
+                    "a\u0000b",
+                    false,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true,
+                    "🚩",
+                    -7
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": " and -7"
+        },
+        {
+            "id": "arr_join-seeded-33",
+            "fn": "arr_join",
+            "args": [
+                [
+                    9007199254740993,
+                    [],
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true,
+                    "",
+                    "a\u0000b",
+                    -7
+                ],
+                ", ",
+                ""
+            ],
+            "out": "9007199254740993, Array, 🚩, 0.33333333333333, 1, , a\u0000b, -7"
+        },
+        {
+            "id": "collection_join-seeded-33",
+            "fn": "collection_join",
+            "args": [
+                [
+                    9007199254740993,
+                    [],
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true,
+                    "",
+                    "a\u0000b",
+                    -7
+                ],
+                ", ",
+                ""
+            ],
+            "out": "9007199254740993, Array, 🚩, 0.33333333333333, 1, , a\u0000b, -7"
+        },
+        {
+            "id": "arr_join-seeded-34",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "é",
+                    -7,
+                    -7,
+                    "🚩",
+                    -7,
+                    [],
+                    "a\u0000b"
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "é\u0000-7\u0000-7\u0000🚩\u0000-7\u0000Array and a\u0000b"
+        },
+        {
+            "id": "collection_join-seeded-34",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "é",
+                    -7,
+                    -7,
+                    "🚩",
+                    -7,
+                    [],
+                    "a\u0000b"
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "é\u0000-7\u0000-7\u0000🚩\u0000-7\u0000Array and a\u0000b"
+        },
+        {
+            "id": "arr_join-seeded-35",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    false
+                ],
+                ", ",
+                " and "
+            ],
+            "out": " and "
+        },
+        {
+            "id": "collection_join-seeded-35",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    false
+                ],
+                ", ",
+                " and "
+            ],
+            "out": " and "
+        },
+        {
+            "id": "arr_join-seeded-36",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "0.33333333333333 and "
+        },
+        {
+            "id": "collection_join-seeded-36",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "0.33333333333333 and "
+        },
+        {
+            "id": "arr_join-seeded-37",
+            "fn": "arr_join",
+            "args": [
+                [
+                    9007199254740993,
+                    9007199254740993,
+                    true,
+                    false,
+                    false
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "9007199254740993\u00009007199254740993\u00001\u0000🧭"
+        },
+        {
+            "id": "collection_join-seeded-37",
+            "fn": "collection_join",
+            "args": [
+                [
+                    9007199254740993,
+                    9007199254740993,
+                    true,
+                    false,
+                    false
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "9007199254740993\u00009007199254740993\u00001\u0000🧭"
+        },
+        {
+            "id": "arr_join-seeded-38",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true,
+                    false,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "é",
+                    9007199254740993,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "1\u0000\u0000é\u00000.33333333333333\u0000é\u00009007199254740993\u00000.33333333333333 and 0.33333333333333"
+        },
+        {
+            "id": "collection_join-seeded-38",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true,
+                    false,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "é",
+                    9007199254740993,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    }
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "1\u0000\u0000é\u00000.33333333333333\u0000é\u00009007199254740993\u00000.33333333333333 and 0.33333333333333"
+        },
+        {
+            "id": "arr_join-seeded-39",
+            "fn": "arr_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-39",
+            "fn": "collection_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-40",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true,
+                    "🚩",
+                    [],
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    true,
+                    "a\u0000b",
+                    "é",
+                    false
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": "1, 🚩, Array, 0.33333333333333, 9007199254740993, 1, a\u0000b, é🧭"
+        },
+        {
+            "id": "collection_join-seeded-40",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true,
+                    "🚩",
+                    [],
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    true,
+                    "a\u0000b",
+                    "é",
+                    false
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": "1, 🚩, Array, 0.33333333333333, 9007199254740993, 1, a\u0000b, é🧭"
+        },
+        {
+            "id": "arr_join-seeded-41",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    null,
+                    9007199254740993,
+                    null,
+                    "🚩",
+                    [],
+                    9007199254740993,
+                    -7
+                ],
+                "",
+                ""
+            ],
+            "out": "a\u0000b9007199254740993🚩Array9007199254740993-7"
+        },
+        {
+            "id": "collection_join-seeded-41",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    null,
+                    9007199254740993,
+                    null,
+                    "🚩",
+                    [],
+                    9007199254740993,
+                    -7
+                ],
+                "",
+                ""
+            ],
+            "out": "a\u0000b9007199254740993🚩Array9007199254740993-7"
+        },
+        {
+            "id": "arr_join-seeded-42",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    "a\u0000b",
+                    "🚩",
+                    false,
+                    -7,
+                    null,
+                    null,
+                    9007199254740993,
+                    "é"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "\u0000a\u0000b\u0000🚩\u0000\u0000-7\u0000\u0000\u00009007199254740993🧭é"
+        },
+        {
+            "id": "collection_join-seeded-42",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    "a\u0000b",
+                    "🚩",
+                    false,
+                    -7,
+                    null,
+                    null,
+                    9007199254740993,
+                    "é"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "\u0000a\u0000b\u0000🚩\u0000\u0000-7\u0000\u0000\u00009007199254740993🧭é"
+        },
+        {
+            "id": "arr_join-seeded-43",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7,
+                    "🚩",
+                    [],
+                    9007199254740993
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "-7\u0000🚩\u0000Array\u00009007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-43",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7,
+                    "🚩",
+                    [],
+                    9007199254740993
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "-7\u0000🚩\u0000Array\u00009007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-44",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    [],
+                    null,
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    -7,
+                    []
+                ],
+                " · ",
+                ""
+            ],
+            "out": "0.33333333333333 · 9007199254740993 · Array ·  · -7 · 0.33333333333333 · -7 · Array"
+        },
+        {
+            "id": "collection_join-seeded-44",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    [],
+                    null,
+                    -7,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    -7,
+                    []
+                ],
+                " · ",
+                ""
+            ],
+            "out": "0.33333333333333 · 9007199254740993 · Array ·  · -7 · 0.33333333333333 · -7 · Array"
+        },
+        {
+            "id": "arr_join-seeded-45",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    true,
+                    false
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "a\u0000b · 1 and "
+        },
+        {
+            "id": "collection_join-seeded-45",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    true,
+                    false
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "a\u0000b · 1 and "
+        },
+        {
+            "id": "arr_join-seeded-46",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    "",
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    null
+                ],
+                "",
+                " and "
+            ],
+            "out": "é0.33333333333333🚩0.333333333333339007199254740993 and "
+        },
+        {
+            "id": "collection_join-seeded-46",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    null,
+                    "",
+                    "🚩",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    null
+                ],
+                "",
+                " and "
+            ],
+            "out": "é0.33333333333333🚩0.333333333333339007199254740993 and "
+        },
+        {
+            "id": "arr_join-seeded-47",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true
+                ],
+                "",
+                ""
+            ],
+            "out": "1"
+        },
+        {
+            "id": "collection_join-seeded-47",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true
+                ],
+                "",
+                ""
+            ],
+            "out": "1"
+        },
+        {
+            "id": "arr_join-seeded-48",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    [],
+                    9007199254740993,
+                    "",
+                    -7,
+                    "a\u0000b",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    [],
+                    "é",
+                    "a\u0000b",
+                    true
+                ],
+                "",
+                ""
+            ],
+            "out": "0.33333333333333Array9007199254740993-7a\u0000b0.33333333333333Arrayéa\u0000b1"
+        },
+        {
+            "id": "collection_join-seeded-48",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    [],
+                    9007199254740993,
+                    "",
+                    -7,
+                    "a\u0000b",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    [],
+                    "é",
+                    "a\u0000b",
+                    true
+                ],
+                "",
+                ""
+            ],
+            "out": "0.33333333333333Array9007199254740993-7a\u0000b0.33333333333333Arrayéa\u0000b1"
+        },
+        {
+            "id": "arr_join-seeded-49",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "🚩",
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    -7,
+                    false,
+                    "a\u0000b",
+                    [],
+                    false,
+                    "a\u0000b"
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": "🚩, , 0.33333333333333, 0.33333333333333, -7, , a\u0000b, Array, 🧭a\u0000b"
+        },
+        {
+            "id": "collection_join-seeded-49",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "🚩",
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    -7,
+                    false,
+                    "a\u0000b",
+                    [],
+                    false,
+                    "a\u0000b"
+                ],
+                ", ",
+                "🧭"
+            ],
+            "out": "🚩, , 0.33333333333333, 0.33333333333333, -7, , a\u0000b, Array, 🧭a\u0000b"
+        },
+        {
+            "id": "arr_join-seeded-50",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": true
+        },
+        {
+            "id": "collection_join-seeded-50",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": true
+        },
+        {
+            "id": "arr_join-seeded-51",
+            "fn": "arr_join",
+            "args": [
+                [
+                    [],
+                    "",
+                    false,
+                    9007199254740993,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    [],
+                    true
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "Array\u0000\u0000\u00009007199254740993\u00000.33333333333333\u0000Array🧭1"
+        },
+        {
+            "id": "collection_join-seeded-51",
+            "fn": "collection_join",
+            "args": [
+                [
+                    [],
+                    "",
+                    false,
+                    9007199254740993,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    [],
+                    true
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "🧭1"
+        },
+        {
+            "id": "arr_join-seeded-52",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    "🚩",
+                    null,
+                    "é",
+                    null
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "\u0000🚩\u0000\u0000é\u0000"
+        },
+        {
+            "id": "collection_join-seeded-52",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    "🚩",
+                    null,
+                    "é",
+                    null
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "\u0000🚩\u0000\u0000é\u0000"
+        },
+        {
+            "id": "arr_join-seeded-53",
+            "fn": "arr_join",
+            "args": [
+                [],
+                "",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-53",
+            "fn": "collection_join",
+            "args": [
+                [],
+                "",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-54",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "🚩",
+                    9007199254740993,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    ""
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "0.33333333333333 · 🚩 · 9007199254740993 ·  · 0.33333333333333 and "
+        },
+        {
+            "id": "collection_join-seeded-54",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "🚩",
+                    9007199254740993,
+                    "",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    ""
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "0.33333333333333 · 🚩 · 9007199254740993 ·  · 0.33333333333333 and "
+        },
+        {
+            "id": "arr_join-seeded-55",
+            "fn": "arr_join",
+            "args": [
+                [
+                    9007199254740993,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    []
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "9007199254740993 · é · 0.33333333333333 and Array"
+        },
+        {
+            "id": "collection_join-seeded-55",
+            "fn": "collection_join",
+            "args": [
+                [
+                    9007199254740993,
+                    "é",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    []
+                ],
+                " · ",
+                " and "
+            ],
+            "out": "9007199254740993 · é · 0.33333333333333 and Array"
+        },
+        {
+            "id": "arr_join-seeded-56",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    false,
+                    true,
+                    "é",
+                    true,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    []
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "0.33333333333333\u00001\u00000.33333333333333\u0000\u00001\u0000é\u00001\u00000.33333333333333\u00000.33333333333333\u0000Array"
+        },
+        {
+            "id": "collection_join-seeded-56",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    true,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    false,
+                    true,
+                    "é",
+                    true,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    []
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "0.33333333333333\u00001\u00000.33333333333333\u0000\u00001\u0000é\u00001\u00000.33333333333333\u00000.33333333333333\u0000Array"
+        },
+        {
+            "id": "arr_join-seeded-57",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7,
+                    false,
+                    "",
+                    "é",
+                    true,
+                    null,
+                    "a\u0000b",
+                    [],
+                    "é"
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "-7\u0000\u0000\u0000é\u00001\u0000\u0000a\u0000b\u0000Array and é"
+        },
+        {
+            "id": "collection_join-seeded-57",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7,
+                    false,
+                    "",
+                    "é",
+                    true,
+                    null,
+                    "a\u0000b",
+                    [],
+                    "é"
+                ],
+                "\u0000",
+                " and "
+            ],
+            "out": "-7\u0000\u0000\u0000é\u00001\u0000\u0000a\u0000b\u0000Array and é"
+        },
+        {
+            "id": "arr_join-seeded-58",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    true,
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": ", 1 and "
+        },
+        {
+            "id": "collection_join-seeded-58",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    true,
+                    null
+                ],
+                ", ",
+                " and "
+            ],
+            "out": ", 1 and "
+        },
+        {
+            "id": "arr_join-seeded-59",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    false,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    "🚩",
+                    null,
+                    -7,
+                    9007199254740993
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "\u0000\u00000.33333333333333\u0000a\u0000b\u0000🚩\u0000\u0000-7\u00009007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-59",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    false,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    "🚩",
+                    null,
+                    -7,
+                    9007199254740993
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "\u0000\u00000.33333333333333\u0000a\u0000b\u0000🚩\u0000\u0000-7\u00009007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-60",
+            "fn": "arr_join",
+            "args": [
+                [
+                    []
+                ],
+                ", ",
+                ""
+            ],
+            "out": "Array"
+        },
+        {
+            "id": "collection_join-seeded-60",
+            "fn": "collection_join",
+            "args": [
+                [
+                    []
+                ],
+                ", ",
+                ""
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-61",
+            "fn": "arr_join",
+            "args": [
+                [
+                    true,
+                    9007199254740993,
+                    [],
+                    "🚩"
+                ],
+                "",
+                " and "
+            ],
+            "out": "19007199254740993Array and 🚩"
+        },
+        {
+            "id": "collection_join-seeded-61",
+            "fn": "collection_join",
+            "args": [
+                [
+                    true,
+                    9007199254740993,
+                    [],
+                    "🚩"
+                ],
+                "",
+                " and "
+            ],
+            "out": "19007199254740993Array and 🚩"
+        },
+        {
+            "id": "arr_join-seeded-62",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    9007199254740993
+                ],
+                " · ",
+                ""
+            ],
+            "out": "a\u0000b · 9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-62",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "a\u0000b",
+                    9007199254740993
+                ],
+                " · ",
+                ""
+            ],
+            "out": "a\u0000b · 9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-63",
+            "fn": "arr_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "0.33333333333333\u0000a\u0000b\u00000.33333333333333🧭a\u0000b"
+        },
+        {
+            "id": "collection_join-seeded-63",
+            "fn": "collection_join",
+            "args": [
+                [
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b",
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    "a\u0000b"
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": "0.33333333333333\u0000a\u0000b\u00000.33333333333333🧭a\u0000b"
+        },
+        {
+            "id": "arr_join-seeded-64",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7,
+                    false,
+                    true
+                ],
+                "",
+                ""
+            ],
+            "out": "-71"
+        },
+        {
+            "id": "collection_join-seeded-64",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7,
+                    false,
+                    true
+                ],
+                "",
+                ""
+            ],
+            "out": "-71"
+        },
+        {
+            "id": "arr_join-seeded-65",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "🚩",
+                    false,
+                    "",
+                    null,
+                    9007199254740993,
+                    9007199254740993,
+                    9007199254740993,
+                    "",
+                    true
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "🚩, , , , 9007199254740993, 9007199254740993, 9007199254740993,  and 1"
+        },
+        {
+            "id": "collection_join-seeded-65",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "🚩",
+                    false,
+                    "",
+                    null,
+                    9007199254740993,
+                    9007199254740993,
+                    9007199254740993,
+                    "",
+                    true
+                ],
+                ", ",
+                " and "
+            ],
+            "out": "🚩, , , , 9007199254740993, 9007199254740993, 9007199254740993,  and 1"
+        },
+        {
+            "id": "arr_join-seeded-66",
+            "fn": "arr_join",
+            "args": [
+                [
+                    ""
+                ],
+                "",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-66",
+            "fn": "collection_join",
+            "args": [
+                [
+                    ""
+                ],
+                "",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-67",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null,
+                    "é",
+                    null,
+                    true,
+                    9007199254740993
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": " · é ·  · 1🧭9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-67",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null,
+                    "é",
+                    null,
+                    true,
+                    9007199254740993
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": " · é ·  · 1🧭9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-68",
+            "fn": "arr_join",
+            "args": [
+                [
+                    9007199254740993,
+                    false,
+                    -7,
+                    null,
+                    9007199254740993,
+                    "a\u0000b",
+                    ""
+                ],
+                "",
+                ""
+            ],
+            "out": "9007199254740993-79007199254740993a\u0000b"
+        },
+        {
+            "id": "collection_join-seeded-68",
+            "fn": "collection_join",
+            "args": [
+                [
+                    9007199254740993,
+                    false,
+                    -7,
+                    null,
+                    9007199254740993,
+                    "a\u0000b",
+                    ""
+                ],
+                "",
+                ""
+            ],
+            "out": "9007199254740993-79007199254740993a\u0000b"
+        },
+        {
+            "id": "arr_join-seeded-69",
+            "fn": "arr_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-69",
+            "fn": "collection_join",
+            "args": [
+                [],
+                ", ",
+                " and "
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-70",
+            "fn": "arr_join",
+            "args": [
+                [],
+                "\u0000",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "collection_join-seeded-70",
+            "fn": "collection_join",
+            "args": [
+                [],
+                "\u0000",
+                "🧭"
+            ],
+            "out": ""
+        },
+        {
+            "id": "arr_join-seeded-71",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "é",
+                    true,
+                    "a\u0000b",
+                    false,
+                    null
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "é\u00001\u0000a\u0000b\u0000\u0000"
+        },
+        {
+            "id": "collection_join-seeded-71",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "é",
+                    true,
+                    "a\u0000b",
+                    false,
+                    null
+                ],
+                "\u0000",
+                ""
+            ],
+            "out": "é\u00001\u0000a\u0000b\u0000\u0000"
+        },
+        {
+            "id": "arr_join-seeded-72",
+            "fn": "arr_join",
+            "args": [
+                [
+                    "",
+                    "é",
+                    [],
+                    -7
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": " · é · Array🧭-7"
+        },
+        {
+            "id": "collection_join-seeded-72",
+            "fn": "collection_join",
+            "args": [
+                [
+                    "",
+                    "é",
+                    [],
+                    -7
+                ],
+                " · ",
+                "🧭"
+            ],
+            "out": " · é · Array🧭-7"
+        },
+        {
+            "id": "arr_join-seeded-73",
+            "fn": "arr_join",
+            "args": [
+                [
+                    -7,
+                    null,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    9007199254740993,
+                    true,
+                    9007199254740993
+                ],
+                "",
+                " and "
+            ],
+            "out": "-70.33333333333333900719925474099390071992547409931 and 9007199254740993"
+        },
+        {
+            "id": "collection_join-seeded-73",
+            "fn": "collection_join",
+            "args": [
+                [
+                    -7,
+                    null,
+                    {
+                        "t": "float",
+                        "bits": "3fd5555555555555"
+                    },
+                    9007199254740993,
+                    9007199254740993,
+                    true,
+                    9007199254740993
+                ],
+                "",
+                " and "
+            ],
+            "out": "-70.33333333333333900719925474099390071992547409931 and 9007199254740993"
+        },
+        {
+            "id": "arr_join-seeded-74",
+            "fn": "arr_join",
+            "args": [
+                [
+                    null
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": null
+        },
+        {
+            "id": "collection_join-seeded-74",
+            "fn": "collection_join",
+            "args": [
+                [
+                    null
+                ],
+                "\u0000",
+                "🧭"
+            ],
+            "out": null
+        }
+    ]
+}

@@ -29,6 +29,14 @@ pub(super) fn register_php_filters(env: &mut Environment<'static>, limits: Limit
             }
         });
     }
+    add_filter(env, limits, "arr_join", move |value, args| {
+        let glue = args.required("glue")?;
+        let final_glue = args.optional("final_glue")?.unwrap_or("");
+        args.finish()?;
+        let items = PhpInput::read(value.clone(), 0)?;
+        let output = crate::arr::join_with_limits(&items, glue, final_glue, limits).map_err(core_error)?;
+        Ok(template_value(&output))
+    });
     add_filter(env, limits, "php_implode", |value, args| {
         let separator = args.optional("separator")?.unwrap_or("");
         args.finish()?;

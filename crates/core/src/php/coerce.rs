@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use std::collections::HashMap;
 
 use super::{AsPhpValue, PhpKind, echo};
@@ -209,4 +211,11 @@ fn equal_strings(a: &str, b: &str) -> bool {
 // strings as text when their float representations would compare equal.
 fn overflowed_integer(text: &str) -> bool {
     !text.trim_matches(php_numeric_whitespace).contains(['.', 'e', 'E'])
+}
+
+pub(crate) fn strval_cow(item: &(impl AsPhpValue + ?Sized)) -> Cow<'_, str> {
+    match item.kind() {
+        PhpKind::String(text) => Cow::Borrowed(text),
+        _ => Cow::Owned(strval(item)),
+    }
 }

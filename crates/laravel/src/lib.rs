@@ -42,7 +42,7 @@
 //! | Filter or function | Arguments | PHP or Laravel equivalent | Example → output |
 //! | --- | --- | --- | --- |
 //! | `number_format` | `decimals=0, dec_point=".", thousands_sep=","` | `number_format()` | `1234.5 \| number_format(2)` → `1,234.50` |
-//! | `php_round` | `precision=0` | `round()`, half away from zero | `3.5 \| php_round \| php_echo` → `4` |
+//! | `php_round` | `precision=0`, `mode=` | `round()` with a PHP mode name or integer | `3.5 \| php_round \| php_echo` → `4` |
 //! | `php_echo` | | `echo $number` | `1.0e20 \| php_echo` → `1.0E+20` |
 //! | `ucfirst` | | `ucfirst()` | `"apple" \| ucfirst` → `Apple` |
 //! | `php_lcfirst` | | `lcfirst()` | `"Apple" \| php_lcfirst` → `apple` |
@@ -109,6 +109,7 @@
 //! | `carbon_calendar` | `reference, locale="en"` | `$date->calendar($reference)` | `zoned\|carbon_calendar(other, locale="fr")` → `Aujourd’hui à 09:00` |
 //! | `carbon_diff_for_humans_in` | `other, locale="en"` | `$date->diffForHumans($other)` | `zoned\|carbon_diff_for_humans_in(other, locale="fr")` → `2 heures avant` |
 //! | `php_trim`, `php_ltrim`, `php_rtrim` | `characters=none` (PHP byte mask) | PHP trim functions | `"abc!cab" \| php_trim("a..c")` → `!` |
+//! | `arr_join` | `glue`, `final_glue=""` | `Arr::join()` | `["a", "b"] \| arr_join(", ", " and ")` → `a and b` |
 //! | `php_implode` | `separator=""` | `implode()` | `[12, false, "x"] \| php_implode("/")` → `12//x` |
 //! | `php_explode` | `separator, limit=9223372036854775807` | `explode()` | `"a,b,c" \| php_explode(",", limit=2)` → `["a", "b,c"]` |
 //! | `php_array_filter`, `php_array_values` |  | PHP array filtering and reindexing | `["0", "00"] \| php_array_filter \| php_array_values` → `["00"]` |
@@ -187,7 +188,7 @@
 #![deny(missing_docs)]
 
 pub use laravel_rust_format_core as core;
-pub use laravel_rust_format_core::{Error, ErrorKind, PhpNumber, Result, carbon, js, number, php, prelude, str};
+pub use laravel_rust_format_core::{Error, ErrorKind, PhpNumber, Result, arr, carbon, js, number, php, prelude, str};
 
 #[cfg(feature = "minijinja")]
 mod filters;
