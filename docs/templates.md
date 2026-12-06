@@ -4,7 +4,7 @@ The adapter’s default `minijinja` feature provides the filters below. [Registe
 
 Use an example expression in an interpolation to print its result. Signatures show optional arguments with defaults. Arguments can be positional in signature order or passed by name. Outputs show rendered HTML. A displayed `\n` represents a newline.
 
-```
+```jinja
 {{ "id:42"|str_after(":") }}
 ```
 
