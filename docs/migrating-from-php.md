@@ -583,6 +583,11 @@ Keep the intended zone and freeze the comparison time when comparing snapshots. 
 
 Translation helpers `__()`, `trans_choice()` and `@lang` belong to the framework’s translation layer. Collection callbacks, `parse_url()` and view IDs are outside this formatting package.
 
+For tests using Laravel's global UUID, ULID or random-string factory hooks, pass an explicit test
+generator to your own code. Use a scoped `StrGenerator` with deterministic entropy and explicit
+timestamps for ID generation. If you need a fixed result or sequence of exact values, inject those
+values at the call site in your test. See [Entropy and identifiers](parity.md#entropy-and-identifiers).
+
 JSON decoding options are outside the current API.
 
 Community package, not affiliated with Laravel.

@@ -178,6 +178,12 @@ sequence. Independent convenience calls have independent entropy and state. Orde
 COMBs with a leading 48-bit timestamp in 10-microsecond ticks, and only sort by tick. Rust rejects
 timestamps outside the unsigned 48-bit range, including dates before the Unix epoch.
 
+The port has no mutable global factories. Laravel's `createRandomStringsUsing`,
+`createRandomStringsUsingSequence`, `createRandomStringsNormally`, `createUuidsUsing`,
+`createUuidsUsingSequence`, `createUuidsNormally`, `freezeUuids`, `createUlidsUsing`,
+`createUlidsUsingSequence`, `createUlidsNormally` and `freezeUlids` are recorded as
+divergences. See [Strings](strings.md#regex-markdown-and-identifiers) for a scoped generator example.
+
 ## Numbers
 
 - English helpers include formatting, spellout, parsing and ranges. Use an explicit `number::Locale` for localized decimals, percentages, currencies, parsing, spellout and ordinals. Locale and currency settings are values owned by the caller.

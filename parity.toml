@@ -2335,6 +2335,72 @@ core = true
 tests = ["conformance/cases/str_case.json#words-empty-ending"]
 
 [[ability]]
+id = "str_pattern.create_random_strings_normally"
+upstream = "Str::createRandomStringsNormally"
+status = "diverged"
+reason = "PHP clears its global random-string factory override. Rust has no global override to reset."
+
+[[ability]]
+id = "str_pattern.create_random_strings_using"
+upstream = "Str::createRandomStringsUsing"
+status = "diverged"
+reason = "PHP installs a global random-string factory. Rust lets the caller supply entropy to an individual StrGenerator."
+
+[[ability]]
+id = "str_pattern.create_random_strings_using_sequence"
+upstream = "Str::createRandomStringsUsingSequence"
+status = "diverged"
+reason = "PHP installs a global sequence of preselected strings. Rust does not override random string results across calls."
+
+[[ability]]
+id = "str_pattern.create_ulids_normally"
+upstream = "Str::createUlidsNormally"
+status = "diverged"
+reason = "PHP clears its global ULID factory override. Rust has no global override to reset."
+
+[[ability]]
+id = "str_pattern.create_ulids_using"
+upstream = "Str::createUlidsUsing"
+status = "diverged"
+reason = "PHP installs a global ULID factory. Rust takes a timestamp and can use a caller-scoped StrGenerator."
+
+[[ability]]
+id = "str_pattern.create_ulids_using_sequence"
+upstream = "Str::createUlidsUsingSequence"
+status = "diverged"
+reason = "PHP installs a global sequence of preselected ULIDs. Rust keeps generator state local and does not replay preselected IDs."
+
+[[ability]]
+id = "str_pattern.create_uuids_normally"
+upstream = "Str::createUuidsNormally"
+status = "diverged"
+reason = "PHP clears its global UUID factory override. Rust has no global override to reset."
+
+[[ability]]
+id = "str_pattern.create_uuids_using"
+upstream = "Str::createUuidsUsing"
+status = "diverged"
+reason = "PHP installs a global UUID factory. Rust lets the caller supply entropy to an individual StrGenerator."
+
+[[ability]]
+id = "str_pattern.create_uuids_using_sequence"
+upstream = "Str::createUuidsUsingSequence"
+status = "diverged"
+reason = "PHP installs a global sequence of preselected UUIDs. Rust keeps generator state local and does not replay preselected IDs."
+
+[[ability]]
+id = "str_pattern.freeze_ulids"
+upstream = "Str::freezeUlids"
+status = "diverged"
+reason = "PHP replaces its global ULID factory with one fixed result. Rust does not freeze global generator output."
+
+[[ability]]
+id = "str_pattern.freeze_uuids"
+upstream = "Str::freezeUuids"
+status = "diverged"
+reason = "PHP replaces its global UUID factory with one fixed result. Rust does not freeze global generator output."
+
+[[ability]]
 id = "str_pattern.inline_markdown"
 upstream = "Illuminate Str patterns and identifiers: inline_markdown"
 status = "diverged"
