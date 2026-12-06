@@ -8,8 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Cargo builds from the checkout default to bundled PCRE2. This restores the pinned PHP 8.4
-  contract for `/u` patterns: `\w` includes nonspacing combining marks, so `يوسُف` matches as one word.
+- Preserve the pinned PHP 8.4 Unicode word rules for `/u` patterns. Checkout builds default to
+  bundled PCRE2, and applications using the crate with system PCRE2 before 10.43 get the same
+  word classes and boundaries without changing build settings. For example, `\w+` matches `يوسُف`
+  as one word.
 
 ## [0.1.1] - 2026-12-04
 

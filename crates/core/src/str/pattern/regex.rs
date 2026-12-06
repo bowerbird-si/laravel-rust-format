@@ -2,6 +2,7 @@ use crate::{Error, ErrorKind, Result, php::Limits};
 use pcre2::bytes::{CaptureLocations, Regex, RegexBuilder};
 use std::{borrow::Cow, sync::OnceLock};
 mod split;
+mod word;
 pub use split::{SplitOptions, SplitPart};
 
 /// One delimited PHP PCRE pattern or an ordered list, as accepted by `Str::isMatch`
@@ -656,6 +657,7 @@ struct ParsedPattern<'p> {
     body: &'p str,
     flags: String,
     unicode_classes: bool,
+    extended: bool,
     utf: bool,
 }
 
@@ -666,6 +668,7 @@ impl<'p> ParsedPattern<'p> {
         let mut builder = RegexBuilder::new();
         let mut flags = String::new();
         let mut unicode_classes = false;
+        let mut extended = false;
         for modifier in modifiers.chars() {
             match modifier {
                 'i' => {
@@ -679,6 +682,7 @@ impl<'p> ParsedPattern<'p> {
                 }
                 'x' => {
                     builder.extended(true);
+                    extended = true;
                 }
                 'u' => {
                     builder.utf(true);
@@ -714,6 +718,7 @@ impl<'p> ParsedPattern<'p> {
             body,
             flags,
             unicode_classes,
+            extended,
             utf,
         })
     }
@@ -749,13 +754,22 @@ impl<'p> ParsedPattern<'p> {
             prefix.push_str(&self.flags);
             prefix.push(')');
         }
+        let rewritten = if (self.unicode_classes || directives.contains("(*UCP)")) && !pcre2_ucp_word_has_mn_and_pc() {
+            word::rewrite(body, directives, self.extended, self.utf)
+        } else {
+            Cow::Borrowed(body)
+        };
         if !retry_after_empty {
-            return self.build(&format!("{prefix}{body}"));
+            // Validate the source before lowering tokens so the rewrite cannot make invalid PCRE valid.
+            if matches!(rewritten, Cow::Owned(_)) {
+                self.build(&format!("{prefix}{body}"))?;
+            }
+            return self.build(&format!("{prefix}{rewritten}"));
         }
 
         // PHP retries a zero-length match anchored at the current offset. The safe binding
         // does not expose per-match options, so use PCRE's start-of-match assertion and verb.
-        let anchored = format!(r"{prefix}\G(?:{body}");
+        let anchored = format!(r"{prefix}\G(?:{rewritten}");
         self.build(&format!("{anchored})"))
             .or_else(|_| self.build(&format!("{anchored}\n)")))
             .or_else(|_| self.build(&format!(r"{anchored}\E)")))
@@ -769,6 +783,18 @@ impl<'p> ParsedPattern<'p> {
         };
         self.builder.build(&pattern).map_err(pcre_error)
     }
+}
+
+// A Cargo dependency's checkout config does not select the application's linked PCRE2.
+fn pcre2_ucp_word_has_mn_and_pc() -> bool {
+    static HAS_MN_AND_PC: OnceLock<bool> = OnceLock::new();
+    *HAS_MN_AND_PC.get_or_init(|| {
+        RegexBuilder::new().utf(true).build(r"(*UCP)\A\w\z").is_ok_and(|word| {
+            ["\u{0301}", "\u{203f}"]
+                .iter()
+                .all(|text| word.is_match(text.as_bytes()).unwrap_or(false))
+        })
+    })
 }
 
 /// Below U+0100, Unicode 15 has no explicit Script_Extensions entries. Unicode 16 adds
@@ -912,4 +938,104 @@ fn leading_directives(pattern: &str) -> usize {
         rest = tail;
     }
     pattern.len() - rest.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WORDS: &str = "foo élève يوسُف १२३ 42";
+    const BOUNDARIES: &str = "يوسُف e\u{0301} q\u{203f}r क\u{093e} w\u{200c}x\u{200d}y";
+
+    fn captures(regex: &Regex, subject: &str) -> Vec<Vec<Option<(usize, usize)>>> {
+        let mut result = Vec::new();
+        let mut offset = 0;
+        let mut hits = regex.capture_locations();
+        while let Some(hit) = regex.captures_read_at(&mut hits, subject.as_bytes(), offset).unwrap() {
+            result.push((0..hits.len()).map(|i| hits.get(i)).collect());
+            offset = hit.end();
+            if hit.start() == offset {
+                let Some(next) = subject[offset..].chars().next() else {
+                    break;
+                };
+                offset += next.len_utf8();
+            }
+        }
+        result
+    }
+
+    #[test]
+    fn unicode_word_escape_rewrite_matches_native_pcre2() {
+        let cases = [
+            (r"~(\w+)~u", WORDS),
+            (r"~(\w+)~xu", WORDS),
+            (r"~\b\w+\b~u", BOUNDARIES),
+            (r"~\B~u", BOUNDARIES),
+            (r"~\B~u", ""),
+            (r"~[\w]+~xu", WORDS),
+            (r"~\W+~u", BOUNDARIES),
+            (r"~([\W]+)~u", BOUNDARIES),
+            (r"~[[:digit:]\W]+~u", "१_ a\u{0301} 42\n\u{200d}"),
+            (r"~[^]\Wq]+~u", "q]_\u{203f}r e\u{0301}"),
+            (r"~[]\W-]+~u", "q]_\u{203f}r -\n42"),
+            (r"~(?xxsx)[ ^ \W ^^ ]+~u", "q^_\u{203f}r e\u{0301}"),
+            (r"~(?<=[\W])\w~u", BOUNDARIES),
+            (r"~[\Q]\W\E\w]+~u", "]\\W_ e\u{0301}"),
+            (r"~\\w|\Q\w\E|\w+~u", r"\w \\w élève"),
+            (r"~\Q\\E\w+~u", "\\e\u{0301}"),
+            (r"~\c\\w+~u", "\u{001c}e\u{0301}"),
+            (r"~\#\w+(?#\w)~xu", "#e\u{0301}"),
+            ("~# unmatched [ ( \\Q \\w\n\\w+~xu", BOUNDARIES),
+            ("~(?x:# \\w\n\\w+)(?-x:#\\w+)(?^:#\\w+)~xu", "e\u{0301}#q\u{203f}r#é"),
+            ("~(*CRLF)# \\w\n\\W\r\n\\w+~xu", BOUNDARIES),
+            ("~(*ANY)# \\w\u{2028}\\w+~xu", BOUNDARIES),
+            (r#"~(?C"\w)[#")\w+~u"#, BOUNDARIES),
+            (r"~(*MARK:label\w[)\w+~u", BOUNDARIES),
+            (r"~(*UTF)(*UCP)(\w+)~", BOUNDARIES),
+        ];
+        for (pattern, subject) in cases {
+            let parsed = ParsedPattern::parse(pattern).unwrap();
+            let (directives, body) = parsed.body.split_at(leading_directives(parsed.body));
+            let rewritten = word::rewrite(body, directives, parsed.extended, parsed.utf);
+            assert_ne!(body, rewritten, "{pattern:?}");
+
+            let rewritten = parsed
+                .builder
+                .build(&format!("{directives}(*UCP){rewritten}"))
+                .unwrap_or_else(|e| panic!("rewritten {pattern:?} did not compile: {e}"));
+            let native = parsed.builder.build(&format!("{directives}(*UCP){body}")).unwrap();
+            if pcre2_ucp_word_has_mn_and_pc() {
+                assert_eq!(captures(&rewritten, subject), captures(&native, subject), "{pattern:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn unicode_word_escape_rewrite_leaves_opaque_tokens_alone() {
+        let pattern = "\\\\w\\Q\\w\\W\\E # \\w \\Q [\n(?#\\b)(*MARK:\\W)(?C'\\B)')";
+        assert!(matches!(word::rewrite(pattern, "", true, true), Cow::Borrowed(_)));
+    }
+
+    #[test]
+    fn unicode_word_membership_and_boundaries_with_the_linked_engine() {
+        for pattern in [r"~(\w+)~u", r"~(\w+)~xu", r"~(*UTF)(*UCP)(\w+)~"] {
+            assert_eq!(
+                match_all(pattern, WORDS).unwrap(),
+                ["foo", "élève", "يوسُف", "१२३", "42"]
+            );
+        }
+        let expected = ["يوسُف", "e\u{0301}", "q\u{203f}r", "क", "w", "x", "y"];
+        assert_eq!(match_all(r"~\b\w+\b~u", BOUNDARIES).unwrap(), expected);
+        assert_eq!(match_all(r"~[\w]+~xu", BOUNDARIES).unwrap(), expected);
+        assert_eq!(match_all(r"~[^\W]+~u", BOUNDARIES).unwrap(), expected);
+        assert_eq!(match_all(r"~\B(\x{0301})\b~u", BOUNDARIES).unwrap(), ["\u{0301}"]);
+        assert_eq!(match_all(r"~[\W]+~u", "q\u{203f}r\n\u{093e}").unwrap(), ["\n\u{093e}"]);
+        assert_eq!(match_all(r"~\b|\w+~u", "e\u{0301}").unwrap(), ["", "e\u{0301}", ""]);
+        assert_eq!(match_all(r"~\w+~", "e\u{0301}é").unwrap(), ["e"]);
+        assert_eq!(
+            match_all(r"~(*UTF)\w+~", BOUNDARIES).unwrap(),
+            ["e", "q", "r", "w", "x", "y"]
+        );
+        assert_eq!(match_all(r"~(*UCP)\w+~", "abc").unwrap(), ["abc"]);
+    }
 }

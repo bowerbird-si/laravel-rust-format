@@ -104,8 +104,13 @@ Patterns use byte offsets. Without `u` or a leading `(*UTF)` (also spelled `(*UT
 interprets the pattern and subject byte by byte. For example, `/^..$/` matches `é`, and `/^é$/i`
 matches `é` but misses `É`. The `u` modifier enables UTF mode and Unicode character classes.
 An explicit `(*UTF)` enables UTF mode, and `(*UCP)` selects Unicode character classes independently.
-In Unicode character classes, `\w` includes nonspacing marks (Mn) and connector punctuation (Pc),
-so `/\w+/u` matches `يوسُف` as one word. System PCRE2 releases before 10.43 lack this behavior.
+With Unicode character classes enabled, `\w` matches letters (L), numbers (N), nonspacing
+marks (Mn) and connector punctuation (Pc). It does not include spacing combining marks or join
+controls. For example, `/\w+/u` matches `يوسُف` as one word. Checkout builds get these rules from
+bundled PCRE2. Applications that pull the crate from crates.io and link to system PCRE2 before
+10.43 get the same rules for `\w`, `\W`, `\b` and `\B` without setting `PCRE2_SYS_STATIC`.
+The fallback uses the linked engine's Unicode data, so it does not backport newer Unicode tables
+or other PCRE2 syntax.
 
 In byte mode, Rust preserves the reference build's Script_Extensions sets for the 16 scripts that gained
 U+00B7 MIDDLE DOT in Unicode 16. For example, Debian PHP matches `\p{Greek}` against the byte
