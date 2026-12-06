@@ -1,8 +1,10 @@
 # Numbers
 
-Use `laravel_rust_format_core::number` for Laravel’s `Illuminate\Support\Number` helpers in English. Use [`php::number_format`](php-functions.md) for PHP’s separate half-away-from-zero formatter. The English decimal formatter follows ICU’s half-even rounding.
+Use `laravel_rust_format_core::number` for Laravel’s `Illuminate\Support\Number` helpers in English and localized ICU locales.
 
 ## Integers, floats and precision
+
+The ICU decimal formatter follows half-even rounding. For PHP’s separate half-away-from-zero formatter, use [`php::number_format`](php-functions.md).
 
 Functions accept `impl Into<PhpNumber>`. Integers in the signed 64-bit range keep their digits. Wider integers outside that range convert to `f64`. To accept numeric text from PHP data, parse it with `PhpNumber::from_numeric_str`.
 
@@ -115,6 +117,6 @@ let german = Locale::new("de", IcuData::Icu76).unwrap();
 assert_eq!(german.spell_ordinal(12).as_deref(), Ok("zwölfte"));
 ```
 
-The `after` and `until` cutoffs select ordinary locale decimal formatting at either boundary and outside the spelling interval. Some locales use ordinary spellout for `spell_ordinal` because ICU does not expose a public `%spellout-ordinal` rule set there. Enable the core crate's `number-locale-all` feature to include spellout and ordinal rule sets for every bundled locale. Localized parsing is available across the decimal locale tables by default.
+The `after` and `until` cutoffs select ordinary locale decimal formatting at either boundary and outside the spelling interval. Some locales use ordinary spellout for `spell_ordinal` because ICU does not expose a public `%spellout-ordinal` rule set there. Enable the core crate's `number-locale-all` feature to include spellout and ordinal rule sets for every bundled locale (beyond the 43 default spellout locales). In 0.1.1 the adapter crate does not forward `number-locale-all`, so enable it on a direct `laravel-rust-format-core` dependency if you use the adapter. Localized parsing is available across the decimal locale tables by default.
 
 Community package, not affiliated with Laravel.
