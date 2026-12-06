@@ -93,8 +93,10 @@ Counted from the checked-in fixtures on 2026-12-04 (UTC).
 
 ### Regex
 
-The core uses the same regex engine as PHP through safe `pcre2` bindings. This brings a native dependency. `pcre2-sys` can use PCRE2 discovered through `pkg-config` or compile its bundled
-PCRE2 with a C toolchain. Use `PCRE2_SYS_STATIC=1` for the tested bundled 10.46 build. The reference
+The core uses the same regex engine as PHP through safe `pcre2` bindings. Cargo builds from this
+checkout default to the bundled PCRE2 10.46. When building an application that depends on the
+crate, set `PCRE2_SYS_STATIC=1` to build that version with a C toolchain instead of linking a system
+PCRE2 through `pkg-config`. The reference
 PHP 8.4.27 uses PCRE2 10.44 with Unicode 15.0. Debian's PHP 8.4 and 8.5 use PCRE2 10.45
 with Unicode 16.0. The ICU version in the fixture directory identifies the PHP build.
 
@@ -102,6 +104,8 @@ Patterns use byte offsets. Without `u` or a leading `(*UTF)` (also spelled `(*UT
 interprets the pattern and subject byte by byte. For example, `/^..$/` matches `é`, and `/^é$/i`
 matches `é` but misses `É`. The `u` modifier enables UTF mode and Unicode character classes.
 An explicit `(*UTF)` enables UTF mode, and `(*UCP)` selects Unicode character classes independently.
+In Unicode character classes, `\w` includes nonspacing marks (Mn) and connector punctuation (Pc),
+so `/\w+/u` matches `يوسُف` as one word. System PCRE2 releases before 10.43 lack this behavior.
 
 In byte mode, Rust preserves the reference build's Script_Extensions sets for the 16 scripts that gained
 U+00B7 MIDDLE DOT in Unicode 16. For example, Debian PHP matches `\p{Greek}` against the byte

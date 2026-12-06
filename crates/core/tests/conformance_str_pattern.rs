@@ -16,6 +16,16 @@ use std::collections::BTreeMap;
 use std::collections::HashSet;
 
 #[test]
+fn php_utf_word_classes_include_nonspacing_marks() {
+    // Mn joins a word, as does Pc. A spacing combining mark (Mc) does not.
+    let subject = "يوسُف e\u{0301} q\u{203f}r क\u{093e}";
+    let words = ["يوسُف", "e\u{0301}", "q\u{203f}r", "क"];
+    assert_eq!(match_all(r"~\b\w+\b~u", subject).unwrap(), words);
+    assert_eq!(match_all(r"~[\w]+~xu", subject).unwrap(), words);
+    assert_eq!(match_all(r"~\w+~", subject).unwrap(), ["e", "q", "r"]);
+}
+
+#[test]
 fn str_pattern_matches_php_with_documented_limits() {
     #[cfg(feature = "markdown")]
     let differences: BTreeMap<String, BTreeMap<String, String>> = serde_json::from_str(include_str!(

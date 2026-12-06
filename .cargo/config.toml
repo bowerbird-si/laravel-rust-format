@@ -1,0 +1,4 @@
+[env]
+# Also applies to fleet checks that run Cargo directly. Older system PCRE2
+# (before 10.43) omits nonspacing marks from Unicode \w.
+PCRE2_SYS_STATIC = "1"
