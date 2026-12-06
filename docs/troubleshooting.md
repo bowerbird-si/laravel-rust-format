@@ -24,13 +24,13 @@ Look up `ErrorKind`, resource limits and solutions for common rounding, locale f
 
 ### Enabling `number-locale-all` on `laravel-rust-format` fails to compile
 
-- **Cause:** In 0.1.1, `number-locale-all` is a feature of `laravel-rust-format-core` and is not re-exposed as a feature on `laravel-rust-format`.
+- **Cause:** `number-locale-all` is a feature of `laravel-rust-format-core` and is not re-exposed as a feature on `laravel-rust-format`.
 - **Fix:** Add `laravel-rust-format-core = { version = "0.1", features = ["number-locale-all"] }` directly to `Cargo.toml` alongside `laravel-rust-format`.
 
-### Build fails looking for system `libpcre2`
+### Build fails looking for system `libpcre2`, or older system PCRE2 behaves differently on `/u`
 
-- **Cause:** PCRE2 is always required by `laravel-rust-format-core` even when default features are disabled.
-- **Fix:** Install `libpcre2-dev` on the build machine or build with `PCRE2_SYS_STATIC=1` to compile the bundled C library.
+- **Cause:** PCRE2 is always required by `laravel-rust-format-core` even when default features are disabled. Checkout builds default to the bundled PCRE2 10.46, while crates.io consumers link system `libpcre2` via `pkg-config` unless `PCRE2_SYS_STATIC=1` is set.
+- **Fix:** Install `libpcre2-dev` on the build machine, or build with `PCRE2_SYS_STATIC=1` to compile the bundled C library. Applications linking system PCRE2 older than 10.43 automatically preserve PHP 8.4 `/u` word rules (`\w`, `\W`, `\b`, `\B`, including nonspacing combining marks such as `يوسُف`) without needing `PCRE2_SYS_STATIC=1`, while still using the linked engine's Unicode tables for other properties. See [Regex parity](parity.md#regex).
 
 ### `Pattern::new("[0-9]+")` returns `ErrorKind::InvalidArgument`
 

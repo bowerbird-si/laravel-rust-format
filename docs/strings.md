@@ -219,6 +219,8 @@ assert_eq!(fixture.random(3).unwrap(), "AAA");
 assert_eq!(fixture.uuid().unwrap(), "00000000-0000-4000-8000-000000000000");
 ```
 
+Unlike PHP's `Str`, the crate does not expose mutable process-wide factory, sequence, or freeze hooks (`createRandomStringsUsing`, `createUuidsUsing`, `freezeUuids`, `createUlidsUsing`, `freezeUlids`, and their companion hooks). Keep generator state local by passing a `StrGenerator` or explicit `jiff::Timestamp` at the call site; see [Entropy and identifiers](parity.md#entropy-and-identifiers).
+
 ## Regex budgets
 
 Compile a delimited PHP PCRE pattern once with `str::Pattern::new`. Use `Pattern::with_limits` to pass a `RegexLimits` policy. Its defaults allow 16 KiB of pattern text, 8 MiB of subject text, one million PCRE2 match operations per engine call, a depth of 1,000, an 8 MiB match heap and at most 100,000 matches per helper call. Replacement lists share a match count and budget each stage. Pattern directives can lower the engine limits. A replacement callback controls its own allocations. Use `str::try_is_with` or `str::try_is_any_with` for fallible wildcard predicates.
