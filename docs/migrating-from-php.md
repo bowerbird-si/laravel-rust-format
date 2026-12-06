@@ -6,6 +6,28 @@ Use this lookup with `use laravel_rust_format_core::{php, str, number, carbon};`
 
 Use Rust semantics for new code. Use explicit `php::` calls where a migrated template depends on PHP’s output or coercions. PHP variable names become Rust or template variable names in these examples. The table assumes `Precision` is imported from `number` and `Relative` from `carbon`. For localized number entries, `locale` is a Rust locale context or a MiniJinja locale code, respectively.
 
+## Before and after
+
+PHP (Laravel `Str` / `Number` and PHP `number_format`):
+
+```php
+$slug = Str::of('  Hello World  ')->trim()->slug()->toString();
+$amount = number_format(1234.5, 2);
+$size = Number::fileSize(2560, maxPrecision: 2);
+```
+
+Rust (`laravel-rust-format-core`):
+
+```rust
+use laravel_rust_format_core::{number, number::Precision, php, str};
+
+let slug = str::of("  Hello World  ").trim().slug().into_string();
+let amount = php::number_format(1234.5, 2)?;
+let size = number::file_size_with(2560, Precision::Max(2));
+```
+
+## Function and filter lookup
+
 | PHP or Blade call | Rust | MiniJinja |
 | --- | --- | --- |
 | `Str::of($s)->trim()->slug()->toString()` | `str::of(s).trim().slug().into_string()` | — |
@@ -591,5 +613,13 @@ timestamps for ID generation. If you need a fixed result or sequence of exact va
 values at the call site in your test. See [Entropy and identifiers](parity.md#entropy-and-identifiers).
 
 JSON decoding options are outside the current API.
+
+## Next steps
+
+- [Getting started](getting-started.md) — crate features, PCRE2 build notes, and quick examples.
+- [PHP functions](php-functions.md), [Strings](strings.md), [Numbers](numbers.md), and [Dates](dates.md) — detailed behavior and edge cases.
+- [MiniJinja templates](templates.md) — template filter names, arguments, and escaping.
+- [Cookbook](cookbook.md) — compiled recipes covering formatting and Carbon snapshots.
+- [Troubleshooting](troubleshooting.md) — rounding modes, locales, PCRE2, and escaping fixes.
 
 Community package, not affiliated with Laravel.
