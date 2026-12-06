@@ -1,5 +1,7 @@
 # FAQ
 
+Answers to common questions about crate selection, PHP runtime requirements, number formatters, slugs, Carbon dates, and testing clocks.
+
 ## Do I need PHP to use this?
 
 PHP generates the reference fixtures when contributing. The Rust formatting code runs without PHP, Composer or a system ICU library.

@@ -281,7 +281,6 @@ let options = DiffForHumans::for_interval().join().locale(Locale::new("fr"));
 assert_eq!(duration.for_humans(&options)?, "1 heure et 30 minutes");
 assert_eq!(duration.format("%H:%I"), "01:30");
 assert_eq!(duration.total(CalendarUnit::Hour)?, 1.5);
-# Ok::<(), laravel_rust_format_core::Error>(())
 ```
 
 Use `Interval::from_spec` for ISO duration designators, `from_string` for compact
@@ -306,7 +305,6 @@ assert_eq!(diff(date(2024, 1, 31), date(2024, 3, 1))?.format("%m months %d days 
 let period = Period::from_spec("R3/2024-01-31/P1M")?;
 let dates = period.to_array()?;
 assert_eq!(dates[1].date(), date(2024, 3, 2));
-# Ok::<(), laravel_rust_format_core::Error>(())
 ```
 
 A period can have a recurrence count, an end, or both. The count describes
