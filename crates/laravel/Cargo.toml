@@ -24,7 +24,7 @@ serde_json = ["laravel-rust-format-core/serde_json"]
 carbon-locale-all = ["laravel-rust-format-core/carbon-locale-all"]
 
 [dependencies]
-laravel-rust-format-core = { path = "../core", version = "0.1.1", default-features = false }
+laravel-rust-format-core = { path = "../core", version = "0.1.2", default-features = false }
 laravel-rust = { version = "0.2", default-features = false }
 jiff = { workspace = true }
 
