@@ -225,6 +225,14 @@ The adapter enables `minijinja`, `markdown` and `random` by default and forwards
 
 Start with the [guide](docs/index.md), look up a [PHP or Blade call](docs/migrating-from-php.md), or find a [MiniJinja filter](docs/templates.md).
 
+<!-- kit:related -->
+## Related packages
+
+- [`laravel-go-format`](https://github.com/bowerbird-si/laravel-go-format) ([docs](https://oss.bowerbird.si/go-format/)): the Go version of this package.
+- [`oxblade`](https://github.com/bowerbird-si/oxblade) ([docs](https://oss.bowerbird.si/oxblade/)): the Blade template engine for Rust with built-in formatting helpers.
+- [`laravel-rust-credit-card`](https://github.com/bowerbird-si/laravel-rust-credit-card) ([docs](https://oss.bowerbird.si/credit-card/)): credit card validation paired with currency formatting at checkout.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new

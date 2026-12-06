@@ -6,7 +6,7 @@ PHP Laravel's formatting helpers for Rust with byte-for-byte PHP parity. Two cra
 - `crates/laravel` (`laravel-rust-format`): the Laravel for Rust adapter (service provider, config,
   MiniJinja filters). Depends on `laravel-rust` `0.2` with `default-features = false`.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/f0f321d6addb73341cb021969ab9d24c88435f44/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/7f36222967538223988e71de6553097976d93889/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. Read the matching skill in `.agents/skills/` before working.
 
 | Task | Skill |
