@@ -1,6 +1,8 @@
 # What byte-for-byte parity covers
 
-The oracle is the output of PHP running pinned upstream packages. The target is PHP 8.4 behavior for the supported functions and inputs. Treat PHP and dependency upgrades, locale changes, and time zone data changes as changes to the reference.
+How byte-for-byte conformance against PHP 8.4/8.5 and ICU 72/76 fixtures is verified and where runtimes differ.
+
+The oracle is the output of PHP running pinned upstream packages, targeting PHP 8.4 behavior for the supported functions and inputs. Treat PHP and dependency upgrades, locale changes, and time zone data changes as changes to the reference.
 
 ## How conformance works
 

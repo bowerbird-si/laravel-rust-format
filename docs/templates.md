@@ -1,6 +1,8 @@
 # MiniJinja templates
 
-The adapter’s default `minijinja` feature provides the filters below. [Register the provider or install the filters directly](laravel-integration.md). The framework’s built-in `date`, `for_humans`, `round` and `title` retain their usual behavior.
+Use `laravel-rust-format` MiniJinja filters in templates alongside Laravel for Rust's built-in filters.
+
+The adapter's default `minijinja` feature provides the filters below; [register the provider or install the filters directly](laravel-integration.md). The framework's built-in `date`, `for_humans`, `round` and `title` retain their usual behavior.
 
 Use an example expression in an interpolation to print its result. Signatures show optional arguments with defaults. Arguments can be positional in signature order or passed by name. Outputs show rendered HTML. A displayed `\n` represents a newline.
 

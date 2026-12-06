@@ -1,6 +1,8 @@
 # PHP functions
 
-Import `laravel_rust_format_core::php` for PHP core behavior. Use [`str`](strings.md) for Laravel’s Unicode string helpers and [`number`](numbers.md) for Laravel’s English number helpers.
+Use `laravel_rust_format_core::php` for PHP core number, string, JSON, `sprintf`, and `strtotime` compatibility.
+
+Use [`str`](strings.md) for Laravel's Unicode string helpers and [`number`](numbers.md) for Laravel's ICU number helpers.
 
 ## Free-form dates
 

@@ -1,6 +1,8 @@
 # Dates
 
-Use `laravel_rust_format_core::carbon` for PHP date letters and Carbon’s English relative times. Use Jiff 1 types directly, including those re-exported by Laravel for Rust under `laravel::time`.
+Format and parse dates with `laravel_rust_format_core::carbon` using Jiff 1 types and explicit clocks.
+
+Use Jiff 1 types directly, including those re-exported by Laravel for Rust under `laravel::time`, for PHP date letters and Carbon's localized formatting and relative times.
 
 | Input | Meaning |
 | --- | --- |

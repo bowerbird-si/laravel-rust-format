@@ -1,6 +1,8 @@
 # Migrating from PHP
 
-Use this lookup with `use laravel_rust_format_core::{php, str, number, carbon};`. With the adapter, the same modules are available from `laravel_rust_format`. MiniJinja entries are template expressions. A dash means you can format in Rust and pass the result in the view context.
+Map PHP, Laravel `Str`/`Number`, Carbon, and Blade calls to `laravel-rust-format` functions and MiniJinja filters.
+
+Use this lookup with `use laravel_rust_format_core::{php, str, number, carbon};` (re-exported from `laravel_rust_format` in the adapter). MiniJinja entries are template expressions; a dash means format in Rust and pass the result in the view context.
 
 Use Rust semantics for new code. Use explicit `php::` calls where a migrated template depends on PHP’s output or coercions. PHP variable names become Rust or template variable names in these examples. The table assumes `Precision` is imported from `number` and `Relative` from `carbon`. For localized number entries, `locale` is a Rust locale context or a MiniJinja locale code, respectively.
 
