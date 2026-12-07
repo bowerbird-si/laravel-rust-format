@@ -614,6 +614,22 @@ values at the call site in your test. See [Entropy and identifiers](parity.md#en
 
 JSON decoding options are outside the current API.
 
+## Upgrading to 0.1.4 (Comrak 1.x)
+
+`0.1.4` upgrades the optional `markdown` feature's Comrak dependency to `1.x` so applications can
+share one Comrak major version with `laravel-rust-markdown-core`. (`v0.1.3` was tagged on GitHub
+only and never published to crates.io; `0.1.4` publishes the same crate contents.)
+
+If you see Markdown output changes after upgrading from `0.1.2` or earlier:
+
+- Numeric HTML character references to `U+E000` (such as `&#57344;` or `&#xE000;`) now decode to
+  `U+E000` instead of `U+FFFD` in both `str::markdown` and `str::inline_markdown`, matching PHP's
+  League CommonMark output.
+- This removes two previously documented differences (`markdown-numeric-entity-e000` and
+  `inline_markdown-numeric-entity-e000`), leaving seven recorded differences (`705` of `708` block
+  cases and `704` of `708` inline cases). Refresh any snapshot tests that asserted the old `U+FFFD`
+  output; see [Markdown parity](parity.md#markdown).
+
 ## Next steps
 
 - [Getting started](getting-started.md) — crate features, PCRE2 build notes, and quick examples.

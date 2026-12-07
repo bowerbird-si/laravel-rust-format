@@ -146,7 +146,9 @@ arbitrary scalar coercion of PHP arguments are outside this API.
 
 Laravel 13.39.0 uses League CommonMark's GFM converter for block Markdown. Its inline path uses
 GFM with the inlines-only extension, which disables most block syntax but retains the table
-extension. The compatibility renderer has seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
+extension. Since `0.1.4`, the optional Markdown renderer uses Comrak 1.x (matching
+`laravel-rust-markdown-core`), which preserves numeric references to `U+E000` as in PHP and brings
+the compatibility renderer down to seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
 examples, 20 curated inputs and six option cases per method.
 
 The compatibility renderer matched 705 of 708 block cases and 704 of 708 inline cases.
