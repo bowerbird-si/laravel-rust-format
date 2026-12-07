@@ -487,9 +487,9 @@ dependencies = [
 
 [[package]]
 name = "comrak"
-version = "0.57.0"
+version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5ef59c72b988dfc7c73ec58ec0dc50f95dd87d7f1f39f428902bc379cea8507"
+checksum = "ac4aefd153647d94f9092ad84c36c0551355375d37ae16f9c1d744aa8b1c6972"
 dependencies = [
  "caseless",
  "entities",

@@ -164,6 +164,8 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
 }
 
 fn inline_marker(input: &str) -> String {
+    let decoded = decode_marker_entities(input);
+    let input = decoded.as_deref().unwrap_or(input);
     let used: std::collections::HashSet<usize> = input
         .match_indices('\u{e000}')
         .filter_map(|(start, prefix)| {
@@ -181,6 +183,39 @@ fn inline_marker(input: &str) -> String {
         index += 1;
     }
     format!("\u{e000}{index}\u{e001} ")
+}
+
+fn decode_marker_entities(input: &str) -> Option<String> {
+    // Comrak 1 decodes numeric references to private-use characters. Reserve
+    // markers even when their delimiters or digits are written as references.
+    // Scan a copy for collisions, leaving the Markdown source untouched.
+    let mut decoded = None;
+    let mut copied = 0;
+    for (start, _) in input.match_indices("&#") {
+        let tail = &input[start + 2..];
+        let (digits, radix, max) = match tail.strip_prefix(['x', 'X']) {
+            Some(hex) => (hex, 16, 6),
+            None => (tail, 10, 7),
+        };
+        let len = digits.chars().take(max).take_while(|c| c.is_digit(radix)).count();
+        if !digits[len..].starts_with(';') {
+            continue;
+        }
+        let Ok(value) = u32::from_str_radix(&digits[..len], radix) else {
+            continue;
+        };
+        let Some(ch @ ('\u{e000}' | '\u{e001}' | '0'..='9')) = char::from_u32(value) else {
+            continue;
+        };
+        let output = decoded.get_or_insert_with(|| String::with_capacity(input.len()));
+        output.push_str(&input[copied..start]);
+        output.push(ch);
+        copied = start + 2 + usize::from(radix == 16) + len + 1;
+    }
+    if let Some(output) = &mut decoded {
+        output.push_str(&input[copied..]);
+    }
+    decoded
 }
 
 fn shield_blocks(input: &str, marker: &str) -> String {
@@ -447,5 +482,19 @@ fn unsafe_link(settings: &MarkdownOptions<'_>, url: &str) -> bool {
                 .any(|allowed| kind.starts_with(allowed))
         }),
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inline_marker_avoids_mixed_literal_and_encoded_collisions() {
+        let input = "# **Heading**\n&#xE000;&#48;&#XE001; \u{e000}1&#57345; kept";
+        assert_eq!(
+            inline_markdown(input),
+            "# <strong>Heading</strong>\n\u{e000}0\u{e001} \u{e000}1\u{e001} kept\n"
+        );
     }
 }

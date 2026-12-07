@@ -26,13 +26,5 @@
   "markdown-gfm-020": {
     "php": "<p>This shouldn't crash everything: (<a href=\"mailto:_A_@_.A\">_A_@_.A</a></p>\n",
     "rust": "<p>This shouldn't crash everything: (<em>A</em>@_.A</p>\n"
-  },
-  "inline_markdown-numeric-entity-e000": {
-    "php": "\ue0000\ue001\n",
-    "rust": "\ufffd0\ue001\n"
-  },
-  "markdown-numeric-entity-e000": {
-    "php": "<p>\ue0000\ue001</p>\n",
-    "rust": "<p>\ufffd0\ue001</p>\n"
   }
 }

@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade the optional Markdown dependency to Comrak 1 so applications can share it with
+  `laravel-rust-markdown-core`. Numeric references to U+E000 now render as in PHP.
+
 ## [0.1.2] - 2026-12-06
 
 ### Fixed

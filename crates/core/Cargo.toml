@@ -24,7 +24,7 @@ carbon-locale-all = []
 number-locale-all = []
 
 [dependencies]
-comrak = { version = "0.57", default-features = false, optional = true }
+comrak = { version = "1", default-features = false, optional = true }
 getrandom = { version = "0.4", optional = true }
 pcre2 = "0.2.11"
 jiff = { workspace = true }

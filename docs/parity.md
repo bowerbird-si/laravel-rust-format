@@ -146,10 +146,10 @@ arbitrary scalar coercion of PHP arguments are outside this API.
 
 Laravel 13.39.0 uses League CommonMark's GFM converter for block Markdown. Its inline path uses
 GFM with the inlines-only extension, which disables most block syntax but retains the table
-extension. The compatibility renderer has nine recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
+extension. The compatibility renderer has seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
 examples, 20 curated inputs and six option cases per method.
 
-The compatibility renderer matched 704 of 708 block cases and 703 of 708 inline cases.
+The compatibility renderer matched 705 of 708 block cases and 704 of 708 inline cases.
 It adjusts task inputs, HTML handling, URLs, image alt text and inline block behavior.
 
 The exact PHP and Rust HTML for each case is checked in
@@ -158,7 +158,6 @@ The exact PHP and Rust HTML for each case is checked in
 - CommonMark 602, both modes. Comrak autolinks the URL portion inside an invalid angle-bracket autolink containing a space. League CommonMark leaves it literal.
 - GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs.
 - GFM 020, both modes. League CommonMark recognizes the email-like input with underscores as an autolink. Comrak parses part of it as emphasis.
-- Numeric references, both modes. For `&#57344;0&#57345;`, Comrak replaces U+E000 with U+FFFD. League CommonMark preserves U+E000.
 - CommonMark 082, inline mode. Comrak removes a literal tab at the end of the line before the soft break.
 
 League CommonMark options besides the exposed three, and PHP extension instances, are unavailable.
