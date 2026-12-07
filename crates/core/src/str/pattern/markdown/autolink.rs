@@ -43,7 +43,7 @@ pub(super) struct Shielded<'a> {
     links: Vec<(&'a str, &'static str)>,
 }
 
-pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>> {
+pub(super) fn shield<'a>(root: Node<'_>, input: &'a str, block_marker: Option<&str>) -> Option<Shielded<'a>> {
     if !input.contains('@') && !PREFIX.as_ref()?.is_match(input) {
         return None;
     }
@@ -59,12 +59,7 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
     // from emphasis and entity parsing.
     let quote_ends: Vec<_> = lines
         .iter()
-        .map(|&line| {
-            line + input[line..]
-                .bytes()
-                .take_while(|b| matches!(b, b'>' | b' ' | b'\t'))
-                .count()
-        })
+        .map(|&line| line + quote_prefix_len(&input[line..]))
         .collect();
     let mut inlines = Vec::new();
     let mut protected = Vec::new();
@@ -116,15 +111,22 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
     for range in inlines {
         let start = range.start.max(scanned);
         if start < range.end {
-            find_links(input, start..range.end, range.start, &mut edits, |start| {
-                while let Some(excluded) = protected.next_if(|excluded| excluded.start <= start) {
-                    protected_end = protected_end.max(excluded.end);
-                }
-                (
-                    start < protected_end,
-                    after_quote_prefix(input, &lines, &quote_ends, range.start, start),
-                )
-            });
+            find_links(
+                input,
+                start..range.end,
+                range.start,
+                &mut edits,
+                block_marker,
+                |start| {
+                    while let Some(excluded) = protected.next_if(|excluded| excluded.start <= start) {
+                        protected_end = protected_end.max(excluded.end);
+                    }
+                    (
+                        start < protected_end,
+                        after_quote_prefix(input, &lines, &quote_ends, range.start, start),
+                    )
+                },
+            );
         }
         scanned = scanned.max(range.end);
     }
@@ -191,6 +193,7 @@ fn find_links(
     range: Range<usize>,
     inline_start: usize,
     edits: &mut Vec<(Range<usize>, usize, &'static str)>,
+    block_marker: Option<&str>,
     mut boundary: impl FnMut(usize) -> (bool, bool),
 ) {
     let text = &input[range.clone()];
@@ -250,11 +253,63 @@ fn find_links(
             } else {
                 0
             };
-            let skipped = rest[len..].chars().take(extra).map(char::len_utf8).sum::<usize>();
+            let skipped = email_cursor_skip(&rest[len..], extra, block_marker);
             consumed = hit.start() + len + skipped;
             edits.push((start..range.start + consumed, len, prefix));
         }
     }
+}
+
+fn email_cursor_skip(mut tail: &str, extra: usize, block_marker: Option<&str>) -> usize {
+    let len = tail.len();
+    let mut at_line_start = false;
+    for _ in 0..extra {
+        // Count only original characters. If PHP consumes the first
+        // character of a shielded line, discard its now-unneeded marker as
+        // a whole rather than advancing partway through it.
+        if at_line_start && let Some(original) = block_marker.and_then(|marker| tail.strip_prefix(marker)) {
+            tail = original;
+        }
+        let Some(ch) = tail.chars().next() else { break };
+        tail = &tail[ch.len_utf8()..];
+        at_line_start = ch == '\n';
+    }
+    len - tail.len()
+}
+
+fn quote_prefix_len(line: &str) -> usize {
+    let mut bytes = line.bytes().enumerate().peekable();
+    let mut column = 0;
+    let mut indent = 0;
+    let mut end = 0;
+    while let Some((offset, byte)) = bytes.next() {
+        match byte {
+            b' ' | b'\t' => {
+                let width = if byte == b' ' { 1 } else { 4 - column % 4 };
+                column += width;
+                indent += width;
+                if indent > 3 {
+                    break;
+                }
+            }
+            b'>' => {
+                end = offset + 1;
+                column += 1;
+                indent = 0;
+                if let Some((_, b' ' | b'\t')) = bytes.peek() {
+                    if let Some((_, b'\t')) = bytes.next() {
+                        let width = 4 - column % 4;
+                        column += width;
+                        indent = width - 1;
+                    } else {
+                        column += 1;
+                    }
+                }
+            }
+            _ => break,
+        }
+    }
+    end
 }
 
 fn after_quote_prefix(input: &str, lines: &[usize], quote_ends: &[usize], inline_start: usize, start: usize) -> bool {

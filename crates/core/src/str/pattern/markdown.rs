@@ -114,7 +114,7 @@ pub fn markdown(input: &str) -> String {
 pub fn markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
     let arena = Arena::new();
     let options = comrak_options();
-    let root = parse_tables(&arena, input, &options);
+    let root = parse_tables(&arena, input, &options, None);
     render(root, &options, settings, false)
 }
 
@@ -145,7 +145,7 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
     let input = input.replace("\r\n", "\n").replace('\r', "\n");
     let marker = inline_marker(&input);
     let shielded = shield_blocks(&input, &marker);
-    let root = parse_tables(&arena, &shielded, &options);
+    let root = parse_tables(&arena, &shielded, &options, Some(&marker));
     // Remove shielding before rendering flattens adjacent nodes (e.g. image
     // alt text), which can assemble a marker-looking sequence from user text.
     let bare_marker = marker.trim_end();
@@ -175,9 +175,14 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
 
 // Apply the compatibility fixes before moving table cells out of their
 // synthetic paragraphs, while their source positions still refer to the input.
-fn parse_inlines_compat<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
+fn parse_inlines_compat<'a>(
+    arena: &'a Arena<'a>,
+    input: &str,
+    options: &Options<'_>,
+    block_marker: Option<&str>,
+) -> Node<'a> {
     let root = parse_document(arena, input, options);
-    if let Some(shielded) = autolink::shield(root, input) {
+    if let Some(shielded) = autolink::shield(root, input, block_marker) {
         let mut options = options.clone();
         if !shielded.references.is_empty() {
             options.parse.broken_link_callback = Some(std::sync::Arc::new(
@@ -224,8 +229,8 @@ fn restore_break_tabs<'a>(arena: &'a Arena<'a>, root: Node<'a>, source: &str) {
 
 // League CommonMark removes the last backslash before a pipe at the table
 // stage, even in an even-length run. Comrak treats those pipes as separators.
-fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
-    let original = parse_inlines_compat(arena, input, options);
+fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>, block_marker: Option<&str>) -> Node<'a> {
+    let original = parse_inlines_compat(arena, input, options, block_marker);
     if !input.contains(r"\\|") {
         return original;
     }
@@ -337,7 +342,7 @@ fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) ->
     for (i, line) in lines.iter().enumerate() {
         source.push_str(edits.get(&(i + 1)).map_or(*line, String::as_str));
     }
-    let root = parse_inlines_compat(arena, &source, options);
+    let root = parse_inlines_compat(arena, &source, options, block_marker);
     let prefix_lines = locations.len() * 2;
     let mut paragraphs = BTreeMap::new();
     for (location, node) in locations.into_iter().zip(root.children()) {
@@ -878,6 +883,24 @@ mod tests {
             assert_eq!(markdown(input), format!("<p>{anchor}{rest}</p>\n"));
             assert_eq!(inline_markdown(input), format!("{anchor}{rest}\n"));
         }
+    }
+
+    #[test]
+    fn unicode_email_cursor_counts_source_not_inline_block_shields() {
+        assert_eq!(inline_markdown("K@b.c\n>q"), "<a href=\"mailto:K@b.c\">K@b.c</a>q\n");
+    }
+
+    #[test]
+    fn indented_quote_syntax_stays_literal_in_continuations() {
+        assert_eq!(markdown("x\n    >http://x"), "<p>x\n&gt;http://x</p>\n");
+        assert_eq!(
+            markdown("> x\n>     >http://x"),
+            "<blockquote>\n<p>x\n&gt;http://x</p>\n</blockquote>\n"
+        );
+        assert_eq!(
+            markdown("> x\n>    >http://x"),
+            "<blockquote>\n<p>x</p>\n<blockquote>\n<p><a href=\"http://x\">http://x</a></p>\n</blockquote>\n</blockquote>\n"
+        );
     }
 
     #[test]
