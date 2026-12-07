@@ -23,37 +23,37 @@ The two ICU 76 sets use Debian PHP builds with system tzdata. Their headers reco
 
 Run `python3 docs/tools/stats.py` from the repository root to regenerate the counts.
 
-Counted from the checked-in fixtures on 2026-12-04 (UTC).
+Counted from the checked-in fixtures on 2026-12-07 (UTC).
 
 | Group | `php8.4-icu72` | `php8.4-icu76` | `php8.5-icu76` |
 | --- | ---: | ---: | ---: |
-| `arr` | — | 250 | 250 |
+| `arr` | 250 | 250 | 250 |
 | `carbon_calendar` | 5404 | 5404 | 5404 |
 | `carbon_diff` | 2320 | 2320 | 2320 |
 | `carbon_format` | 673 | 673 | 673 |
-| `carbon_interval` | — | 520 | 520 |
+| `carbon_interval` | 520 | 520 | 520 |
 | `carbon_locale` | 1868 | 1868 | 1868 |
-| `carbon_period` | — | 166 | 166 |
+| `carbon_period` | 166 | 166 | 166 |
 | `number` | 1110 | 1110 | 1110 |
 | `number_ext` | 10837 | 10837 | 10837 |
-| `number_parse` | — | 1255 | 1255 |
-| `number_spell` | — | 5023 | 5023 |
-| `php` | 1158 | 2348 | 2348 |
-| `php_json` | 875 | 1009 | 1009 |
-| `php_sprintf` | 1709 | 1733 | 1733 |
+| `number_parse` | 1255 | 1255 | 1255 |
+| `number_spell` | 5023 | 5023 | 5023 |
+| `php` | 2348 | 2348 | 2348 |
+| `php_json` | 1009 | 1009 | 1009 |
+| `php_sprintf` | 1733 | 1733 | 1733 |
 | `php_strings` | 2774 | 2774 | 2774 |
-| `php_strtotime` | — | 3162 | 3162 |
+| `php_strtotime` | 3162 | 3162 | 3162 |
 | `php_values` | 1869 | 1869 | 1869 |
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2349 | 2349 | 2349 |
+| `str_pattern` | 2383 | 2383 | 2383 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
-| `str_stringable` | — | 925 | 925 |
+| `str_stringable` | 925 | 925 | 925 |
 | `str_transform` | 2277 | 2277 | 2277 |
 | `value` | 20 | 20 | 20 |
-| **Total** | 44402 | 57051 | 57051 |
+| **Total** | 57085 | 57085 | 57085 |
 
 ## Strings
 
@@ -147,12 +147,16 @@ arbitrary scalar coercion of PHP arguments are outside this API.
 Laravel 13.39.0 uses League CommonMark's GFM converter for block Markdown. Its inline path uses
 GFM with the inlines-only extension, which disables most block syntax but retains the table
 extension. Since `0.1.4`, the optional Markdown renderer uses Comrak 1.x (matching
-`laravel-rust-markdown-core`), which preserves numeric references to `U+E000` as in PHP and brings
-the compatibility renderer down to seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652 CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension
-examples, 20 curated inputs and six option cases per method.
+`laravel-rust-markdown-core`), preserving numeric references to `U+E000` as in PHP; `0.1.5`
+restored League CommonMark handling of escaped pipes after even backslash runs (such as `a\\|b`)
+in GFM table rows and preserved quotes in `escape` mode, keeping the compatibility renderer at
+seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652
+CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension examples, 38 curated block inputs (36
+inline) and six option cases per method.
 
-The compatibility renderer matched 705 of 708 block cases and 704 of 708 inline cases.
-It adjusts task inputs, HTML handling, URLs, image alt text and inline block behavior.
+The compatibility renderer matched 723 of 726 block cases and 720 of 724 inline cases.
+It adjusts task inputs, escaped-pipe table rows, HTML handling, URLs, image alt text and inline
+block behavior.
 
 The exact PHP and Rust HTML for each case is checked in
 [`conformance/tools/str_pattern_markdown_differences.json`](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/tools/str_pattern_markdown_differences.json).
