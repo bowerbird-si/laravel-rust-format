@@ -1,7 +1,7 @@
 # laravel-rust-format
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-format?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-format) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-format?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-format) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-format?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-format) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-format?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-format) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](Cargo.toml)
 <!-- /kit:badges -->
 
 Rust port of `illuminate/support`’s formatting: Laravel’s `Str`, `Number` and Carbon helpers and PHP’s own formatting functions, byte for byte for the supported inputs. Keep the same slugs, labels, amounts and dates when you move code or templates from PHP.
@@ -201,10 +201,10 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Crate | Framework | MSRV |
-| --- | --- | --- |
-| `laravel-rust-format-core` | none | 1.99 |
-| `laravel-rust-format` | `laravel-rust` 0.2 | 1.99 |
+| Crate | Framework | Lowest supported | Latest tested | MSRV |
+| --- | --- | --- | --- | --- |
+| `laravel-rust-format-core` | none | — | — | 1.99 |
+| `laravel-rust-format` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
