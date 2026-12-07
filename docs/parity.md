@@ -149,13 +149,16 @@ GFM with the inlines-only extension, which disables most block syntax but retain
 extension. Since `0.1.4`, the optional Markdown renderer uses Comrak 1.x (matching
 `laravel-rust-markdown-core`), preserving numeric references to `U+E000` as in PHP; `0.1.5`
 restored League CommonMark handling of escaped pipes after even backslash runs (such as `a\\|b`)
-in GFM table rows and preserved quotes in `escape` mode. The fixture comparison against League
-CommonMark 2.10.7 covers 652 CommonMark 0.31.2 examples and 30 pinned cmark-gfm extension examples
-per method, plus application cases and option checks.
+in GFM table rows and preserved quotes in `escape` mode; `0.1.6` closed the last two CommonMark
+differences (examples 602 and 082), leaving zero CommonMark 0.31.2 differences and four recorded
+GFM autolink differences. The fixture comparison against League CommonMark 2.10.7 covers 652
+CommonMark 0.31.2 examples and 30 pinned cmark-gfm extension examples per method, plus application
+cases and option checks.
 
-The compatibility renderer matched 742 of 744 block cases and 740 of 742 inline cases.
-It adjusts task inputs, escaped-pipe table rows, HTML handling, URLs, image alt text and inline
-block behavior.
+The compatibility renderer matched 742 of 744 block cases and 740 of 742 inline cases (all 652
+CommonMark 0.31.2 examples match in both modes). It adjusts task inputs, escaped-pipe table rows,
+invalid angle-bracket autolinks, trailing tabs before line breaks, HTML handling, URLs, image alt
+text and inline block behavior.
 
 The exact PHP and Rust HTML for each case is checked in
 [`conformance/tools/str_pattern_markdown_differences.json`](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/tools/str_pattern_markdown_differences.json).

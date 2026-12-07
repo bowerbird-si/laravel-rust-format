@@ -614,27 +614,32 @@ values at the call site in your test. See [Entropy and identifiers](parity.md#en
 
 JSON decoding options are outside the current API.
 
-## Upgrading to 0.1.4 and 0.1.5 (Comrak 1.x)
+## Upgrading to 0.1.6 (Comrak 1.x)
 
 `0.1.4` upgraded the optional `markdown` feature's Comrak dependency to `1.x` so applications can
 share one Comrak major version with `laravel-rust-markdown-core`. (`v0.1.3` was tagged on GitHub
 only and never published to crates.io; `0.1.4` published those crate contents.)
 
-**Upgrade directly to `0.1.5` (skip `0.1.4`):** `0.1.4` introduced a Comrak 1.x regression that
-split GFM table cells at escaped pipes after an even run of backslashes (such as `a\\|b`). `0.1.5`
-fixes that regression so both `str::markdown` and `str::inline_markdown` match Laravel's League
-CommonMark escaped-pipe table parsing again, and preserves quotes when displaying raw HTML as text
-in `escape` mode.
+**Upgrade directly to `0.1.6` (skip `0.1.4`):**
+
+- `0.1.4` introduced a Comrak 1.x regression that split GFM table cells at escaped pipes after an
+  even run of backslashes (such as `a\\|b`). `0.1.5` fixed that regression so both `str::markdown`
+  and `str::inline_markdown` match Laravel's League CommonMark escaped-pipe table parsing again, and
+  preserved quotes when displaying raw HTML as text in `escape` mode.
+- `0.1.6` closed the last two CommonMark differences from Laravel: bare URLs after an invalid
+  opening `<` stay unlinked (CommonMark 602), and tabs before line breaks are preserved where
+  Laravel preserves them (CommonMark 082).
 
 If you see Markdown output changes after upgrading from `0.1.2` or earlier:
 
 - Numeric HTML character references to `U+E000` (such as `&#57344;` or `&#xE000;`) now decode to
   `U+E000` instead of `U+FFFD` in both `str::markdown` and `str::inline_markdown`, matching PHP's
   League CommonMark output.
-- This removes two previously documented differences (`markdown-numeric-entity-e000` and
-  `inline_markdown-numeric-entity-e000`), leaving seven recorded differences (`723` of `726` block
-  cases and `720` of `724` inline cases). Refresh any snapshot tests that asserted the old `U+FFFD`
-  output; see [Markdown parity](parity.md#markdown).
+- Invalid angle-bracket autolinks (CommonMark 602) and trailing tabs before soft breaks
+  (CommonMark 082) now match League CommonMark, bringing CommonMark 0.31.2 parity to 652/652 in
+  both modes and leaving four recorded GFM autolink differences (`742` of `744` block cases and
+  `740` of `742` inline cases). Refresh any snapshot tests that asserted the earlier outputs; see
+  [Markdown parity](parity.md#markdown).
 
 ## Next steps
 
