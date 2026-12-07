@@ -32,7 +32,7 @@ outputs = ["conformance/expected"]
 # Counts case results across all three checked-in runtimes.
 # php8.4-icu72 is regenerated only in the pinned image.
 # php8.4-icu76 and php8.5-icu76 are generated separately using Debian PHP.
-count = 133206
+count = 133308
 source = "self"
 
 [parity]
@@ -2405,7 +2405,7 @@ id = "str_pattern.inline_markdown"
 upstream = "Illuminate Str patterns and identifiers: inline_markdown"
 status = "diverged"
 reason = "The Comrak renderer adapts a block parser and has recorded inline output differences."
-tests = ["conformance/cases/str_pattern.json#inline_markdown-commonmark-001"]
+tests = ["conformance/cases/str_pattern.json#inline_markdown-commonmark-001", "conformance/cases/str_pattern.json#inline_markdown-table-pipe-double"]
 
 [[ability]]
 id = "str_pattern.is_match"
@@ -2418,7 +2418,7 @@ id = "str_pattern.markdown"
 upstream = "Illuminate Str patterns and identifiers: markdown"
 status = "diverged"
 reason = "The Comrak renderer has recorded CommonMark and GFM output differences."
-tests = ["conformance/cases/str_pattern.json#markdown-commonmark-001"]
+tests = ["conformance/cases/str_pattern.json#markdown-commonmark-001", "conformance/cases/str_pattern.json#markdown-table-pipe-double"]
 
 [[ability]]
 id = "str_pattern.match_all"

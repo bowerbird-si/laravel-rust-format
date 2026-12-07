@@ -6,7 +6,7 @@ use comrak::{
     parse_document,
 };
 use pcre2::bytes::RegexBuilder;
-use std::{borrow::Cow, fmt, fmt::Write as _, sync::LazyLock};
+use std::{borrow::Cow, collections::BTreeMap, fmt, fmt::Write as _, sync::LazyLock};
 
 /// PHP's `html_input` option for `Str::markdown` and `Str::inlineMarkdown`.
 /// The default passes through HTML allowed by GFM's tag filter.
@@ -114,7 +114,7 @@ pub fn markdown(input: &str) -> String {
 pub fn markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
     let arena = Arena::new();
     let options = comrak_options();
-    let root = parse_document(&arena, input, &options);
+    let root = parse_tables(&arena, input, &options);
     render(root, &options, settings, None)
 }
 
@@ -147,7 +147,7 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
     let input = input.replace("\r\n", "\n").replace('\r', "\n");
     let marker = inline_marker(&input);
     let shielded = shield_blocks(&input, &marker);
-    let root = parse_document(&arena, &shielded, &options);
+    let root = parse_tables(&arena, &shielded, &options);
     let mut html = String::new();
     for (index, node) in root.children().enumerate() {
         if index != 0 {
@@ -161,6 +161,172 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
         }
     }
     html.replace(&marker, "").replace(marker.trim_end(), "")
+}
+
+// League CommonMark removes the last backslash before a pipe at the table
+// stage, even in an even-length run. Comrak treats those pipes as separators.
+fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
+    let original = parse_document(arena, input, options);
+    if !input.contains(r"\\|") {
+        return original;
+    }
+
+    let normalized = input.replace("\r\n", "\n").replace('\r', "\n");
+    let normalized = normalized.strip_prefix('\u{feff}').unwrap_or(&normalized);
+    let lines: Vec<_> = normalized.split_inclusive('\n').collect();
+    let mut candidates = BTreeMap::new();
+    for (index, line) in lines.iter().enumerate() {
+        let mut probe = None;
+        for (pipe, _) in line.match_indices('|') {
+            if even_backslash_run(&line[..pipe]) {
+                // Break the run without changing column offsets or hiding the
+                // pipe from Comrak's block parser.
+                probe.get_or_insert_with(|| line.as_bytes().to_vec())[pipe - 2] = b'x';
+            }
+        }
+        if let Some(probe) = probe
+            && let Ok(probe) = String::from_utf8(probe)
+        {
+            candidates.insert(index + 1, probe);
+        }
+    }
+    if candidates.is_empty() {
+        return original;
+    }
+
+    let probe_input: String = lines
+        .iter()
+        .enumerate()
+        .map(|(i, line)| candidates.get(&(i + 1)).map_or(*line, String::as_str))
+        .collect();
+    let probe_arena = Arena::new();
+    let probe = parse_document(&probe_arena, &probe_input, options);
+    let mut rows = BTreeMap::new();
+    let mut edits = BTreeMap::new();
+    for row in table_rows(probe) {
+        let start = row.data().sourcepos.start;
+        if let Some(replacement) = candidates.get(&start.line)
+            && let Some(line) = lines.get(start.line.saturating_sub(1))
+            && let Some(raw) = line.get(start.column.saturating_sub(1)..)
+        {
+            edits.insert(start.line, replacement.clone());
+            rows.insert(start.line, league_table_cells(raw, row.children().count()));
+        }
+    }
+
+    for row in table_rows(original) {
+        let row = row.data();
+        let line = row.sourcepos.start.line;
+        if matches!(&row.value, NodeValue::TableRow(metadata) if metadata.header)
+            && candidates.contains_key(&line)
+            && !rows.contains_key(&line)
+            && let Some(delimiter) = lines.get(line)
+        {
+            // The original column count accidentally matched. Prevent Comrak
+            // from opening this table, without changing the delimiter's inlines.
+            edits.insert(line + 1, delimiter.replace('|', r"\|"));
+        }
+    }
+    if edits.is_empty() {
+        return original;
+    }
+
+    // Parse the corrected cells as independent inline sequences, in the same
+    // document as the table so they can still resolve reference links. A plain
+    // word and a space keep cell content from opening blocks and give leading
+    // inline delimiters the same whitespace boundary as the start of a cell.
+    let mut source = String::new();
+    let mut locations = Vec::new();
+    for (line, cells) in rows {
+        for (column, cell) in cells {
+            locations.push((line, column));
+            source.push_str("cell ");
+            source.push_str(&cell);
+            source.push_str("\n\n");
+        }
+    }
+    for (i, line) in lines.iter().enumerate() {
+        source.push_str(edits.get(&(i + 1)).map_or(*line, String::as_str));
+    }
+    let root = parse_document(arena, &source, options);
+    let prefix_lines = locations.len() * 2;
+    let mut paragraphs = BTreeMap::new();
+    for (location, node) in locations.into_iter().zip(root.children()) {
+        paragraphs.insert(location, node);
+    }
+    for paragraph in paragraphs.values() {
+        paragraph.detach();
+        if let Some(first) = paragraph.first_child()
+            && let NodeValue::Text(text) = &mut first.data_mut().value
+            && let Some(rest) = text.strip_prefix("cell ")
+        {
+            *text = rest.to_owned().into();
+        }
+    }
+    for row in table_rows(root) {
+        let line = row.data().sourcepos.start.line.saturating_sub(prefix_lines);
+        if paragraphs.range((line, 0)..=(line, usize::MAX)).next().is_none() {
+            continue;
+        }
+        for (column, target) in row.children().enumerate() {
+            if let Some(paragraph) = paragraphs.remove(&(line, column)) {
+                while let Some(child) = target.first_child() {
+                    child.detach();
+                }
+                while let Some(child) = paragraph.first_child() {
+                    target.append(child);
+                }
+            }
+        }
+    }
+    root
+}
+
+fn table_rows<'a>(root: Node<'a>) -> impl Iterator<Item = Node<'a>> {
+    root.descendants()
+        .filter(|node| matches!(node.data().value, NodeValue::TableRow(_)))
+}
+
+// Return corrected source only for cells affected by the probe. Comrak has
+// already parsed the other cells, including any padding or discarded columns.
+fn league_table_cells(line: &str, count: usize) -> Vec<(usize, String)> {
+    let line = line.trim_matches([' ', '\t', '\r', '\n', '\0', '\x0b']);
+    let line = line.strip_prefix('|').unwrap_or(line);
+    let mut start = 0;
+    let mut column = 0;
+    let mut needs_reparse = false;
+    let mut cell = String::new();
+    let mut cells = Vec::new();
+    for (pipe, _) in line.match_indices('|') {
+        let part = &line[start..pipe];
+        start = pipe + 1;
+        if let Some(part) = part.strip_suffix('\\') {
+            needs_reparse |= even_backslash_run(&line[..pipe]);
+            cell.push_str(part);
+            cell.push('|');
+        } else {
+            if needs_reparse {
+                cell.push_str(part);
+                cells.push((column, cell.trim_matches([' ', '\t', '\0', '\x0b']).to_owned()));
+            }
+            cell.clear();
+            needs_reparse = false;
+            column += 1;
+            if column == count {
+                return cells;
+            }
+        }
+    }
+    if needs_reparse {
+        cell.push_str(&line[start..]);
+        cells.push((column, cell.trim_matches([' ', '\t', '\0', '\x0b']).to_owned()));
+    }
+    cells
+}
+
+fn even_backslash_run(before_pipe: &str) -> bool {
+    let slashes = before_pipe.bytes().rev().take_while(|&byte| byte == b'\\').count();
+    slashes > 0 && slashes % 2 == 0
 }
 
 fn inline_marker(input: &str) -> String {
@@ -411,7 +577,21 @@ fn render_html(context: &mut Context<'_, '_, RenderSettings<'_>>, raw: &str) -> 
     });
     match context.user.php.html_input {
         HtmlInput::Strip => Ok(()),
-        HtmlInput::Escape => context.escape(raw),
+        HtmlInput::Escape => {
+            // League CommonMark uses htmlspecialchars with ENT_NOQUOTES:
+            // raw HTML is escaped for a text node, not an attribute value.
+            let mut end = 0;
+            for (index, character) in raw.match_indices(['&', '<', '>']) {
+                context.write_str(&raw[end..index])?;
+                context.write_str(match character {
+                    "&" => "&amp;",
+                    "<" => "&lt;",
+                    _ => "&gt;",
+                })?;
+                end = index + 1;
+            }
+            context.write_str(&raw[end..])
+        }
         HtmlInput::Allow => {
             let Some(filter) = TAGFILTER.as_ref() else {
                 return context.escape(raw);
@@ -488,6 +668,64 @@ fn unsafe_link(settings: &MarkdownOptions<'_>, url: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn escaped_table_pipes_preserve_header_and_body_cells() {
+        let input = r"| a\\|b | tail |
+| :---: | ---: |
+| `a\\|b` | `a\|b` |
+| c\\|";
+        let expected = "<table>\n<thead>\n<tr>\n<th align=\"center\">a|b</th>\n\
+                        <th align=\"right\">tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n\
+                        <td align=\"center\"><code>a\\|b</code></td>\n\
+                        <td align=\"right\"><code>a|b</code></td>\n</tr>\n<tr>\n\
+                        <td align=\"center\">c|</td>\n<td align=\"right\"></td>\n\
+                        </tr>\n</tbody>\n</table>";
+        assert_eq!(markdown(input), format!("{expected}\n"));
+        assert_eq!(inline_markdown(input), expected);
+    }
+
+    #[test]
+    fn escaped_table_pipes_in_containers() {
+        let cases = [
+            r"> | a\\|b | tail |
+> | --- | --- |
+> | c\\|d | end |",
+            r"- | a\\|b | tail |
+  | --- | --- |
+  | c\\|d | end |",
+        ];
+        for input in cases {
+            let html = markdown(input);
+            assert!(html.contains("<th>a|b</th>\n<th>tail</th>"), "{html}");
+            assert!(html.contains("<td>c|d</td>\n<td>end</td>"), "{html}");
+        }
+    }
+
+    #[test]
+    fn escaped_table_pipes_do_not_change_non_table_blocks() {
+        let input = "```\n| a\\\\|b | tail |\n| --- | --- |\n```\n\n\
+                     <div>\na\\\\|b\n</div>\n\n    a\\\\|b\n\nOutside a\\\\|b";
+        let expected = "<pre><code>| a\\\\|b | tail |\n| --- | --- |\n</code></pre>\n\
+                        <div>\na\\\\|b\n</div>\n<pre><code>a\\\\|b\n</code></pre>\n\
+                        <p>Outside a\\|b</p>\n";
+        assert_eq!(markdown(input), expected);
+
+        let table = r"| a\\|b | tail |
+|---|---|";
+        let combined = format!("{table}\n\n{input}");
+        assert_eq!(markdown(&combined), format!("{}{expected}", markdown(table)));
+    }
+
+    #[test]
+    fn inline_marker_is_preserved_in_reparsed_table_cells() {
+        let input = "# **Heading**\n\n| &#xE000;0&#xE001; a\\\\|b |\n| --- |";
+        assert_eq!(
+            inline_markdown(input),
+            "# <strong>Heading</strong>\n\n<table>\n<thead>\n<tr>\n\
+             <th>\u{e000}0\u{e001} a|b</th>\n</tr>\n</thead>\n</table>"
+        );
+    }
 
     #[test]
     fn inline_marker_avoids_mixed_literal_and_encoded_collisions() {

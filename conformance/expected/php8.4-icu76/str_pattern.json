@@ -19381,6 +19381,296 @@
             "out": "0\n"
         },
         {
+            "id": "markdown-table-pipe-single",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-double",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-triple",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-quadruple",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-sextuple",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-header",
+            "fn": "markdown",
+            "args": [
+                "| a\\\\|b | tail |\n| :-: | -: |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"center\">a|b</th>\n<th align=\"right\">tail</th>\n</tr>\n</thead>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-trailing",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| a\\\\|"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-code",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\|b` | `a\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a|b</code></td>\n<td><code>a\\|b</code></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-code-odd",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\\\\\|b` | `a\\\\\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a\\\\|b</code></td>\n<td><code>a\\\\\\|b</code></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-reference",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| [a\\\\|b][ref] | tail |\n\n[ref]: /path \"Title\""
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"/path\" title=\"Title\">a|b</a></td>\n<td>tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-invalid-header",
+            "fn": "markdown",
+            "args": [
+                "| a\\\\|b |\n|---|---|"
+            ],
+            "out": "<p>| a\\|b |\n|---|---|</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-html-allow",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "allow",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><i title=\"a\\|b\">x</i></td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\n<p>One<wbr>Two</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-html-escape",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>&lt;i title=\"a\\|b\"&gt;x&lt;/i&gt;</td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\n<p>One<wbr>Two</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-html-strip",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "strip",
+                true,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td><a href=\"javascript:test\">x</a></td>\n</tr>\n</tbody>\n</table>\n<p>One<wbr>Two</p>\n"
+        },
+        {
+            "id": "markdown-raw-html-crlf",
+            "fn": "markdown",
+            "args": [
+                "hello\r\n<div>x</div>\r\nworld"
+            ],
+            "out": "<p>hello</p>\n<div>x</div>\nworld\n"
+        },
+        {
+            "id": "markdown-private-use-mixed-entities",
+            "fn": "markdown",
+            "args": [
+                "# **Heading**\n&#xE000;&#48;&#XE001; 1&#57345; kept"
+            ],
+            "out": "<h1><strong>Heading</strong></h1>\n<p>0 1 kept</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-quote",
+            "fn": "markdown",
+            "args": [
+                "> | a\\\\|b | tail |\n> |---|---|\n> | c\\\\|d | end |"
+            ],
+            "out": "<blockquote>\n<table>\n<thead>\n<tr>\n<th>a|b</th>\n<th>tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>c|d</td>\n<td>end</td>\n</tr>\n</tbody>\n</table>\n</blockquote>\n"
+        },
+        {
+            "id": "markdown-table-pipe-list",
+            "fn": "markdown",
+            "args": [
+                "- | a\\\\|b | tail |\n  |---|---|\n  | c\\\\|d | end |"
+            ],
+            "out": "<ul>\n<li>\n<table>\n<thead>\n<tr>\n<th>a|b</th>\n<th>tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>c|d</td>\n<td>end</td>\n</tr>\n</tbody>\n</table>\n</li>\n</ul>\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-single",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-double",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-triple",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-quadruple",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-sextuple",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-header",
+            "fn": "inline_markdown",
+            "args": [
+                "| a\\\\|b | tail |\n| :-: | -: |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"center\">a|b</th>\n<th align=\"right\">tail</th>\n</tr>\n</thead>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-trailing",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| a\\\\|"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|</td>\n<td></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-code",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\|b` | `a\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a|b</code></td>\n<td><code>a\\|b</code></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-code-odd",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\\\\\|b` | `a\\\\\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a\\\\|b</code></td>\n<td><code>a\\\\\\|b</code></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-reference",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| [a\\\\|b][ref] | tail |\n\n[ref]: /path \"Title\""
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"/path\" title=\"Title\">a|b</a></td>\n<td>tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-invalid-header",
+            "fn": "inline_markdown",
+            "args": [
+                "| a\\\\|b |\n|---|---|"
+            ],
+            "out": "| a\\|b |\n|---|---|\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-html-allow",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "allow",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><i title=\"a\\|b\">x</i></td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\nOne<wbr>Two\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-html-escape",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>&lt;i title=\"a\\|b\"&gt;x&lt;/i&gt;</td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\nOne<wbr>Two\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-html-strip",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "strip",
+                true,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td><a href=\"javascript:test\">x</a></td>\n</tr>\n</tbody>\n</table>\nOne<wbr>Two\n"
+        },
+        {
+            "id": "inline_markdown-raw-html-crlf",
+            "fn": "inline_markdown",
+            "args": [
+                "hello\r\n<div>x</div>\r\nworld"
+            ],
+            "out": "hello\n<div>x</div>\nworld\n"
+        },
+        {
+            "id": "inline_markdown-private-use-mixed-entities",
+            "fn": "inline_markdown",
+            "args": [
+                "# **Heading**\n&#xE000;&#48;&#XE001; 1&#57345; kept"
+            ],
+            "out": "# <strong>Heading</strong>\n0 1 kept\n"
+        },
+        {
             "id": "markdown-html-allow",
             "fn": "markdown",
             "args": [

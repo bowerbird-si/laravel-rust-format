@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix the Comrak 1.x regression in v0.1.4 that split GFM table cells at escaped pipes
+  after an even run of backslashes (for example, `a\\|b`). Both `Str::markdown` and
+  `Str::inlineMarkdown` now match Laravel’s League CommonMark handling of escaped
+  pipes in table rows. Escape mode also preserves quotes when displaying raw HTML as text,
+  as League CommonMark does.
+
 ## [0.1.4] - 2026-12-07
 
 ### Changed
