@@ -213,26 +213,20 @@ fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) ->
         .collect();
     let probe_arena = Arena::new();
     let probe = parse_document(&probe_arena, &probe_input, options);
-    let mut rows = BTreeMap::new();
+    let probe_headers: std::collections::BTreeSet<_> = table_rows(probe)
+        .filter_map(|row| {
+            let ast = row.data();
+            matches!(&ast.value, NodeValue::TableRow(metadata) if metadata.header).then_some(ast.sourcepos.start.line)
+        })
+        .collect();
     let mut edits = BTreeMap::new();
-    for row in table_rows(probe) {
-        let start = row.data().sourcepos.start;
-        if let Some(replacement) = candidates.get(&start.line)
-            && let Some(line) = lines.get(start.line.saturating_sub(1))
-            && let Some(raw) = line.get(start.column.saturating_sub(1)..)
-        {
-            edits.insert(start.line, replacement.clone());
-            rows.insert(start.line, league_table_cells(raw, row.children().count()));
-        }
-    }
-
     let mut delimiter_marker = None;
     for row in table_rows(original) {
         let row = row.data();
         let line = row.sourcepos.start.line;
         if matches!(&row.value, NodeValue::TableRow(metadata) if metadata.header)
             && candidates.contains_key(&line)
-            && !rows.contains_key(&line)
+            && !probe_headers.contains(&line)
             && let Some(delimiter) = lines.get(line)
             && let Some(dash) = delimiter.rfind('-')
         {
@@ -245,6 +239,36 @@ fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) ->
             edits.insert(line + 1, format!("{before}{}{after}", marker.trim_end()));
         }
     }
+    // Suppressing a false delimiter can uncover another table. Discover its
+    // rows against the combined edits, with at most one extra probe for the
+    // whole document rather than reparsing once per rejected delimiter.
+    let probe = if edits.is_empty() {
+        probe
+    } else {
+        let input: String = lines
+            .iter()
+            .enumerate()
+            .map(|(i, line)| {
+                edits
+                    .get(&(i + 1))
+                    .or_else(|| candidates.get(&(i + 1)))
+                    .map_or(*line, String::as_str)
+            })
+            .collect();
+        parse_document(&probe_arena, &input, options)
+    };
+    let mut rows = BTreeMap::new();
+    for row in table_rows(probe) {
+        let start = row.data().sourcepos.start;
+        if let Some(replacement) = candidates.get(&start.line)
+            && let Some(line) = lines.get(start.line.saturating_sub(1))
+            && let Some(raw) = line.get(start.column.saturating_sub(1)..)
+        {
+            edits.insert(start.line, replacement.clone());
+            rows.insert(start.line, league_table_cells(raw, row.children().count()));
+        }
+    }
+
     if edits.is_empty() {
         return original;
     }
@@ -751,6 +775,15 @@ mod tests {
     fn rejected_delimiter_can_be_the_next_table_header() {
         let input = "| a\\\\|b |\n|---|---|\n|---|---|";
         let table = "<table>\n<thead>\n<tr>\n<th>---</th>\n<th>---</th>\n</tr>\n</thead>\n</table>";
+        assert_eq!(markdown(input), format!("<p>| a\\|b |</p>\n{table}\n"));
+        assert_eq!(inline_markdown(input), format!("| a\\|b |\n\n{table}"));
+    }
+
+    #[test]
+    fn escaped_table_pipes_in_a_recovered_table_body() {
+        let input = "| a\\\\|b |\n|---|---|\n|---|---|\n| c\\\\|d | end |";
+        let table = "<table>\n<thead>\n<tr>\n<th>---</th>\n<th>---</th>\n</tr>\n</thead>\n\
+                     <tbody>\n<tr>\n<td>c|d</td>\n<td>end</td>\n</tr>\n</tbody>\n</table>";
         assert_eq!(markdown(input), format!("<p>| a\\|b |</p>\n{table}\n"));
         assert_eq!(inline_markdown(input), format!("| a\\|b |\n\n{table}"));
     }
