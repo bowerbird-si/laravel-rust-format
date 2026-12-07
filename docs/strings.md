@@ -196,7 +196,9 @@ assert_eq!(replace_matches_with_limit("/x/", "y", "xxx", 1).unwrap(), "yxx");
 markers left as text. It can still render GFM tables. Configure either renderer with `MarkdownOptions::default()` and the builder methods `html_input`,
 `allow_unsafe_links` and `soft_break`. Like Laravel, the default allows raw HTML with the
 GFM tag filter applied and allows unsafe link schemes. These helpers render HTML and do not provide
-a general HTML sanitizer. See [Markdown parity](parity.md#markdown) for the fixture coverage and unsupported options.
+a general HTML sanitizer. All 750 block and 748 inline fixtures match League CommonMark byte for
+byte with no recorded Markdown differences; see [Markdown parity](parity.md#markdown) for the
+fixture coverage and unsupported options.
 
 ```rust
 use laravel_rust_format_core::str::{inline_markdown, markdown};

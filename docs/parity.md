@@ -47,13 +47,13 @@ Counted from the checked-in fixtures on 2026-12-07 (UTC).
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2419 | 2419 | 2419 |
+| `str_pattern` | 2431 | 2431 | 2431 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
 | `str_stringable` | 925 | 925 | 925 |
 | `str_transform` | 2277 | 2277 | 2277 |
 | `value` | 20 | 20 | 20 |
-| **Total** | 57121 | 57121 | 57121 |
+| **Total** | 57133 | 57133 | 57133 |
 
 ## Strings
 
@@ -150,7 +150,8 @@ extension. Since `0.1.4`, the optional Markdown renderer uses Comrak 1.x (matchi
 `laravel-rust-markdown-core`), preserving numeric references to `U+E000` as in PHP; `0.1.5`
 restored League CommonMark handling of escaped pipes after even backslash runs (such as `a\\|b`)
 in GFM table rows and preserved quotes in `escape` mode; `0.1.6` closed the last two CommonMark
-differences (examples 602 and 082). The fixture comparison against League CommonMark 2.10.7 covers 652
+differences (examples 602 and 082); and `0.1.7` closed the remaining GFM autolink differences
+(`gfm-019` and `gfm-020`), leaving no recorded Markdown differences. The fixture comparison against League CommonMark 2.10.7 covers 652
 CommonMark 0.31.2 examples and 30 pinned cmark-gfm extension examples per method, plus application
 cases and option checks.
 
