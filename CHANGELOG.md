@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-07
+
 ### Changed
 
 - Upgrade the optional Markdown dependency to Comrak 1 so applications can share it with
