@@ -1765,7 +1765,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-format"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "jiff 1.1.0",
  "laravel-rust",
@@ -1775,7 +1775,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-format-core"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "comrak",
  "getrandom 0.4.3",
