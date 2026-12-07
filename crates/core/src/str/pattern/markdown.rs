@@ -115,7 +115,7 @@ pub fn markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
     let arena = Arena::new();
     let options = comrak_options();
     let root = parse_tables(&arena, input, &options);
-    render(root, &options, settings, None)
+    render(root, &options, settings, false)
 }
 
 /// PHP's `Str::inlineMarkdown($string)`. Renders inline constructs without paragraph
@@ -148,19 +148,31 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
     let marker = inline_marker(&input);
     let shielded = shield_blocks(&input, &marker);
     let root = parse_tables(&arena, &shielded, &options);
+    // Remove shielding before rendering flattens adjacent nodes (e.g. image
+    // alt text), which can assemble a marker-looking sequence from user text.
+    let bare_marker = marker.trim_end();
+    rewrite_literals(root, |literal, code| {
+        if code && let Some(text) = literal.strip_suffix(bare_marker) {
+            let text = text.strip_suffix(' ').unwrap_or(text).replace(&marker, "");
+            return Some(if text.is_empty() { " ".to_owned() } else { text });
+        }
+        literal
+            .contains(bare_marker)
+            .then(|| literal.replace(&marker, "").replace(bare_marker, ""))
+    });
     let mut html = String::new();
     for (index, node) in root.children().enumerate() {
         if index != 0 {
             html.push('\n');
         }
-        let block = render(node, &options, settings, Some(&marker));
+        let block = render(node, &options, settings, true);
         if matches!(node.data().value, NodeValue::Table(_)) {
             html.push_str(block.strip_suffix('\n').unwrap_or(&block));
         } else {
             html.push_str(&block);
         }
     }
-    html.replace(&marker, "").replace(marker.trim_end(), "")
+    html
 }
 
 // League CommonMark removes the last backslash before a pipe at the table
@@ -214,6 +226,7 @@ fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) ->
         }
     }
 
+    let mut delimiter_marker = None;
     for row in table_rows(original) {
         let row = row.data();
         let line = row.sourcepos.start.line;
@@ -221,10 +234,15 @@ fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) ->
             && candidates.contains_key(&line)
             && !rows.contains_key(&line)
             && let Some(delimiter) = lines.get(line)
+            && let Some(dash) = delimiter.rfind('-')
         {
-            // The original column count accidentally matched. Prevent Comrak
-            // from opening this table, without changing the delimiter's inlines.
-            edits.insert(line + 1, delimiter.replace('|', r"\|"));
+            // Comrak stops trying to open tables in a paragraph after a
+            // rejected delimiter. Hide its delimiter syntax, but retain all
+            // its original bytes and cell boundaries: the same line may be
+            // a table header or part of a code span in the final tree.
+            let marker = delimiter_marker.get_or_insert_with(|| inline_marker(normalized));
+            let (before, after) = delimiter.split_at(dash + 1);
+            edits.insert(line + 1, format!("{before}{}{after}", marker.trim_end()));
         }
     }
     if edits.is_empty() {
@@ -279,7 +297,43 @@ fn parse_tables<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) ->
             }
         }
     }
+    if let Some(marker) = delimiter_marker {
+        let token = marker.trim_end();
+        rewrite_literals(root, |literal, _| {
+            literal.contains(token).then(|| literal.replace(token, ""))
+        });
+    }
     root
+}
+
+// Keep compatibility markers out of rendering. In particular, text from
+// distinct nodes must remain distinct while testing for marker collisions.
+fn rewrite_literals(root: Node<'_>, rewrite: impl Fn(&str, bool) -> Option<String>) {
+    for node in root.descendants() {
+        let mut ast = node.data_mut();
+        let literal = match &mut ast.value {
+            NodeValue::Text(text) => {
+                if let Some(clean) = rewrite(text, false) {
+                    *text = clean.into();
+                }
+                continue;
+            }
+            NodeValue::Code(code) => {
+                if let Some(clean) = rewrite(&code.literal, true) {
+                    code.literal = clean;
+                }
+                continue;
+            }
+            NodeValue::HtmlInline(raw) => raw,
+            NodeValue::HtmlBlock(raw) => &mut raw.literal,
+            NodeValue::CodeBlock(code) => &mut code.literal,
+            NodeValue::Link(link) | NodeValue::Image(link) => &mut link.title,
+            _ => continue,
+        };
+        if let Some(clean) = rewrite(literal, false) {
+            *literal = clean;
+        }
+    }
 }
 
 fn table_rows<'a>(root: Node<'a>) -> impl Iterator<Item = Node<'a>> {
@@ -290,7 +344,8 @@ fn table_rows<'a>(root: Node<'a>) -> impl Iterator<Item = Node<'a>> {
 // Return corrected source only for cells affected by the probe. Comrak has
 // already parsed the other cells, including any padding or discarded columns.
 fn league_table_cells(line: &str, count: usize) -> Vec<(usize, String)> {
-    let line = line.trim_matches([' ', '\t', '\r', '\n', '\0', '\x0b']);
+    let line = line.replace('\0', "\u{fffd}");
+    let line = line.trim_matches([' ', '\t', '\r', '\n', '\x0b']);
     let line = line.strip_prefix('|').unwrap_or(line);
     let mut start = 0;
     let mut column = 0;
@@ -307,7 +362,7 @@ fn league_table_cells(line: &str, count: usize) -> Vec<(usize, String)> {
         } else {
             if needs_reparse {
                 cell.push_str(part);
-                cells.push((column, cell.trim_matches([' ', '\t', '\0', '\x0b']).to_owned()));
+                cells.push((column, cell.trim_matches([' ', '\t', '\x0b']).to_owned()));
             }
             cell.clear();
             needs_reparse = false;
@@ -319,7 +374,7 @@ fn league_table_cells(line: &str, count: usize) -> Vec<(usize, String)> {
     }
     if needs_reparse {
         cell.push_str(&line[start..]);
-        cells.push((column, cell.trim_matches([' ', '\t', '\0', '\x0b']).to_owned()));
+        cells.push((column, cell.trim_matches([' ', '\t', '\x0b']).to_owned()));
     }
     cells
 }
@@ -445,15 +500,10 @@ fn comrak_options() -> Options<'static> {
 
 struct RenderSettings<'a> {
     php: &'a MarkdownOptions<'a>,
-    inline_marker: Option<&'a str>,
+    inline: bool,
 }
 
-fn render(
-    node: Node<'_>,
-    options: &Options<'_>,
-    settings: &MarkdownOptions<'_>,
-    inline_marker: Option<&str>,
-) -> String {
+fn render(node: Node<'_>, options: &Options<'_>, settings: &MarkdownOptions<'_>, inline: bool) -> String {
     let mut output = String::new();
     // The formatter writes to String and the node handlers only return write errors.
     let _ = format_document_with_formatter(
@@ -462,10 +512,7 @@ fn render(
         &mut output,
         &Plugins::default(),
         format_node,
-        RenderSettings {
-            php: settings,
-            inline_marker,
-        },
+        RenderSettings { php: settings, inline },
     );
     output
 }
@@ -476,26 +523,9 @@ fn format_node(
     entering: bool,
 ) -> Result<ChildRendering, fmt::Error> {
     match node.data().value {
-        NodeValue::Paragraph if context.user.inline_marker.is_some() => {
+        NodeValue::Paragraph if context.user.inline => {
             if !entering {
                 context.write_char('\n')?;
-            }
-        }
-        NodeValue::Code(ref code) if context.user.inline_marker.is_some() => {
-            if entering {
-                let Some(marker) = context.user.inline_marker else {
-                    return format_node_default(context, node, entering);
-                };
-                context.write_str("<code>")?;
-                if let Some(text) = code.literal.strip_suffix(marker.trim_end()) {
-                    // The marker occupied the last line of the code span. Comrak
-                    // already removed the leading padding if there was any.
-                    let text = text.strip_suffix(' ').unwrap_or(text).replace(marker, "");
-                    context.escape(if text.is_empty() { " " } else { &text })?;
-                } else {
-                    context.escape(&code.literal.replace(marker, ""))?;
-                }
-                context.write_str("</code>")?;
             }
         }
         NodeValue::SoftBreak => {
@@ -715,6 +745,40 @@ mod tests {
 |---|---|";
         let combined = format!("{table}\n\n{input}");
         assert_eq!(markdown(&combined), format!("{}{expected}", markdown(table)));
+    }
+
+    #[test]
+    fn rejected_delimiter_can_be_the_next_table_header() {
+        let input = "| a\\\\|b |\n|---|---|\n|---|---|";
+        let table = "<table>\n<thead>\n<tr>\n<th>---</th>\n<th>---</th>\n</tr>\n</thead>\n</table>";
+        assert_eq!(markdown(input), format!("<p>| a\\|b |</p>\n{table}\n"));
+        assert_eq!(inline_markdown(input), format!("| a\\|b |\n\n{table}"));
+    }
+
+    #[test]
+    fn code_span_crossing_a_rejected_delimiter_uses_original_source() {
+        let input = "before `a\n| x\\\\|b |\n|---|---|\nend`";
+        let inline = "before <code>a | x\\\\|b | |---|---| end</code>";
+        assert_eq!(markdown(input), format!("<p>{inline}</p>\n"));
+        assert_eq!(inline_markdown(input), format!("{inline}\n"));
+    }
+
+    #[test]
+    fn flattened_alt_text_cannot_cancel_inline_shielding() {
+        let image = "![&#57344;*0*&#57345; kept](x)";
+        let rendered = "<img src=\"x\" alt=\"\u{e000}0\u{e001} kept\" />";
+        assert_eq!(inline_markdown(image), format!("{rendered}\n"));
+
+        let table = format!("| H | T |\n|---|---|\n| {image} a\\\\|b | tail |");
+        assert!(inline_markdown(&table).contains(&format!("<td>{rendered} a|b</td>\n<td>tail</td>")));
+    }
+
+    #[test]
+    fn nul_is_normalized_before_rebuilding_table_cells() {
+        let input = "| H | T |\n|---|---|\n| \0x\\\\|b | tail |";
+        for html in [markdown(input), inline_markdown(input)] {
+            assert!(html.contains("<td>\u{fffd}x|b</td>\n<td>tail</td>"), "{html}");
+        }
     }
 
     #[test]
