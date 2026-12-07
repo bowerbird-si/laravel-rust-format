@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-07
+
+### Changed
+
+- Publish the Comrak 1 upgrade from `v0.1.3` as `v0.1.4`. The `v0.1.3` tag exists on GitHub but was
+  never published to crates.io; `v0.1.4` has the same crate contents.
+
 ## [0.1.3] - 2026-12-07
+
+_Tagged on GitHub only; never published to crates.io. Published as `0.1.4`._
 
 ### Changed
 
