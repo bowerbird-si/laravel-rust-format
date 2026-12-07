@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-07
+
 ### Fixed
 
 - Fix the Comrak 1.x regression in v0.1.4 that split GFM table cells at escaped pipes
