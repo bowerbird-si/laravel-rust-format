@@ -2,18 +2,21 @@
 
 use super::{Arena, Ast, Node, NodeValue, inline_marker};
 use comrak::{
+    ResolvedReference,
     arena_tree::NodeEdge,
     nodes::{LineColumn, NodeLink, Sourcepos},
 };
 use regex::Regex;
-use std::{ops::Range, sync::LazyLock};
+use std::{collections::HashMap, ops::Range, sync::LazyLock};
 
 // The PHP inline engine enumerates each parser's matches separately. In
 // particular, an escaped email candidate is skipped as a whole, not retried
 // at the next letter.
 static PREFIX: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?i:www\.|https?://|ftp://)").ok());
+// Unicode simple folding matches PHP /iu (for example K and K), with
+// the same non-backtracking engine as the URL parser.
 static EMAIL: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"[A-Za-z0-9._+\-]+@[A-Za-z0-9_\-]+\.[A-Za-z0-9._\-]+").ok());
+    LazyLock::new(|| Regex::new(r"(?i)[A-Za-z0-9._+\-]+@[A-Za-z0-9_\-]+\.[A-Za-z0-9._\-]+").ok());
 
 // League's URL grammar split into anchored stages. The order matters: a
 // successful punycode branch, for example, wins over the generic hostname.
@@ -35,6 +38,7 @@ static SUFFIX: LazyLock<Option<Regex>> = LazyLock::new(|| {
 
 pub(super) struct Shielded<'a> {
     pub(super) source: String,
+    pub(super) references: HashMap<String, ResolvedReference>,
     marker: String,
     links: Vec<(&'a str, &'static str)>,
 }
@@ -53,8 +57,18 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
     // First parse discovers block boundaries and higher-priority inline
     // constructs. Reparse only when an accepted autolink needs shielding
     // from emphasis and entity parsing.
+    let quote_ends: Vec<_> = lines
+        .iter()
+        .map(|&line| {
+            line + input[line..]
+                .bytes()
+                .take_while(|b| matches!(b, b'>' | b' ' | b'\t'))
+                .count()
+        })
+        .collect();
     let mut inlines = Vec::new();
     let mut protected = Vec::new();
+    let mut references = Vec::new();
     for node in root.descendants() {
         let ast = node.data();
         let Some(range) = source_range(input, &lines, ast.sourcepos) else {
@@ -62,23 +76,29 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
         };
         match ast.value {
             NodeValue::Paragraph | NodeValue::Heading(_) | NodeValue::TableCell => inlines.push(range),
-            NodeValue::Link(_) | NodeValue::Image(_) => {
+            NodeValue::Link(ref link) | NodeValue::Image(ref link) => {
                 let opening = if matches!(ast.value, NodeValue::Image(_)) {
                     "!["
                 } else {
                     "["
                 };
                 // The inline parser can recognize bare links inside a label
-                // before bracket processing flattens them. Leave reference
-                // labels untouched because Comrak uses their source as a key.
+                // before bracket processing flattens them. Shortcut and
+                // collapsed references also use their visible label as a key.
                 if input[range.clone()].starts_with(opening)
                     && let Some(last) = node.last_child()
                     && let Some(label) = source_range(input, &lines, last.data().sourcepos)
                     && (range.start + opening.len()..range.end).contains(&label.end)
-                    && input[label.end..range.end].starts_with("](")
+                    && input[label.end..range.end].starts_with(']')
                 {
                     protected.push(range.start..range.start + opening.len());
                     protected.push(label.end..range.end);
+                    if matches!(&input[label.end..range.end], "]" | "][]") {
+                        references.push((
+                            range.start + opening.len()..label.end,
+                            ResolvedReference::new(link.url.clone(), link.title.clone()),
+                        ));
+                    }
                 } else {
                     protected.push(range);
                 }
@@ -90,21 +110,23 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
     inlines.sort_unstable_by_key(|range| range.start);
     protected.sort_unstable_by_key(|range| range.start);
     let mut protected = protected.into_iter().peekable();
+    let mut protected_end = 0;
     let mut edits = Vec::new();
     let mut scanned = 0;
     for range in inlines {
-        let mut start = range.start.max(scanned);
-        while let Some(excluded) = protected.peek().filter(|excluded| excluded.start < range.end) {
-            if excluded.start > start {
-                find_links(input, start..excluded.start, range.start, &mut edits);
-            }
-            start = start.max(excluded.end);
-            protected.next();
-        }
+        let start = range.start.max(scanned);
         if start < range.end {
-            find_links(input, start..range.end, range.start, &mut edits);
+            find_links(input, start..range.end, range.start, &mut edits, |start| {
+                while let Some(excluded) = protected.next_if(|excluded| excluded.start <= start) {
+                    protected_end = protected_end.max(excluded.end);
+                }
+                (
+                    start < protected_end,
+                    after_quote_prefix(input, &lines, &quote_ends, range.start, start),
+                )
+            });
         }
-        scanned = scanned.max(start).max(range.end);
+        scanned = scanned.max(range.end);
     }
     if edits.is_empty() {
         return None;
@@ -113,11 +135,13 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
     let marker = format!("a{}a", inline_marker(input).trim_end());
     let mut source = String::with_capacity(input.len());
     let mut links = Vec::with_capacity(edits.len());
+    let mut offsets = Vec::with_capacity(edits.len());
     let mut copied = 0;
-    for (range, prefix) in edits {
+    for (range, len, prefix) in edits {
         use std::fmt::Write as _;
         source.push_str(&input[copied..range.start]);
-        let label = &input[range.clone()];
+        let replacement_start = source.len();
+        let label = &input[range.start..range.start + len];
         if label.as_bytes()[0].is_ascii_punctuation() {
             source.push(';');
         }
@@ -126,10 +150,31 @@ pub(super) fn shield<'a>(root: Node<'_>, input: &'a str) -> Option<Shielded<'a>>
             source.push(';');
         }
         links.push((label, prefix));
+        offsets.push((range.clone(), replacement_start..source.len()));
         copied = range.end;
     }
     source.push_str(&input[copied..]);
-    Some(Shielded { source, marker, links })
+    let references = references
+        .into_iter()
+        .filter_map(|(label, reference)| {
+            let first = offsets.partition_point(|(range, _)| range.end <= label.start);
+            let end = offsets.partition_point(|(range, _)| range.start < label.end);
+            let (original_first, replacement_first) = offsets.get(first)?;
+            let (original_last, replacement_last) = offsets.get(end.checked_sub(1)?)?;
+            if first >= end || original_first.start < label.start || original_last.end > label.end {
+                return None;
+            }
+            let start = replacement_first.start - (original_first.start - label.start);
+            let finish = replacement_last.end + (label.end - original_last.end);
+            Some((source.get(start..finish)?.to_owned(), reference))
+        })
+        .collect();
+    Some(Shielded {
+        source,
+        marker,
+        links,
+        references,
+    })
 }
 
 fn source_range(input: &str, lines: &[usize], pos: Sourcepos) -> Option<Range<usize>> {
@@ -141,7 +186,13 @@ fn source_range(input: &str, lines: &[usize], pos: Sourcepos) -> Option<Range<us
         .then_some(start..end)
 }
 
-fn find_links(input: &str, range: Range<usize>, inline_start: usize, edits: &mut Vec<(Range<usize>, &'static str)>) {
+fn find_links(
+    input: &str,
+    range: Range<usize>,
+    inline_start: usize,
+    edits: &mut Vec<(Range<usize>, usize, &'static str)>,
+    mut boundary: impl FnMut(usize) -> (bool, bool),
+) {
     let text = &input[range.clone()];
     let (Some(email), Some(prefix)) = (EMAIL.as_ref(), PREFIX.as_ref()) else {
         return;
@@ -158,6 +209,12 @@ fn find_links(input: &str, range: Range<usize>, inline_start: usize, edits: &mut
             continue;
         }
         let start = range.start + hit.start();
+        // A construct that starts later cannot truncate an earlier URL.
+        // Exclusions govern only where a candidate can start.
+        let (is_protected, after_quote_prefix) = boundary(start);
+        if is_protected {
+            continue;
+        }
         let rest = &text[hit.start()..];
         let before = &input[..start];
         let (len, prefix) = if email {
@@ -171,6 +228,7 @@ fn find_links(input: &str, range: Range<usize>, inline_start: usize, edits: &mut
             (address.strip_suffix('.').unwrap_or(address).len(), "mailto:")
         } else {
             if start != inline_start
+                && !after_quote_prefix
                 && !matches!(
                     before.as_bytes().last(),
                     None | Some(b' ' | b'\t' | b'\n' | b'\x0b' | b'\x0c' | b'\r' | b'*' | b'_' | b'~' | b'(')
@@ -184,10 +242,29 @@ fn find_links(input: &str, range: Range<usize>, inline_start: usize, edits: &mut
             )
         };
         if len != 0 {
-            consumed = hit.start() + len;
-            edits.push((start..start + len, prefix));
+            let label = &rest[..len];
+            // PHP advances the character cursor by strlen(email), not by
+            // the scalar count. Unicode caseless matches may consume more.
+            let extra = if email && !label.is_ascii() {
+                len - label.chars().count()
+            } else {
+                0
+            };
+            let skipped = rest[len..].chars().take(extra).map(char::len_utf8).sum::<usize>();
+            consumed = hit.start() + len + skipped;
+            edits.push((start..range.start + consumed, len, prefix));
         }
     }
+}
+
+fn after_quote_prefix(input: &str, lines: &[usize], quote_ends: &[usize], inline_start: usize, start: usize) -> bool {
+    if input.as_bytes().get(start.wrapping_sub(1)) != Some(&b'>') {
+        return false;
+    }
+    let line = lines.partition_point(|&offset| offset <= start) - 1;
+    // On the first line the paragraph's source position already starts
+    // after the container. Continue only on later quote-prefixed lines.
+    lines[line] > inline_start && start <= quote_ends[line]
 }
 
 fn url_len(rest: &str, prefix_len: usize) -> usize {

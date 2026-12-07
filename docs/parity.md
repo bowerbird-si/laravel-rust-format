@@ -157,7 +157,9 @@ cases and option checks.
 The fixture suite matches all 750 block cases and all 748 inline cases byte for byte, with
 zero entries in the [Markdown differences file](../conformance/tools/str_pattern_markdown_differences.json).
 Bare GFM links follow League CommonMark's URL and email parsing, including raw Unicode in bare
-URLs and percent-encoded Unicode in angle-bracket autolinks.
+URLs and percent-encoded Unicode in angle-bracket autolinks. If League CommonMark's
+excess-parenthesis byte trim would split a multibyte character, as in `http://x/aa))éx)`,
+Rust rounds the cut back to a character boundary so the HTML remains valid UTF-8.
 
 League CommonMark options besides the exposed three, and PHP extension instances, are unavailable.
 Inline mode adapts a block-capable parser, so additional differences are possible where inline

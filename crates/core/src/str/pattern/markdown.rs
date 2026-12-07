@@ -178,7 +178,15 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
 fn parse_inlines_compat<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
     let root = parse_document(arena, input, options);
     if let Some(shielded) = autolink::shield(root, input) {
-        let reparsed = parse_document(arena, &shielded.source, options);
+        let mut options = options.clone();
+        if !shielded.references.is_empty() {
+            options.parse.broken_link_callback = Some(std::sync::Arc::new(
+                |reference: comrak::options::BrokenLinkReference<'_>| {
+                    shielded.references.get(reference.original).cloned()
+                },
+            ));
+        }
+        let reparsed = parse_document(arena, &shielded.source, &options);
         // If Comrak reclassified a shielded run as something other than
         // inline text, keep the first tree instead of leaking a placeholder.
         if autolink::restore(arena, reparsed, &shielded) {
@@ -818,6 +826,64 @@ mod tests {
         let input = "![(_A_@_.A](x) [ http://foo.bar/_a_ ](/) wWw.écho.example";
         let expected = "<img src=\"x\" alt=\"(_A_@_.A\" /> <a href=\"/\"> http://foo.bar/_a_ </a> \
                         <a href=\"wWw.écho.example\">wWw.écho.example</a>";
+        assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));
+        assert_eq!(inline_markdown(input), format!("{expected}\n"));
+    }
+
+    #[test]
+    fn earlier_urls_consume_link_and_image_syntax_in_queries() {
+        for input in ["http://x/?[a](b)", "http://x/?![a](b)"] {
+            let anchor = format!("<a href=\"{input}\">{input}</a>");
+            assert_eq!(markdown(input), format!("<p>{anchor}</p>\n"));
+            assert_eq!(inline_markdown(input), format!("{anchor}\n"));
+        }
+    }
+
+    #[test]
+    fn bare_emails_preserve_reference_labels() {
+        for (reference, definition) in [("[r]", "r"), ("[]", "_a_@b.c"), ("", "_a_@b.c")] {
+            for (image, expected) in [
+                ("", "<a href=\"/\">_a_@b.c</a>"),
+                ("!", "<img src=\"/\" alt=\"_a_@b.c\" />"),
+            ] {
+                let input = format!("{image}[_a_@b.c]{reference}\n\n[{definition}]: /");
+                assert_eq!(markdown(&input), format!("<p>{expected}</p>\n"), "{input}");
+                assert_eq!(inline_markdown(&input), format!("{expected}\n"), "{input}");
+            }
+        }
+    }
+
+    #[test]
+    fn blockquote_continuations_start_after_container_markers() {
+        let anchor = "<a href=\"http://x\">http://x</a>";
+        assert_eq!(
+            markdown("> x\n>http://x"),
+            format!("<blockquote>\n<p>x\n{anchor}</p>\n</blockquote>\n")
+        );
+        assert_eq!(inline_markdown("> x\n>http://x"), "&gt; x\n&gt;http://x\n");
+        for (markers, plain) in [(">>", "&gt;&gt;"), ("> >", "&gt; &gt;")] {
+            let input = format!("{markers} x\n{markers}http://x");
+            assert_eq!(
+                markdown(&input),
+                format!("<blockquote>\n<blockquote>\n<p>x\n{anchor}</p>\n</blockquote>\n</blockquote>\n")
+            );
+            assert_eq!(inline_markdown(&input), format!("{plain} x\n{plain}http://x\n"));
+        }
+    }
+
+    #[test]
+    fn email_autolinks_use_unicode_case_folding_and_php_cursor_length() {
+        let anchor = "<a href=\"mailto:Kelvin@example.com\">Kelvin@example.com</a>";
+        for (input, rest) in [("Kelvin@example.com", ""), ("Kelvin@example.com xyz", "yz")] {
+            assert_eq!(markdown(input), format!("<p>{anchor}{rest}</p>\n"));
+            assert_eq!(inline_markdown(input), format!("{anchor}{rest}\n"));
+        }
+    }
+
+    #[test]
+    fn bare_url_paren_trimming_preserves_utf8() {
+        let input = "http://x/aa))éx)";
+        let expected = "<a href=\"http://x/aa))\">http://x/aa))</a>éx)";
         assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));
         assert_eq!(inline_markdown(input), format!("{expected}\n"));
     }
