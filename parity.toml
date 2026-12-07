@@ -32,7 +32,7 @@ outputs = ["conformance/expected"]
 # Counts case results across all three checked-in runtimes.
 # php8.4-icu72 is regenerated only in the pinned image.
 # php8.4-icu76 and php8.5-icu76 are generated separately using Debian PHP.
-count = 133308
+count = 133374
 source = "self"
 
 [parity]
@@ -2417,7 +2417,7 @@ tests = ["conformance/cases/str_pattern.json#regex-00-02"]
 id = "str_pattern.markdown"
 upstream = "Illuminate Str patterns and identifiers: markdown"
 status = "diverged"
-reason = "The Comrak renderer has recorded CommonMark and GFM output differences."
+reason = "The Comrak renderer has recorded GFM autolink output differences."
 tests = ["conformance/cases/str_pattern.json#markdown-commonmark-001", "conformance/cases/str_pattern.json#markdown-table-pipe-double"]
 
 [[ability]]

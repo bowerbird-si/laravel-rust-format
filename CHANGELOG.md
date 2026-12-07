@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Markdown and inline Markdown leave a bare URL after a literal opening angle bracket unlinked when
+  it is not a valid CommonMark autolink (example 602).
+- Markdown preserves tabs before line breaks where Laravel does, including the tab before an inline
+  soft break in CommonMark example 082.
+
 ## [0.1.5] - 2026-12-07
 
 ### Fixed

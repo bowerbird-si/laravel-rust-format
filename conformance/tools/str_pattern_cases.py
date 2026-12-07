@@ -209,6 +209,22 @@ for mode in ["allow", "escape", "strip"]:
             "[label](javascript:foo) ![image](file:///a) [safe](/test)",
             mode, False, "\n")
 
+for name, example in [
+    ("angle-autolink-valid", "<https://foo.bar/baz>"),
+    ("angle-autolink-invalid", "É <https://foo.bar/baz bim> and https://foo.bar/ok"),
+    ("angle-autolink-unclosed", "<http://foo.bar"),
+    ("angle-autolink-explicit", "[http://foo.bar](<http://foo.bar>)"),
+    ("tab-soft-break", "foo\t\nbar"),
+    ("tab-soft-break-crlf", "foo \t \r\nbar"),
+    ("tab-hard-break", "foo\t \t  \nbar"),
+    ("space-soft-break", "foo \nbar"),
+    ("space-hard-break", "foo  \nbar"),
+    ("backslash-hard-break", "foo\\\nbar"),
+    ("tab-soft-break-image-alt", "![foo\t\nbar](x)"),
+]:
+    for function in ["markdown", "inline_markdown"]:
+        add(f"{function}-{name}", function, example)
+
 add("random-default", "random_properties")
 for length in [-3, 0, 1, 2, 3, 16, 17, 64, 257, 2048]:
     add(f"random-{length}", "random_properties", length)

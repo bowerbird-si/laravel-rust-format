@@ -19803,6 +19803,182 @@
             "out": "<a>label</a> <img src=\"\" alt=\"image\" /> <a href=\"/test\">safe</a>\n"
         },
         {
+            "id": "markdown-angle-autolink-valid",
+            "fn": "markdown",
+            "args": [
+                "<https://foo.bar/baz>"
+            ],
+            "out": "<p><a href=\"https://foo.bar/baz\">https://foo.bar/baz</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-valid",
+            "fn": "inline_markdown",
+            "args": [
+                "<https://foo.bar/baz>"
+            ],
+            "out": "<a href=\"https://foo.bar/baz\">https://foo.bar/baz</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-invalid",
+            "fn": "markdown",
+            "args": [
+                "É <https://foo.bar/baz bim> and https://foo.bar/ok"
+            ],
+            "out": "<p>É &lt;https://foo.bar/baz bim&gt; and <a href=\"https://foo.bar/ok\">https://foo.bar/ok</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-invalid",
+            "fn": "inline_markdown",
+            "args": [
+                "É <https://foo.bar/baz bim> and https://foo.bar/ok"
+            ],
+            "out": "É &lt;https://foo.bar/baz bim&gt; and <a href=\"https://foo.bar/ok\">https://foo.bar/ok</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-unclosed",
+            "fn": "markdown",
+            "args": [
+                "<http://foo.bar"
+            ],
+            "out": "<p>&lt;http://foo.bar</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-unclosed",
+            "fn": "inline_markdown",
+            "args": [
+                "<http://foo.bar"
+            ],
+            "out": "&lt;http://foo.bar\n"
+        },
+        {
+            "id": "markdown-angle-autolink-explicit",
+            "fn": "markdown",
+            "args": [
+                "[http://foo.bar](<http://foo.bar>)"
+            ],
+            "out": "<p><a href=\"http://foo.bar\">http://foo.bar</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-explicit",
+            "fn": "inline_markdown",
+            "args": [
+                "[http://foo.bar](<http://foo.bar>)"
+            ],
+            "out": "<a href=\"http://foo.bar\">http://foo.bar</a>\n"
+        },
+        {
+            "id": "markdown-tab-soft-break",
+            "fn": "markdown",
+            "args": [
+                "foo\t\nbar"
+            ],
+            "out": "<p>foo\t\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-soft-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo\t\nbar"
+            ],
+            "out": "foo\t\nbar\n"
+        },
+        {
+            "id": "markdown-tab-soft-break-crlf",
+            "fn": "markdown",
+            "args": [
+                "foo \t \r\nbar"
+            ],
+            "out": "<p>foo \t\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-soft-break-crlf",
+            "fn": "inline_markdown",
+            "args": [
+                "foo \t \r\nbar"
+            ],
+            "out": "foo \t\nbar\n"
+        },
+        {
+            "id": "markdown-tab-hard-break",
+            "fn": "markdown",
+            "args": [
+                "foo\t \t  \nbar"
+            ],
+            "out": "<p>foo\t \t<br />\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-hard-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo\t \t  \nbar"
+            ],
+            "out": "foo\t \t<br />\nbar\n"
+        },
+        {
+            "id": "markdown-space-soft-break",
+            "fn": "markdown",
+            "args": [
+                "foo \nbar"
+            ],
+            "out": "<p>foo\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-space-soft-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo \nbar"
+            ],
+            "out": "foo\nbar\n"
+        },
+        {
+            "id": "markdown-space-hard-break",
+            "fn": "markdown",
+            "args": [
+                "foo  \nbar"
+            ],
+            "out": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-space-hard-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo  \nbar"
+            ],
+            "out": "foo<br />\nbar\n"
+        },
+        {
+            "id": "markdown-backslash-hard-break",
+            "fn": "markdown",
+            "args": [
+                "foo\\\nbar"
+            ],
+            "out": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-backslash-hard-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo\\\nbar"
+            ],
+            "out": "foo<br />\nbar\n"
+        },
+        {
+            "id": "markdown-tab-soft-break-image-alt",
+            "fn": "markdown",
+            "args": [
+                "![foo\t\nbar](x)"
+            ],
+            "out": "<p><img src=\"x\" alt=\"foo\t\nbar\" /></p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-soft-break-image-alt",
+            "fn": "inline_markdown",
+            "args": [
+                "![foo\t\nbar](x)"
+            ],
+            "out": "<img src=\"x\" alt=\"foo\t\nbar\" />\n"
+        },
+        {
             "id": "random-default",
             "fn": "random_properties",
             "args": [],
