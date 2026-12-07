@@ -179,17 +179,32 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
 // synthetic paragraphs, while their source positions still refer to the input.
 fn parse_inlines_compat<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
     let root = parse_document(arena, input, options);
-    let revised = escape_rejected_autolinks(root, input);
-    let (root, source) = if let Some(revised) = &revised {
-        (parse_document(arena, revised, options), revised.as_str())
+    if let Some((source, marker)) = mask_rejected_autolinks(root, input) {
+        let root = parse_document(arena, &source, options);
+        // A node reclassified during the second parse can carry the marker
+        // in a code span, raw literal, or link destination. Strip it before
+        // rendering, while separate inline runs are still separate nodes.
+        rewrite_literals(root, |literal, _| {
+            literal.contains(&marker).then(|| literal.replace(&marker, ""))
+        });
+        for node in root.descendants() {
+            if let NodeValue::Link(link) | NodeValue::Image(link) = &mut node.data_mut().value
+                && link.url.contains(&marker)
+            {
+                link.url = link.url.replace(&marker, "");
+            }
+        }
+        restore_break_tabs(arena, root, &source);
+        root
     } else {
-        (root, input)
-    };
-    restore_break_tabs(arena, root, source);
-    root
+        restore_break_tabs(arena, root, input);
+        root
+    }
 }
 
-fn escape_rejected_autolinks(root: Node<'_>, input: &str) -> Option<String> {
+const BARE_URL_SCHEMES: [&[u8]; 3] = [b"http", b"https", b"ftp"];
+
+fn mask_rejected_autolinks(root: Node<'_>, input: &str) -> Option<(String, String)> {
     if !input.contains('<') || !input.contains("://") {
         return None;
     }
@@ -210,9 +225,9 @@ fn escape_rejected_autolinks(root: Node<'_>, input: &str) -> Option<String> {
         let Some((scheme, _)) = link.url.split_once("://") else {
             continue;
         };
-        if !["http", "https", "ftp"]
+        if !BARE_URL_SCHEMES
             .iter()
-            .any(|allowed| scheme.eq_ignore_ascii_case(allowed))
+            .any(|allowed| scheme.as_bytes().eq_ignore_ascii_case(allowed))
         {
             continue;
         }
@@ -238,23 +253,50 @@ fn escape_rejected_autolinks(root: Node<'_>, input: &str) -> Option<String> {
             && let Some(colon) = start.checked_add(scheme.len())
             && input.as_bytes().get(colon) == Some(&b':')
         {
-            edits.get_or_insert_with(|| vec![false; input.len()])[colon] = true;
+            let edits = edits.get_or_insert_with(|| vec![false; input.len()]);
+            edits[colon] = true;
+            // A second scheme swallowed by the first link can become a
+            // bare autolink after masking its outer scheme. Apply League's
+            // preceding-character rule to schemes within that same span.
+            for (relative, _) in text.match_indices("://") {
+                if BARE_URL_SCHEMES.iter().any(|scheme| {
+                    let Some(offset) = relative.checked_sub(scheme.len()) else {
+                        return false;
+                    };
+                    text.as_bytes()
+                        .get(offset..relative)
+                        .is_some_and(|s| s.eq_ignore_ascii_case(scheme))
+                        && offset
+                            .checked_sub(1)
+                            .and_then(|i| text.as_bytes().get(i))
+                            .is_some_and(|byte| {
+                                !matches!(
+                                    byte,
+                                    b' ' | b'\t' | b'\n' | b'\x0b' | b'\x0c' | b'\r' | b'*' | b'_' | b'~' | b'('
+                                )
+                            })
+                }) {
+                    edits[start + relative] = true;
+                }
+            }
         }
     }
 
-    // Escaping only the trigger colon disables these bare links without
-    // changing their output text. Reparse in context so entities, escapes
-    // and delimiters spanning the former link all work normally.
+    // Break only the recognized trigger sequences. Unlike a Markdown
+    // escape, the removable marker works even if the second parse puts an
+    // edited sequence inside code, where backslashes would be literal.
     let edits = edits?;
+    let marker = inline_marker(input).trim_end().to_owned();
     let mut source = String::with_capacity(input.len());
     let mut copied = 0;
     for (colon, _) in input.match_indices(':').filter(|&(i, _)| edits[i]) {
-        source.push_str(&input[copied..colon]);
-        source.push('\\');
-        copied = colon;
+        let after_colon = colon + 1;
+        source.push_str(&input[copied..after_colon]);
+        source.push_str(&marker);
+        copied = after_colon;
     }
     source.push_str(&input[copied..]);
-    Some(source)
+    Some((source, marker))
 }
 
 fn restore_break_tabs<'a>(arena: &'a Arena<'a>, root: Node<'a>, source: &str) {
@@ -850,6 +892,24 @@ mod tests {
             ("<http://foo.bar/x&amp;y bim>", "&lt;http://foo.bar/x&amp;y bim&gt;"),
             ("<https://foo.bar/*em* x>", "&lt;https://foo.bar/<em>em</em> x&gt;"),
             ("*<https://foo.bar/* x>", "<em>&lt;https://foo.bar/</em> x&gt;"),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));
+            assert_eq!(inline_markdown(input), format!("{expected}\n"));
+        }
+    }
+
+    #[test]
+    fn rejected_bare_autolinks_do_not_leak_into_code_or_link_inner_urls() {
+        let cases = [
+            (
+                "<http://foo.bar/` bim> <https://foo.bar x>`",
+                "&lt;http://foo.bar/<code> bim&gt; &lt;https://foo.bar x&gt;</code>",
+            ),
+            (
+                "<http://foo.bar/https://a.com x>",
+                "&lt;http://foo.bar/https://a.com x&gt;",
+            ),
         ];
         for (input, expected) in cases {
             assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));

@@ -47,13 +47,13 @@ Counted from the checked-in fixtures on 2026-12-07 (UTC).
 | `realworld` | 1484 | 1484 | 1484 |
 | `str_ascii` | 629 | 629 | 629 |
 | `str_case` | 1573 | 1573 | 1573 |
-| `str_pattern` | 2383 | 2383 | 2383 |
+| `str_pattern` | 2419 | 2419 | 2419 |
 | `str_plural` | 2138 | 2138 | 2138 |
 | `str_search` | 3335 | 3335 | 3335 |
 | `str_stringable` | 925 | 925 | 925 |
 | `str_transform` | 2277 | 2277 | 2277 |
 | `value` | 20 | 20 | 20 |
-| **Total** | 57085 | 57085 | 57085 |
+| **Total** | 57121 | 57121 | 57121 |
 
 ## Strings
 
