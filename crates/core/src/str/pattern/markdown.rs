@@ -1,6 +1,5 @@
 use comrak::{
     Arena, Options,
-    arena_tree::NodeEdge,
     html::{ChildRendering, Context, format_document_with_formatter, format_node_default},
     nodes::{Ast, Node, NodeValue},
     options::Plugins,
@@ -176,62 +175,110 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
     html
 }
 
-// Fix inline nodes while their source positions still refer to the parsed
-// input, including shielding and any synthetic table-cell paragraphs.
+// Apply the compatibility fixes before moving table cells out of their
+// synthetic paragraphs, while their source positions still refer to the input.
 fn parse_inlines_compat<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
     let root = parse_document(arena, input, options);
-    if !input.contains(['<', '\t']) {
-        return root;
+    let revised = escape_rejected_autolinks(root, input);
+    let (root, source) = if let Some(revised) = &revised {
+        (parse_document(arena, revised, options), revised.as_str())
+    } else {
+        (root, input)
+    };
+    restore_break_tabs(arena, root, source);
+    root
+}
+
+fn escape_rejected_autolinks(root: Node<'_>, input: &str) -> Option<String> {
+    if !input.contains('<') || !input.contains("://") {
+        return None;
     }
 
-    // Keep source columns byte-for-byte, including a BOM or NUL. Only
-    // collapse CRLF so that each original line has one entry.
-    let lf_source = input.contains("\r\n").then(|| input.replace("\r\n", "\n"));
-    let lines: Vec<_> = lf_source.as_deref().unwrap_or(input).split(['\n', '\r']).collect();
-
-    for edge in root.traverse() {
-        let NodeEdge::End(node) = edge else { continue };
-        let mut ast = node.data_mut();
-        let pos = ast.sourcepos;
-        let Some(line) = pos.start.line.checked_sub(1).and_then(|i| lines.get(i)) else {
-            continue;
-        };
-        match &ast.value {
-            NodeValue::Link(link)
-                if (link.url.starts_with("http://") || link.url.starts_with("https://"))
-                    && pos.start.line == pos.end.line
-                    && pos.start.column.checked_sub(2).and_then(|i| line.as_bytes().get(i)) == Some(&b'<') =>
-            {
-                // Comrak gives bare URL links and their label identical
-                // positions. A valid <URL> or an explicit link includes its
-                // delimiters in the parent's span. PHP's bare-URL parser
-                // does not accept '<' as the preceding source character.
-                if let Some(label) = node.first_child()
-                    && label.next_sibling().is_none()
-                    && label.data().sourcepos == pos
-                    && let NodeValue::Text(text) = &label.data().value
-                    && line.get(pos.start.column.saturating_sub(1)..pos.end.column) == Some(text.as_ref())
-                {
-                    ast.value = NodeValue::Text(text.clone());
-                    label.detach();
-                }
-            }
-            NodeValue::SoftBreak | NodeValue::LineBreak => {
-                // Comrak strips horizontal whitespace before a newline.
-                // League strips only the final ASCII spaces (two or more
-                // make a hard break), retaining tabs and spaces before them.
-                let kept = line.trim_end_matches(' ');
-                let tabs = &kept[kept.trim_end_matches([' ', '\t']).len()..];
-                if !tabs.is_empty() {
-                    node.insert_before(
-                        arena.alloc(Ast::new(NodeValue::Text(tabs.to_owned().into()), pos.start).into()),
-                    );
-                }
-            }
-            _ => {}
+    // Comrak's inline positions use byte columns, including any leading BOM.
+    let mut line_starts = vec![0];
+    for (index, newline) in input.match_indices(['\r', '\n']) {
+        if newline == "\n" || input.as_bytes().get(index + 1) != Some(&b'\n') {
+            line_starts.push(index + 1);
         }
     }
-    root
+
+    let mut edits = None;
+    for node in root.descendants() {
+        let ast = node.data();
+        let pos = ast.sourcepos;
+        let NodeValue::Link(link) = &ast.value else { continue };
+        let Some((scheme, _)) = link.url.split_once("://") else {
+            continue;
+        };
+        if !["http", "https", "ftp"]
+            .iter()
+            .any(|allowed| scheme.eq_ignore_ascii_case(allowed))
+        {
+            continue;
+        }
+
+        // Comrak assigns the same span to a bare URL and its sole text
+        // child. Explicit links and valid <URL> autolinks include delimiters
+        // in the parent span. Comrak does not generate www autolinks after
+        // '<' in the first place.
+        if pos.start.line == pos.end.line
+            && let Some(label) = node.first_child()
+            && label.next_sibling().is_none()
+            && label.data().sourcepos == pos
+            && let NodeValue::Text(text) = &label.data().value
+            && let Some(&line) = pos.start.line.checked_sub(1).and_then(|i| line_starts.get(i))
+            && let Some(start) = pos
+                .start
+                .column
+                .checked_sub(1)
+                .and_then(|column| line.checked_add(column))
+            && let Some(end) = line.checked_add(pos.end.column)
+            && start.checked_sub(1).and_then(|i| input.as_bytes().get(i)) == Some(&b'<')
+            && input.get(start..end) == Some(text.as_ref())
+            && let Some(colon) = start.checked_add(scheme.len())
+            && input.as_bytes().get(colon) == Some(&b':')
+        {
+            edits.get_or_insert_with(|| vec![false; input.len()])[colon] = true;
+        }
+    }
+
+    // Escaping only the trigger colon disables these bare links without
+    // changing their output text. Reparse in context so entities, escapes
+    // and delimiters spanning the former link all work normally.
+    let edits = edits?;
+    let mut source = String::with_capacity(input.len());
+    let mut copied = 0;
+    for (colon, _) in input.match_indices(':').filter(|&(i, _)| edits[i]) {
+        source.push_str(&input[copied..colon]);
+        source.push('\\');
+        copied = colon;
+    }
+    source.push_str(&input[copied..]);
+    Some(source)
+}
+
+fn restore_break_tabs<'a>(arena: &'a Arena<'a>, root: Node<'a>, source: &str) {
+    if !source.contains('\t') {
+        return;
+    }
+    let lf_source = source.contains("\r\n").then(|| source.replace("\r\n", "\n"));
+    let lines: Vec<_> = lf_source.as_deref().unwrap_or(source).split(['\n', '\r']).collect();
+
+    for node in root.descendants() {
+        let ast = node.data();
+        let pos = ast.sourcepos;
+        if matches!(ast.value, NodeValue::SoftBreak | NodeValue::LineBreak)
+            && let Some(line) = pos.start.line.checked_sub(1).and_then(|i| lines.get(i))
+        {
+            // League strips only the final ASCII spaces (two or more make
+            // a hard break), retaining tabs and spaces before them.
+            let kept = line.trim_end_matches(' ');
+            let tabs = &kept[kept.trim_end_matches([' ', '\t']).len()..];
+            if !tabs.is_empty() {
+                node.insert_before(arena.alloc(Ast::new(NodeValue::Text(tabs.to_owned().into()), pos.start).into()));
+            }
+        }
+    }
 }
 
 // League CommonMark removes the last backslash before a pipe at the table
@@ -794,6 +841,20 @@ mod tests {
         let input = "\u{feff}é\0 <http://foo.bar";
         assert_eq!(markdown(input), "<p>é\u{fffd} &lt;http://foo.bar</p>\n");
         assert_eq!(inline_markdown(input), "é\u{fffd} &lt;http://foo.bar\n");
+    }
+
+    #[test]
+    fn rejected_bare_autolinks_keep_inline_syntax() {
+        let cases = [
+            ("<HTTPS://foo.bar bim>", "&lt;HTTPS://foo.bar bim&gt;"),
+            ("<http://foo.bar/x&amp;y bim>", "&lt;http://foo.bar/x&amp;y bim&gt;"),
+            ("<https://foo.bar/*em* x>", "&lt;https://foo.bar/<em>em</em> x&gt;"),
+            ("*<https://foo.bar/* x>", "<em>&lt;https://foo.bar/</em> x&gt;"),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));
+            assert_eq!(inline_markdown(input), format!("{expected}\n"));
+        }
     }
 
     #[test]

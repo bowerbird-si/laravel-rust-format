@@ -32,7 +32,7 @@ outputs = ["conformance/expected"]
 # Counts case results across all three checked-in runtimes.
 # php8.4-icu72 is regenerated only in the pinned image.
 # php8.4-icu76 and php8.5-icu76 are generated separately using Debian PHP.
-count = 133374
+count = 171363
 source = "self"
 
 [parity]

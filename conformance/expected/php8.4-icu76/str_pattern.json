@@ -19867,6 +19867,118 @@
             "out": "<a href=\"http://foo.bar\">http://foo.bar</a>\n"
         },
         {
+            "id": "markdown-angle-autolink-uppercase-invalid",
+            "fn": "markdown",
+            "args": [
+                "<HTTPS://foo.bar bim>"
+            ],
+            "out": "<p>&lt;HTTPS://foo.bar bim&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-uppercase-invalid",
+            "fn": "inline_markdown",
+            "args": [
+                "<HTTPS://foo.bar bim>"
+            ],
+            "out": "&lt;HTTPS://foo.bar bim&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-uppercase-valid",
+            "fn": "markdown",
+            "args": [
+                "<HTTPS://foo.bar>"
+            ],
+            "out": "<p><a href=\"HTTPS://foo.bar\">HTTPS://foo.bar</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-uppercase-valid",
+            "fn": "inline_markdown",
+            "args": [
+                "<HTTPS://foo.bar>"
+            ],
+            "out": "<a href=\"HTTPS://foo.bar\">HTTPS://foo.bar</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-www",
+            "fn": "markdown",
+            "args": [
+                "<www.foo.bar bim> <WWW.foo.bar bim> <www.foo.bar>"
+            ],
+            "out": "<p>&lt;www.foo.bar bim&gt; &lt;WWW.foo.bar bim&gt; &lt;www.foo.bar&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-www",
+            "fn": "inline_markdown",
+            "args": [
+                "<www.foo.bar bim> <WWW.foo.bar bim> <www.foo.bar>"
+            ],
+            "out": "&lt;www.foo.bar bim&gt; &lt;WWW.foo.bar bim&gt; &lt;www.foo.bar&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-entity",
+            "fn": "markdown",
+            "args": [
+                "<http://foo.bar/x&amp;y bim>"
+            ],
+            "out": "<p>&lt;http://foo.bar/x&amp;y bim&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-entity",
+            "fn": "inline_markdown",
+            "args": [
+                "<http://foo.bar/x&amp;y bim>"
+            ],
+            "out": "&lt;http://foo.bar/x&amp;y bim&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-emphasis",
+            "fn": "markdown",
+            "args": [
+                "<https://foo.bar/*em* x>"
+            ],
+            "out": "<p>&lt;https://foo.bar/<em>em</em> x&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-emphasis",
+            "fn": "inline_markdown",
+            "args": [
+                "<https://foo.bar/*em* x>"
+            ],
+            "out": "&lt;https://foo.bar/<em>em</em> x&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-crossing-emphasis",
+            "fn": "markdown",
+            "args": [
+                "*<https://foo.bar/* x>"
+            ],
+            "out": "<p><em>&lt;https://foo.bar/</em> x&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-crossing-emphasis",
+            "fn": "inline_markdown",
+            "args": [
+                "*<https://foo.bar/* x>"
+            ],
+            "out": "<em>&lt;https://foo.bar/</em> x&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-multiple",
+            "fn": "markdown",
+            "args": [
+                "<HTTPS://foo.bar x> <ftp://foo.bar x> <https://foo.bar>"
+            ],
+            "out": "<p>&lt;HTTPS://foo.bar x&gt; &lt;ftp://foo.bar x&gt; <a href=\"https://foo.bar\">https://foo.bar</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-multiple",
+            "fn": "inline_markdown",
+            "args": [
+                "<HTTPS://foo.bar x> <ftp://foo.bar x> <https://foo.bar>"
+            ],
+            "out": "&lt;HTTPS://foo.bar x&gt; &lt;ftp://foo.bar x&gt; <a href=\"https://foo.bar\">https://foo.bar</a>\n"
+        },
+        {
             "id": "markdown-tab-soft-break",
             "fn": "markdown",
             "args": [

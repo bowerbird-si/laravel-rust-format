@@ -149,22 +149,20 @@ GFM with the inlines-only extension, which disables most block syntax but retain
 extension. Since `0.1.4`, the optional Markdown renderer uses Comrak 1.x (matching
 `laravel-rust-markdown-core`), preserving numeric references to `U+E000` as in PHP; `0.1.5`
 restored League CommonMark handling of escaped pipes after even backslash runs (such as `a\\|b`)
-in GFM table rows and preserved quotes in `escape` mode, keeping the compatibility renderer at
-seven recorded output differences. The comparison against League CommonMark 2.10.7 used 652
-CommonMark 0.31.2 examples, 30 pinned cmark-gfm extension examples, 38 curated block inputs (36
-inline) and six option cases per method.
+in GFM table rows and preserved quotes in `escape` mode. The fixture comparison against League
+CommonMark 2.10.7 covers 652 CommonMark 0.31.2 examples and 30 pinned cmark-gfm extension examples
+per method, plus application cases and option checks.
 
-The compatibility renderer matched 723 of 726 block cases and 720 of 724 inline cases.
+The compatibility renderer matched 742 of 744 block cases and 740 of 742 inline cases.
 It adjusts task inputs, escaped-pipe table rows, HTML handling, URLs, image alt text and inline
 block behavior.
 
 The exact PHP and Rust HTML for each case is checked in
 [`conformance/tools/str_pattern_markdown_differences.json`](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/tools/str_pattern_markdown_differences.json).
 
-- CommonMark 602, both modes. Comrak autolinks the URL portion inside an invalid angle-bracket autolink containing a space. League CommonMark leaves it literal.
-- GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs.
+- GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs. Comrak can also autolink a URL immediately after `&lt;`
+  or an inline HTML tag, where League CommonMark leaves it unlinked.
 - GFM 020, both modes. League CommonMark recognizes the email-like input with underscores as an autolink. Comrak parses part of it as emphasis.
-- CommonMark 082, inline mode. Comrak removes a literal tab at the end of the line before the soft break.
 
 League CommonMark options besides the exposed three, and PHP extension instances, are unavailable.
 Inline mode adapts a block-capable parser, so additional differences are possible where inline
