@@ -6,6 +6,8 @@ use comrak::{
     parse_document,
 };
 use pcre2::bytes::RegexBuilder;
+
+mod autolink;
 use std::{borrow::Cow, collections::BTreeMap, fmt, fmt::Write as _, sync::LazyLock};
 
 /// PHP's `html_input` option for `Str::markdown` and `Str::inlineMarkdown`.
@@ -92,8 +94,7 @@ impl<'a> MarkdownOptions<'a> {
 }
 
 /// PHP's `Str::markdown($string)`. Renders CommonMark with GFM tables, bare autolinks,
-/// strikethrough, task lists and the GFM tag filter. HTML is **not byte-exact** with League
-/// CommonMark in every case. The default permits raw HTML and unsafe link schemes.
+/// strikethrough, task lists and the GFM tag filter. The default permits raw HTML and unsafe link schemes.
 ///
 /// ```
 /// use laravel_rust_format_core::str::markdown;
@@ -104,7 +105,6 @@ pub fn markdown(input: &str) -> String {
 }
 
 /// PHP's `Str::markdown($string, $options)` with the options in [`MarkdownOptions`].
-/// HTML is **not byte-exact** with League CommonMark in every case.
 ///
 /// ```
 /// use laravel_rust_format_core::str::{MarkdownOptions, markdown_with};
@@ -120,7 +120,6 @@ pub fn markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> String {
 
 /// PHP's `Str::inlineMarkdown($string)`. Renders inline constructs without paragraph
 /// wrappers. Ordinary block syntax stays literal, and GFM tables can still render.
-/// The Comrak-based approximation is **not byte-exact** with League CommonMark.
 ///
 /// ```
 /// use laravel_rust_format_core::str::inline_markdown;
@@ -131,7 +130,6 @@ pub fn inline_markdown(input: &str) -> String {
 }
 
 /// PHP's `Str::inlineMarkdown($string, $options)` with the options in [`MarkdownOptions`].
-/// HTML is **not byte-exact** with League CommonMark in every case.
 ///
 /// ```
 /// use laravel_rust_format_core::str::{HtmlInput, MarkdownOptions, inline_markdown_with};
@@ -179,124 +177,17 @@ pub fn inline_markdown_with(input: &str, settings: &MarkdownOptions<'_>) -> Stri
 // synthetic paragraphs, while their source positions still refer to the input.
 fn parse_inlines_compat<'a>(arena: &'a Arena<'a>, input: &str, options: &Options<'_>) -> Node<'a> {
     let root = parse_document(arena, input, options);
-    if let Some((source, marker)) = mask_rejected_autolinks(root, input) {
-        let root = parse_document(arena, &source, options);
-        // A node reclassified during the second parse can carry the marker
-        // in a code span, raw literal, or link destination. Strip it before
-        // rendering, while separate inline runs are still separate nodes.
-        rewrite_literals(root, |literal, _| {
-            literal.contains(&marker).then(|| literal.replace(&marker, ""))
-        });
-        for node in root.descendants() {
-            if let NodeValue::Link(link) | NodeValue::Image(link) = &mut node.data_mut().value
-                && link.url.contains(&marker)
-            {
-                link.url = link.url.replace(&marker, "");
-            }
-        }
-        restore_break_tabs(arena, root, &source);
-        root
-    } else {
-        restore_break_tabs(arena, root, input);
-        root
-    }
-}
-
-const BARE_URL_SCHEMES: [&[u8]; 3] = [b"http", b"https", b"ftp"];
-
-fn mask_rejected_autolinks(root: Node<'_>, input: &str) -> Option<(String, String)> {
-    if !input.contains('<') || !input.contains("://") {
-        return None;
-    }
-
-    // Comrak's inline positions use byte columns, including any leading BOM.
-    let mut line_starts = vec![0];
-    for (index, newline) in input.match_indices(['\r', '\n']) {
-        if newline == "\n" || input.as_bytes().get(index + 1) != Some(&b'\n') {
-            line_starts.push(index + 1);
+    if let Some(shielded) = autolink::shield(root, input) {
+        let reparsed = parse_document(arena, &shielded.source, options);
+        // If Comrak reclassified a shielded run as something other than
+        // inline text, keep the first tree instead of leaking a placeholder.
+        if autolink::restore(arena, reparsed, &shielded) {
+            restore_break_tabs(arena, reparsed, &shielded.source);
+            return reparsed;
         }
     }
-
-    let mut edits = None;
-    for node in root.descendants() {
-        let ast = node.data();
-        let pos = ast.sourcepos;
-        let NodeValue::Link(link) = &ast.value else { continue };
-        let Some((scheme, _)) = link.url.split_once("://") else {
-            continue;
-        };
-        if !BARE_URL_SCHEMES
-            .iter()
-            .any(|allowed| scheme.as_bytes().eq_ignore_ascii_case(allowed))
-        {
-            continue;
-        }
-
-        // Comrak assigns the same span to a bare URL and its sole text
-        // child. Explicit links and valid <URL> autolinks include delimiters
-        // in the parent span. Comrak does not generate www autolinks after
-        // '<' in the first place.
-        if pos.start.line == pos.end.line
-            && let Some(label) = node.first_child()
-            && label.next_sibling().is_none()
-            && label.data().sourcepos == pos
-            && let NodeValue::Text(text) = &label.data().value
-            && let Some(&line) = pos.start.line.checked_sub(1).and_then(|i| line_starts.get(i))
-            && let Some(start) = pos
-                .start
-                .column
-                .checked_sub(1)
-                .and_then(|column| line.checked_add(column))
-            && let Some(end) = line.checked_add(pos.end.column)
-            && start.checked_sub(1).and_then(|i| input.as_bytes().get(i)) == Some(&b'<')
-            && input.get(start..end) == Some(text.as_ref())
-            && let Some(colon) = start.checked_add(scheme.len())
-            && input.as_bytes().get(colon) == Some(&b':')
-        {
-            let edits = edits.get_or_insert_with(|| vec![false; input.len()]);
-            edits[colon] = true;
-            // A second scheme swallowed by the first link can become a
-            // bare autolink after masking its outer scheme. Apply League's
-            // preceding-character rule to schemes within that same span.
-            for (relative, _) in text.match_indices("://") {
-                if BARE_URL_SCHEMES.iter().any(|scheme| {
-                    let Some(offset) = relative.checked_sub(scheme.len()) else {
-                        return false;
-                    };
-                    text.as_bytes()
-                        .get(offset..relative)
-                        .is_some_and(|s| s.eq_ignore_ascii_case(scheme))
-                        && offset
-                            .checked_sub(1)
-                            .and_then(|i| text.as_bytes().get(i))
-                            .is_some_and(|byte| {
-                                !matches!(
-                                    byte,
-                                    b' ' | b'\t' | b'\n' | b'\x0b' | b'\x0c' | b'\r' | b'*' | b'_' | b'~' | b'('
-                                )
-                            })
-                }) {
-                    edits[start + relative] = true;
-                }
-            }
-        }
-    }
-
-    // Break only the recognized trigger sequences. Unlike a Markdown
-    // escape, the removable marker works even if the second parse puts an
-    // edited sequence inside code, where backslashes would be literal.
-    let edits = edits?;
-    let marker = inline_marker(input).trim_end().to_owned();
-    let mut source = String::with_capacity(input.len());
-    let mut copied = 0;
-    for (colon, _) in input.match_indices(':').filter(|&(i, _)| edits[i]) {
-        let after_colon = colon + 1;
-        source.push_str(&input[copied..after_colon]);
-        source.push_str(&marker);
-        copied = after_colon;
-    }
-    source.push_str(&input[copied..]);
-    Some((source, marker))
+    restore_break_tabs(arena, root, input);
+    root
 }
 
 fn restore_break_tabs<'a>(arena: &'a Arena<'a>, root: Node<'a>, source: &str) {
@@ -663,7 +554,7 @@ fn starts_block(line: &str) -> bool {
 fn comrak_options() -> Options<'static> {
     let mut options = Options::default();
     options.extension.table = true;
-    options.extension.autolink = true;
+    // Bare links follow League CommonMark; Comrak still handles angle links.
     options.extension.strikethrough = true;
     options.extension.tasklist = true;
     options.render.r#unsafe = true;
@@ -734,7 +625,12 @@ fn format_node(
                 context.write_str("<a")?;
                 if !unsafe_link(context.user.php, &link.url) {
                     context.write_str(" href=\"")?;
-                    render_url(context, &link.url)?;
+                    if node.data().sourcepos.start.line == 0 {
+                        // Bare URLs go straight into League's Link node, without URL encoding.
+                        context.escape(&link.url)?;
+                    } else {
+                        render_url(context, &link.url)?;
+                    }
                     context.write_char('"')?;
                 }
                 render_title(context, &link.title)?;
@@ -915,6 +811,26 @@ mod tests {
             assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));
             assert_eq!(inline_markdown(input), format!("{expected}\n"));
         }
+    }
+
+    #[test]
+    fn bare_autolinks_shield_inline_labels_without_nesting_anchors() {
+        let input = "![(_A_@_.A](x) [ http://foo.bar/_a_ ](/) wWw.écho.example";
+        let expected = "<img src=\"x\" alt=\"(_A_@_.A\" /> <a href=\"/\"> http://foo.bar/_a_ </a> \
+                        <a href=\"wWw.écho.example\">wWw.écho.example</a>";
+        assert_eq!(markdown(input), format!("<p>{expected}</p>\n"));
+        assert_eq!(inline_markdown(input), format!("{expected}\n"));
+    }
+
+    #[test]
+    fn bare_autolinks_handle_long_delimiter_and_prefix_runs() {
+        let invalid = "http:// www. @ ".repeat(4_096);
+        let suffix = format!("www.example.org/{}x{}", "(".repeat(3_000), ")".repeat(4_000));
+        let input = format!("{invalid}{} ({suffix}", "_".repeat(4_096));
+        let expected_end = format!("x{}</a>{}\n", ")".repeat(3_000), ")".repeat(1_000));
+        let html = inline_markdown(&input);
+        assert!(html.ends_with(&expected_end));
+        assert_eq!(html.matches("<a ").count(), 1);
     }
 
     #[test]

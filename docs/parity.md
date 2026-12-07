@@ -150,22 +150,14 @@ extension. Since `0.1.4`, the optional Markdown renderer uses Comrak 1.x (matchi
 `laravel-rust-markdown-core`), preserving numeric references to `U+E000` as in PHP; `0.1.5`
 restored League CommonMark handling of escaped pipes after even backslash runs (such as `a\\|b`)
 in GFM table rows and preserved quotes in `escape` mode; `0.1.6` closed the last two CommonMark
-differences (examples 602 and 082), leaving zero CommonMark 0.31.2 differences and four recorded
-GFM autolink differences. The fixture comparison against League CommonMark 2.10.7 covers 652
+differences (examples 602 and 082). The fixture comparison against League CommonMark 2.10.7 covers 652
 CommonMark 0.31.2 examples and 30 pinned cmark-gfm extension examples per method, plus application
 cases and option checks.
 
-The compatibility renderer matched 742 of 744 block cases and 740 of 742 inline cases (all 652
-CommonMark 0.31.2 examples match in both modes). It adjusts task inputs, escaped-pipe table rows,
-invalid angle-bracket autolinks, trailing tabs before line breaks, HTML handling, URLs, image alt
-text and inline block behavior.
-
-The exact PHP and Rust HTML for each case is checked in
-[`conformance/tools/str_pattern_markdown_differences.json`](https://github.com/bowerbird-si/laravel-rust-format/blob/main/conformance/tools/str_pattern_markdown_differences.json).
-
-- GFM 019, both modes. Bare autolinks differ around quoted URLs, trailing punctuation in parentheses, host underscore and emoji handling, attached `mailto:` and `xmpp:` prefixes, and Unicode serialization in bare hrefs. Comrak can also autolink a URL immediately after `&lt;`
-  or an inline HTML tag, where League CommonMark leaves it unlinked.
-- GFM 020, both modes. League CommonMark recognizes the email-like input with underscores as an autolink. Comrak parses part of it as emphasis.
+The fixture suite matches all 750 block cases and all 748 inline cases byte for byte, with
+zero entries in the [Markdown differences file](../conformance/tools/str_pattern_markdown_differences.json).
+Bare GFM links follow League CommonMark's URL and email parsing, including raw Unicode in bare
+URLs and percent-encoded Unicode in angle-bracket autolinks.
 
 League CommonMark options besides the exposed three, and PHP extension instances, are unavailable.
 Inline mode adapts a block-capable parser, so additional differences are possible where inline

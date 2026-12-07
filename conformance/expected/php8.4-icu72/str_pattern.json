@@ -20089,6 +20089,108 @@
             "out": "<img src=\"x\" alt=\"foo\t\nbar\" />\n"
         },
         {
+            "id": "markdown-autolink-source-boundaries",
+            "fn": "markdown",
+            "args": [
+                "\"http://example.org\" 'http://example.org' &lt;http://example.org <span>http://example.org</span> <http://example.org bad> HTTP://example.org WWW.example.org"
+            ],
+            "out": "<p>&quot;http://example.org&quot; 'http://example.org' &lt;http://example.org <span>http://example.org</span> &lt;http://example.org bad&gt; <a href=\"HTTP://example.org\">HTTP://example.org</a> <a href=\"WWW.example.org\">WWW.example.org</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-source-boundaries",
+            "fn": "inline_markdown",
+            "args": [
+                "\"http://example.org\" 'http://example.org' &lt;http://example.org <span>http://example.org</span> <http://example.org bad> HTTP://example.org WWW.example.org"
+            ],
+            "out": "&quot;http://example.org&quot; 'http://example.org' &lt;http://example.org <span>http://example.org</span> &lt;http://example.org bad&gt; <a href=\"HTTP://example.org\">HTTP://example.org</a> <a href=\"WWW.example.org\">WWW.example.org</a>\n"
+        },
+        {
+            "id": "markdown-autolink-node-boundaries",
+            "fn": "markdown",
+            "args": [
+                "`http://code.example/_x_` [http://label.example](http://dest.example) ![http://alt.example](http://src.example) <span title=\"http://html.example\">tag</span>"
+            ],
+            "out": "<p><code>http://code.example/_x_</code> <a href=\"http://dest.example\">http://label.example</a> <img src=\"http://src.example\" alt=\"http://alt.example\" /> <span title=\"http://html.example\">tag</span></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-node-boundaries",
+            "fn": "inline_markdown",
+            "args": [
+                "`http://code.example/_x_` [http://label.example](http://dest.example) ![http://alt.example](http://src.example) <span title=\"http://html.example\">tag</span>"
+            ],
+            "out": "<code>http://code.example/_x_</code> <a href=\"http://dest.example\">http://label.example</a> <img src=\"http://src.example\" alt=\"http://alt.example\" /> <span title=\"http://html.example\">tag</span>\n"
+        },
+        {
+            "id": "markdown-autolink-email-delimiters",
+            "fn": "markdown",
+            "args": [
+                "(_A_@_.A mailto:a@b.c/.d@e.f xmpp:a@b.c/message a@b.c- a@b.c_ a@b.c.."
+            ],
+            "out": "<p>(<a href=\"mailto:_A_@_.A\">_A_@_.A</a> mailto:<a href=\"mailto:a@b.c\">a@b.c</a>/<a href=\"mailto:.d@e.f\">.d@e.f</a> xmpp:<a href=\"mailto:a@b.c\">a@b.c</a>/message a@b.c- a@b.c_ <a href=\"mailto:a@b.c.\">a@b.c.</a>.</p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-email-delimiters",
+            "fn": "inline_markdown",
+            "args": [
+                "(_A_@_.A mailto:a@b.c/.d@e.f xmpp:a@b.c/message a@b.c- a@b.c_ a@b.c.."
+            ],
+            "out": "(<a href=\"mailto:_A_@_.A\">_A_@_.A</a> mailto:<a href=\"mailto:a@b.c\">a@b.c</a>/<a href=\"mailto:.d@e.f\">.d@e.f</a> xmpp:<a href=\"mailto:a@b.c\">a@b.c</a>/message a@b.c- a@b.c_ <a href=\"mailto:a@b.c.\">a@b.c.</a>.\n"
+        },
+        {
+            "id": "markdown-autolink-unicode-and-punctuation",
+            "fn": "markdown",
+            "args": [
+                "<http://a.example/å> http://a.example/å www.github.com/á http://🍄.ga/ (http://a.example/ok.) http://a.example/ok. http://a.example/a_b_c"
+            ],
+            "out": "<p><a href=\"http://a.example/%C3%A5\">http://a.example/å</a> <a href=\"http://a.example/å\">http://a.example/å</a> <a href=\"http://www.github.com/á\">www.github.com/á</a> <a href=\"http://🍄.ga/\">http://🍄.ga/</a> (<a href=\"http://a.example/ok.\">http://a.example/ok.</a>) <a href=\"http://a.example/ok\">http://a.example/ok</a>. <a href=\"http://a.example/a_b_c\">http://a.example/a_b_c</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-unicode-and-punctuation",
+            "fn": "inline_markdown",
+            "args": [
+                "<http://a.example/å> http://a.example/å www.github.com/á http://🍄.ga/ (http://a.example/ok.) http://a.example/ok. http://a.example/a_b_c"
+            ],
+            "out": "<a href=\"http://a.example/%C3%A5\">http://a.example/å</a> <a href=\"http://a.example/å\">http://a.example/å</a> <a href=\"http://www.github.com/á\">www.github.com/á</a> <a href=\"http://🍄.ga/\">http://🍄.ga/</a> (<a href=\"http://a.example/ok.\">http://a.example/ok.</a>) <a href=\"http://a.example/ok\">http://a.example/ok</a>. <a href=\"http://a.example/a_b_c\">http://a.example/a_b_c</a>\n"
+        },
+        {
+            "id": "markdown-autolink-table-escaped-pipe",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| --- | --- |\n| a\\\\|b http://a.example/é | _A_@_.A |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|b <a href=\"http://a.example/é\">http://a.example/é</a></td>\n<td><a href=\"mailto:_A_@_.A\">_A_@_.A</a></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-table-escaped-pipe",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| --- | --- |\n| a\\\\|b http://a.example/é | _A_@_.A |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|b <a href=\"http://a.example/é\">http://a.example/é</a></td>\n<td><a href=\"mailto:_A_@_.A\">_A_@_.A</a></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "markdown-autolink-html-options",
+            "fn": "markdown",
+            "args": [
+                "one <span>http://a.example</span>\nhttp://b.example/å [bad](javascript:foo)",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "<p>one &lt;span&gt;http://a.example&lt;/span&gt;<wbr><a href=\"http://b.example/å\">http://b.example/å</a> <a>bad</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-html-options",
+            "fn": "inline_markdown",
+            "args": [
+                "one <span>http://a.example</span>\nhttp://b.example/å [bad](javascript:foo)",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "one &lt;span&gt;http://a.example&lt;/span&gt;<wbr><a href=\"http://b.example/å\">http://b.example/å</a> <a>bad</a>\n"
+        },
+        {
             "id": "random-default",
             "fn": "random_properties",
             "args": [],

@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Markdown and inline Markdown match Laravel's GFM bare URL and email parsing, including links
+  with underscores, quoted URL boundaries, punctuation, and Unicode hrefs. All 750 block and
+  748 inline fixtures now match, with no recorded differences.
+
 ## [0.1.6] - 2026-12-07
 
 ### Fixed

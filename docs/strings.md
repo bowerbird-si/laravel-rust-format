@@ -194,10 +194,9 @@ assert_eq!(replace_matches_with_limit("/x/", "y", "xxx", 1).unwrap(), "yxx");
 
 `markdown` renders GFM blocks. `inline_markdown` renders inline formatting with ordinary block
 markers left as text. It can still render GFM tables. Configure either renderer with `MarkdownOptions::default()` and the builder methods `html_input`,
-`allow_unsafe_links` and `renderer.soft_break`. Like Laravel, the default allows raw HTML with the
+`allow_unsafe_links` and `soft_break`. Like Laravel, the default allows raw HTML with the
 GFM tag filter applied and allows unsafe link schemes. These helpers render HTML and do not provide
-a general HTML sanitizer. See [Markdown parity](parity.md#markdown) for the four remaining GFM
-autolink differences against League CommonMark.
+a general HTML sanitizer. See [Markdown parity](parity.md#markdown) for the fixture coverage and unsupported options.
 
 ```rust
 use laravel_rust_format_core::str::{inline_markdown, markdown};

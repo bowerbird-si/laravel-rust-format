@@ -32,12 +32,12 @@ outputs = ["conformance/expected"]
 # Counts case results across all three checked-in runtimes.
 # php8.4-icu72 is regenerated only in the pinned image.
 # php8.4-icu76 and php8.5-icu76 are generated separately using Debian PHP.
-count = 171363
+count = 171399
 source = "self"
 
 [parity]
 level = "core"
-verified = 2026-12-04
+verified = 2026-12-07
 
 # Rows refer to the PHP oracle's named operations. The real-world fixtures
 # replay existing operations with application-shaped inputs.
@@ -2403,9 +2403,8 @@ reason = "PHP replaces its global UUID factory with one fixed result. Rust does 
 [[ability]]
 id = "str_pattern.inline_markdown"
 upstream = "Illuminate Str patterns and identifiers: inline_markdown"
-status = "diverged"
-reason = "The Comrak renderer adapts a block parser and has recorded inline output differences."
-tests = ["conformance/cases/str_pattern.json#inline_markdown-commonmark-001", "conformance/cases/str_pattern.json#inline_markdown-table-pipe-double"]
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#inline_markdown-commonmark-001", "conformance/cases/str_pattern.json#inline_markdown-table-pipe-double", "conformance/cases/str_pattern.json#inline_markdown-gfm-019", "conformance/cases/str_pattern.json#inline_markdown-gfm-020"]
 
 [[ability]]
 id = "str_pattern.is_match"
@@ -2416,9 +2415,8 @@ tests = ["conformance/cases/str_pattern.json#regex-00-02"]
 [[ability]]
 id = "str_pattern.markdown"
 upstream = "Illuminate Str patterns and identifiers: markdown"
-status = "diverged"
-reason = "The Comrak renderer has recorded GFM autolink output differences."
-tests = ["conformance/cases/str_pattern.json#markdown-commonmark-001", "conformance/cases/str_pattern.json#markdown-table-pipe-double"]
+status = "covered"
+tests = ["conformance/cases/str_pattern.json#markdown-commonmark-001", "conformance/cases/str_pattern.json#markdown-table-pipe-double", "conformance/cases/str_pattern.json#markdown-gfm-019", "conformance/cases/str_pattern.json#markdown-gfm-020"]
 
 [[ability]]
 id = "str_pattern.match_all"

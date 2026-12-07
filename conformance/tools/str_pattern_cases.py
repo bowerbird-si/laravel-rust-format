@@ -232,6 +232,17 @@ for name, example in [
     for function in ["markdown", "inline_markdown"]:
         add(f"{function}-{name}", function, example)
 
+for name, *args in [
+    ('autolink-source-boundaries', '"http://example.org" \'http://example.org\' &lt;http://example.org <span>http://example.org</span> <http://example.org bad> HTTP://example.org WWW.example.org'),
+    ('autolink-node-boundaries', '`http://code.example/_x_` [http://label.example](http://dest.example) ![http://alt.example](http://src.example) <span title="http://html.example">tag</span>'),
+    ('autolink-email-delimiters', '(_A_@_.A mailto:a@b.c/.d@e.f xmpp:a@b.c/message a@b.c- a@b.c_ a@b.c..'),
+    ('autolink-unicode-and-punctuation', '<http://a.example/å> http://a.example/å www.github.com/á http://🍄.ga/ (http://a.example/ok.) http://a.example/ok. http://a.example/a_b_c'),
+    ('autolink-table-escaped-pipe', '| Head | Tail |\n| --- | --- |\n| a\\\\|b http://a.example/é | _A_@_.A |'),
+    ('autolink-html-options', 'one <span>http://a.example</span>\nhttp://b.example/å [bad](javascript:foo)', 'escape', False, '<wbr>'),
+]:
+    for function in ["markdown", "inline_markdown"]:
+        add(f"{function}-{name}", function, *args)
+
 add("random-default", "random_properties")
 for length in [-3, 0, 1, 2, 3, 16, 17, 64, 257, 2048]:
     add(f"random-{length}", "random_properties", length)

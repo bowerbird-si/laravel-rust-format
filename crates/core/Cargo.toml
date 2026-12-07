@@ -16,7 +16,7 @@ authors.workspace = true
 
 [features]
 default = ["markdown", "random"]
-markdown = ["dep:comrak"]
+markdown = ["dep:comrak", "dep:regex"]
 random = ["dep:getrandom"]
 serde_json = ["dep:serde_json"]
 # All 824 Carbon locale codes. The curated 28 are always available.
@@ -27,6 +27,7 @@ number-locale-all = []
 comrak = { version = "1", default-features = false, optional = true }
 getrandom = { version = "0.4", optional = true }
 pcre2 = "0.2.11"
+regex = { version = "1", optional = true }
 jiff = { workspace = true }
 serde_json = { workspace = true, optional = true }
 
