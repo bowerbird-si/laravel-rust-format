@@ -214,7 +214,7 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 <!-- /kit:compatibility -->
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
-- **Laravel for Rust** `>=0.2.0, <0.3` for the adapter. The core works independently.
+- **Laravel for Rust** `>=0.3.0, <0.4` for the adapter. The core works independently.
 - **PHP reference** PHP 8.4.27 with ICU 72.1 is the normative reference. CI regenerates its fixtures in the digest-pinned PHP image. PHP 8.4 and 8.5 with ICU 76.1 are checked too. The default number data is ICU 72.1. Select `IcuData::Icu76` to match ICU 76.1.
 - **Locale** Number formatting accepts ICU locale IDs. Parsing and spellout target English. Carbon includes 28 locales by default. String inflection is English, and transliteration has language-specific tables.
 - **PCRE2** The tested bundled build uses PCRE2 10.46. PHP builds can use different Unicode tables. See [Parity](docs/parity.md).

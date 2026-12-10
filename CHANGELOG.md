@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the adapter requires `laravel-rust` 0.3 (`>=0.3.0, <0.4`). Applications on
+  Laravel for Rust 0.2 stay on 0.1.7. The core crate is unchanged.
+
 ## [0.1.7] - 2026-12-07
 
 ### Fixed
