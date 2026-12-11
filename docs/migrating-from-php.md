@@ -620,7 +620,7 @@ JSON decoding options are outside the current API.
 share one Comrak major version with `laravel-rust-markdown-core`. (`v0.1.3` was tagged on GitHub
 only and never published to crates.io; `0.1.4` published those crate contents.)
 
-**Upgrade directly to `0.1.7` (skip `0.1.4`):**
+If you are staying on the 0.1 series for Laravel for Rust 0.2, upgrade directly to `0.1.7`.
 
 - `0.1.4` introduced a Comrak 1.x regression that split GFM table cells at escaped pipes after an
   even run of backslashes (such as `a\\|b`). `0.1.5` fixed that regression so both `str::markdown`

@@ -24,12 +24,12 @@ serde_json = ["laravel-rust-format-core/serde_json"]
 carbon-locale-all = ["laravel-rust-format-core/carbon-locale-all"]
 
 [dependencies]
-laravel-rust-format-core = { path = "../core", version = "0.1.7", default-features = false }
-laravel-rust = { version = "0.2", default-features = false }
+laravel-rust-format-core = { path = "../core", version = "0.2.0", default-features = false }
+laravel-rust = { version = "0.3", default-features = false }
 jiff = { workspace = true }
 
 [dev-dependencies]
-laravel-rust = { version = "0.2", default-features = false, features = ["minijinja"] }
+laravel-rust = { version = "0.3", default-features = false, features = ["minijinja"] }
 serde_json = { workspace = true }
 
 [lints]

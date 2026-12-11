@@ -25,7 +25,7 @@ Look up `ErrorKind`, resource limits and solutions for common rounding, locale f
 ### Enabling `number-locale-all` on `laravel-rust-format` fails to compile
 
 - **Cause:** `number-locale-all` is a feature of `laravel-rust-format-core` and is not re-exposed as a feature on `laravel-rust-format`.
-- **Fix:** Add `laravel-rust-format-core = { version = "0.1", features = ["number-locale-all"] }` directly to `Cargo.toml` alongside `laravel-rust-format`.
+- **Fix:** Add `laravel-rust-format-core = { version = "0.2", features = ["number-locale-all"] }` directly to `Cargo.toml` alongside `laravel-rust-format`.
 
 ### Build fails looking for system `libpcre2`, or older system PCRE2 behaves differently on `/u`
 

@@ -3,7 +3,7 @@
 
 tagline = "Laravel's formatting, byte for byte, in Rust."
 lead = "Keep the same slugs, labels, amounts and dates when you move code or templates from PHP Laravel to Laravel for Rust. Rust's `format!(\"{:.2}\", 1.005)` prints `1.00`; PHP's `number_format(1.005, 2)` prints `1.01`, and so does this crate."
-install = "cargo add laravel-rust-format"
+install = "cargo add laravel-rust-format@0.2"
 
 [[feature]]
 title = "PHP is the oracle"
@@ -15,7 +15,7 @@ text = "`number_format`, `Str::limit`, `Str::slug`, `Str::plural`, `Number::curr
 
 [[feature]]
 title = "MiniJinja filters"
-text = "Register one service provider and write `{{ price|number_currency(\"EUR\") }}` in your views, the way you wrote Blade."
+text = "In a Laravel for Rust 0.3 app, register one service provider and write `{{ price|number_currency(\"EUR\") }}` in your views, the way you wrote Blade."
 
 [[feature]]
 title = "A core without the framework"

@@ -2,11 +2,11 @@
 
 Bring PHP Laravel and Carbon formatting to Laravel for Rust. The adapter adds a service provider and MiniJinja filters, and re-exports the framework-independent core.
 
-Install with `cargo add laravel-rust-format`, or add this line to `Cargo.toml`.
+Install with `cargo add laravel-rust-format@0.2`, or add this line to `Cargo.toml`.
 
 ```toml
 [dependencies]
-laravel-rust-format = "0.1"
+laravel-rust-format = "0.2"
 ```
 
 Add the provider to your Laravel application builder.
@@ -36,7 +36,7 @@ Set `FORMATTING_CURRENCY` for template currency defaults and `FORMATTING_TIMEZON
 
 `FORMATTING_MAX_OUTPUT_BYTES` and `FORMATTING_MAX_COLLECTION_ITEMS` set per-call template budgets. In a standalone MiniJinja environment, pass `FormattingConfig::default()` or `FormattingConfig::new("EUR", "Europe/Brussels")` to `register_filters`.
 
-Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `0.2` (`>=0.2.0, <0.3`). For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).
+Requires Rust 1.99 or later, edition 2024, and Laravel for Rust `0.3` (`>=0.3.0, <0.4`). For just the Rust functions, use [laravel-rust-format-core](https://crates.io/crates/laravel-rust-format-core).
 
 See the [filter reference](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/templates.md), [integration guide](https://github.com/bowerbird-si/laravel-rust-format/blob/main/docs/laravel-integration.md) and [upstream credits](https://github.com/bowerbird-si/laravel-rust-format#credits).
 
