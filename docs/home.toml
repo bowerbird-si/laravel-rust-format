@@ -15,7 +15,7 @@ text = "`number_format`, `Str::limit`, `Str::slug`, `Str::plural`, `Number::curr
 
 [[feature]]
 title = "MiniJinja filters"
-text = "In a Laravel for Rust 0.3 app, register one service provider and write `{{ price|number_currency(\"EUR\") }}` in your views, the way you wrote Blade."
+text = "In a Laravel for Rust 0.4 app, register one service provider and write `{{ price|number_currency(\"EUR\") }}` in your views, the way you wrote Blade."
 
 [[feature]]
 title = "A core without the framework"

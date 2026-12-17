@@ -33,7 +33,7 @@ edition = "2024"
 rust-version = "1.99"
 
 [dependencies]
-laravel-rust-format-core = "0.2"
+laravel-rust-format-core = "0.3"
 jiff = "1"
 ```
 
@@ -74,7 +74,7 @@ For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provid
 
 ```toml
 [dependencies]
-laravel-rust-format = "0.2"
+laravel-rust-format = "0.3"
 ```
 
 Register the provider once in the application builder in `src/app.rs`.
@@ -210,7 +210,7 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-format-core` | none | — | — | 1.99 |
-| `laravel-rust-format` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-format` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
