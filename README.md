@@ -1,7 +1,7 @@
 # laravel-rust-format
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-format?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-format) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-format?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-format) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20171%2C399%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-format/blob/main/Cargo.toml)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-format?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-format) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-format?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-format) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20171%2C399%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-format/blob/main/Cargo.toml) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of `illuminate/support`’s formatting: Laravel’s `Str`, `Number` and Carbon helpers and PHP’s own formatting functions, byte for byte for the supported inputs. Keep the same slugs, labels, amounts and dates when you move code or templates from PHP.
@@ -23,7 +23,7 @@ Used in production across multiple projects.
 
 ## Quick start
 
-Use `laravel-rust-format-core` for the standalone Rust functions. Create a project with `cargo new formatting-demo`, then run `cargo add laravel-rust-format-core@0.2 jiff`. The `Cargo.toml` looks like this.
+Use `laravel-rust-format-core` for the standalone Rust functions. Create a project with `cargo new formatting-demo`, then run `cargo add laravel-rust-format-core@0.4 jiff`. The `Cargo.toml` looks like this.
 
 ```toml
 [package]
@@ -33,7 +33,7 @@ edition = "2024"
 rust-version = "1.99"
 
 [dependencies]
-laravel-rust-format-core = "0.3"
+laravel-rust-format-core = "0.4"
 jiff = "1"
 ```
 
@@ -70,11 +70,11 @@ fn main() -> laravel_rust_format_core::Result<()> {
 
 ## In a Laravel for Rust app
 
-For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. Run `cargo add laravel-rust-format@0.2`, or add this line to the app’s `Cargo.toml`.
+For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. Run `cargo add laravel-rust-format@0.4`, or add this line to the app’s `Cargo.toml`.
 
 ```toml
 [dependencies]
-laravel-rust-format = "0.3"
+laravel-rust-format = "0.4"
 ```
 
 Register the provider once in the application builder in `src/app.rs`.
@@ -210,11 +210,11 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-format-core` | none | — | — | 1.99 |
-| `laravel-rust-format` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-format` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
-- **Laravel for Rust** `>=0.3.0, <0.4` for the adapter. The core works independently.
+- **Laravel for Rust** `>=0.5.0, <0.6` for the adapter. The core works independently.
 - **PHP reference** PHP 8.4.27 with ICU 72.1 is the normative reference. CI regenerates its fixtures in the digest-pinned PHP image. PHP 8.4 and 8.5 with ICU 76.1 are checked too. The default number data is ICU 72.1. Select `IcuData::Icu76` to match ICU 76.1.
 - **Locale** Number formatting accepts ICU locale IDs. Parsing and spellout target English. Carbon includes 28 locales by default. String inflection is English, and transliteration has language-specific tables.
 - **PCRE2** The tested bundled build uses PCRE2 10.46. PHP builds can use different Unicode tables. See [Parity](docs/parity.md).

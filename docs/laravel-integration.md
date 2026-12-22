@@ -1,6 +1,6 @@
 # Laravel integration
 
-Install `laravel-rust-format` alongside Laravel for Rust `0.3` (`>=0.3.0, <0.4`). The default `minijinja` feature enables the framework’s MiniJinja integration.
+Install `laravel-rust-format` alongside Laravel for Rust `0.5` (`>=0.5.0, <0.6`). The default `minijinja` feature enables the framework’s MiniJinja integration.
 
 ## Register the provider
 
