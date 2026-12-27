@@ -23,7 +23,7 @@ Used in production across multiple projects.
 
 ## Quick start
 
-Use `laravel-rust-format-core` for the standalone Rust functions. Create a project with `cargo new formatting-demo`, then run `cargo add laravel-rust-format-core@0.4 jiff`. The `Cargo.toml` looks like this.
+Use `laravel-rust-format-core` for the standalone Rust functions. Create a project with `cargo new formatting-demo`, then run `cargo add laravel-rust-format-core@0.5 jiff`. The `Cargo.toml` looks like this.
 
 ```toml
 [package]
@@ -33,7 +33,7 @@ edition = "2024"
 rust-version = "1.99"
 
 [dependencies]
-laravel-rust-format-core = "0.4"
+laravel-rust-format-core = "0.5"
 jiff = "1"
 ```
 
@@ -70,11 +70,11 @@ fn main() -> laravel_rust_format_core::Result<()> {
 
 ## In a Laravel for Rust app
 
-For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. Run `cargo add laravel-rust-format@0.4`, or add this line to the app’s `Cargo.toml`.
+For a Laravel for Rust app, install the `laravel-rust-format` adapter. It provides the MiniJinja bindings and re-exports the Rust modules. Run `cargo add laravel-rust-format@0.5`, or add this line to the app’s `Cargo.toml`.
 
 ```toml
 [dependencies]
-laravel-rust-format = "0.4"
+laravel-rust-format = "0.5"
 ```
 
 Register the provider once in the application builder in `src/app.rs`.
@@ -210,11 +210,11 @@ See [Parity](docs/parity.md) for the recorded runtime and output differences.
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-format-core` | none | — | — | 1.99 |
-| `laravel-rust-format` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-format` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 - **Rust** 1.99 minimum, edition 2024. Date inputs use Jiff 1.
-- **Laravel for Rust** `>=0.5.0, <0.6` for the adapter. The core works independently.
+- **Laravel for Rust** `>=0.7.0, <0.8` for the adapter. The core works independently.
 - **PHP reference** PHP 8.4.27 with ICU 72.1 is the normative reference. CI regenerates its fixtures in the digest-pinned PHP image. PHP 8.4 and 8.5 with ICU 76.1 are checked too. The default number data is ICU 72.1. Select `IcuData::Icu76` to match ICU 76.1.
 - **Locale** Number formatting accepts ICU locale IDs. Parsing and spellout target English. Carbon includes 28 locales by default. String inflection is English, and transliteration has language-specific tables.
 - **PCRE2** The tested bundled build uses PCRE2 10.46. PHP builds can use different Unicode tables. See [Parity](docs/parity.md).
